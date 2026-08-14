@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+watchdog
+python-dotenv
+sqlalchemy
+psycopg2-binary
+pgvector
+alembic
