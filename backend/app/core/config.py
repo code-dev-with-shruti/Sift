@@ -25,3 +25,11 @@ ALLOWED_EXTENSIONS = {
 MAX_FILE_SIZE_MB = 50
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+
+OCR_PROVIDER = os.getenv("OCR_PROVIDER", "tesseract")  # tesseract | paddleocr | huggingface
+HF_API_KEY = os.getenv("HF_API_KEY", "")
+
+CHUNK_SIZE_TOKENS = 700
+CHUNK_OVERLAP_TOKENS = 100
+
+OCR_MIN_CONFIDENCE = 0.4  # below this, flag as low-confidence rather than trust it
