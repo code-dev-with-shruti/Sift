@@ -38,3 +38,8 @@ EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "local")  # local | openai 
 EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "all-MiniLM-L6-v2")
 EMBEDDING_DIMENSION = 384  # must match the model above and the Vector() column in schemas.py
 EMBEDDING_BATCH_SIZE = 32
+
+RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/ms-marco-MiniLM-L-6-v2")
+SEARCH_CANDIDATES_K = 30 # how many candidates to retrieve before reranking with the cross-encoder
+SEARCH_TOP_K = 10  # how many top results to return from the vector search before reranking
+SEARCH_MIN_SCORE = 0.0 # thersold for filtering out low-scoring or high-scoring results from the search

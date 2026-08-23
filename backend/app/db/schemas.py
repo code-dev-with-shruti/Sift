@@ -5,6 +5,7 @@ from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from pgvector.sqlalchemy import Vector
 from app.core.config import DATABASE_URL
 import datetime
+from sqlalchemy.dialects.postgresql import TSVECTOR
 
 Base = declarative_base()
 
@@ -26,7 +27,8 @@ class FileChunk(Base):
     id = Column(Integer, primary_key=True)
     file_id = Column(Integer, ForeignKey("files.id"))
     chunk_index = Column(Integer)
-    content = Column(Text)
+    content = Column(Text) # raw text of the chunk
+    search_vector = Column(TSVECTOR) # for full-text search (PostgreSQL)
     embedding = Column(Vector(384))  # dimension set properly in Phase 3
 
     file = relationship("FileRecord", back_populates="chunks")
