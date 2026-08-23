@@ -12,3 +12,4 @@ tiktoken
 pytesseract
 Pillow
 requests
+sentence-transformers

@@ -33,3 +33,8 @@ CHUNK_SIZE_TOKENS = 700
 CHUNK_OVERLAP_TOKENS = 100
 
 OCR_MIN_CONFIDENCE = 0.4  # below this, flag as low-confidence rather than trust it
+
+EMBEDDING_PROVIDER = os.getenv("EMBEDDING_PROVIDER", "local")  # local | openai | ollama
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "all-MiniLM-L6-v2")
+EMBEDDING_DIMENSION = 384  # must match the model above and the Vector() column in schemas.py
+EMBEDDING_BATCH_SIZE = 32
