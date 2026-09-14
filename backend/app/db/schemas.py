@@ -19,7 +19,8 @@ class FileRecord(Base):
     mtime = Column(Float)
     status = Column(String, default="pending")
     indexed_at = Column(DateTime, nullable=True)
-
+    summary = Column(Text, nullable=True)
+    summary_generated = Column(DateTime, nullable=True)
     chunks = relationship("FileChunk", back_populates="file", cascade="all, delete-orphan")
 
 class FileChunk(Base):

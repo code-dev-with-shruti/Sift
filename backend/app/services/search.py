@@ -1,8 +1,12 @@
+from datetime import time
+
 from sqlalchemy import text
-from app.db.schemas import SessionLocal
+from app.db.schemas import FileRecord, SessionLocal
 from app.services.embedder import get_embedding_provider
 from app.core.config import SEARCH_CANDIDATES_K, SEARCH_TOP_K, RERANK_MODEL_NAME, SEARCH_MIN_SCORE
-
+from app.services.llm import summarize_file
+from datetime import datetime
+import time # to see how the caching functionality is working, we can add a timestamp to the summary_generated field in the database. This will allow us to track when the summary was last generated and determine if it needs to be updated or not.
 
 def dense_search(query_vector: list[float], limit: int) -> list[dict]:
     session = SessionLocal()
@@ -125,7 +129,20 @@ def group_by_file(chunks: list[dict]) -> list[dict]:
                 "snippet": seen_files[file_id]["content"][:300],
                 "score": seen_files[file_id].get("rerank_score", seen_files[file_id].get("score")),
             })
+    session.close()
+    return results
 
+def attach_summaries(results: list[dict]) -> list[dict]:
+    session = SessionLocal()
+    for item in results:
+        file_row = session.query(FileRecord).filter_by(id=item["file_id"]).first()
+        if file_row.summary:
+            item["summary"]=file_row.summary #cached 
+        else: #cache miss, generate summary and update in the db
+            item["summary"] = summarize_file(item["filename"], item["snippet"])
+            file_row.summary = item["summary"]
+            file_row.summary_generated = datetime.utcnow()
+    session.commit()
     session.close()
     return results
 
@@ -144,7 +161,15 @@ def search(query: str) -> list[dict]:
     reranked = rerank(query, top_candidates, SEARCH_TOP_K)
     relevant = [r for r in reranked if r["rerank_score"]>=SEARCH_MIN_SCORE]
 
-    return group_by_file(relevant)
+    results = group_by_file(relevant)
+    if len(results)>1:
+    #     for item in results:
+    #         item["summary"] = summarize_file(item["filename"], item["snippet"])
+        start = time.time()
+        results = attach_summaries(results)
+        elapsed = time.time() - start
+        print(f"Summarization took {elapsed:.2f}seconds for {len(results)} results")
+    return results
 
 
 if __name__ == "__main__":
@@ -153,3 +178,7 @@ if __name__ == "__main__":
     results = search(q)
     for r in results:
         print(f"[{r['score']:.3f}] {r['filename']} — {r['snippet'][:100]}...")
+        if "summary" in r:
+            print(f"Summary:{r['summary']}")
+        print(f"Snippet:{r['snippet'][:100]}...")
+        

@@ -13,3 +13,4 @@ pytesseract
 Pillow
 requests
 sentence-transformers
+groq

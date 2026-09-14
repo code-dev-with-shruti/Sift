@@ -43,3 +43,8 @@ RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/ms-marco-MiniL
 SEARCH_CANDIDATES_K = 30 # how many candidates to retrieve before reranking with the cross-encoder
 SEARCH_TOP_K = 10  # how many top results to return from the vector search before reranking
 SEARCH_MIN_SCORE = 0.0 # thersold for filtering out low-scoring or high-scoring results from the search
+
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")  # groq | ollama | openai
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
+GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "openai/gpt-oss-20b")
+OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL_NAME", "llama3.1")

@@ -10,6 +10,8 @@ def upsert_file(path, filename, extension, size_bytes, mtime):
             existing.size_bytes = size_bytes
             existing.mtime = mtime
             existing.status = "pending"
+            existing.summary = None
+            existing.summary_generated = None
     else:
         session.add(FileRecord(
             path=path, filename=filename, extension=extension,
