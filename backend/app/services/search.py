@@ -1,7 +1,7 @@
 from datetime import time
 
 from sqlalchemy import text
-from app.db.schemas import FileRecord, SessionLocal
+from app.db.schemas import FileChunk, FileRecord, SessionLocal
 from app.services.embedder import get_embedding_provider
 from app.core.config import SEARCH_CANDIDATES_K, SEARCH_TOP_K, RERANK_MODEL_NAME, SEARCH_MIN_SCORE
 from app.services.llm import summarize_file
@@ -134,17 +134,34 @@ def group_by_file(chunks: list[dict]) -> list[dict]:
 
 def attach_summaries(results: list[dict]) -> list[dict]:
     session = SessionLocal()
-    for item in results:
-        file_row = session.query(FileRecord).filter_by(id=item["file_id"]).first()
-        if file_row.summary:
-            item["summary"]=file_row.summary #cached 
-        else: #cache miss, generate summary and update in the db
-            item["summary"] = summarize_file(item["filename"], item["snippet"])
-            file_row.summary = item["summary"]
+    try:
+        for item in results:
+            file_row = session.query(FileRecord).filter_by(id=item["file_id"]).first()
+            if file_row is None:
+                continue  # file was removed from the index
+            if file_row.summary:
+                item["summary"] = file_row.summary  # cached, no API call
+                continue
+            try:
+                summary = summarize_file(item["filename"], item["snippet"])
+            except Exception as e:
+                print(f"[summarize] failed for {item['filename']}: {e}")
+                continue  # skip this file; nothing bad gets cached
+            item["summary"] = summary
+            file_row.summary = summary
             file_row.summary_generated = datetime.utcnow()
-    session.commit()
-    session.close()
+            session.commit()  # saved immediately, so a later failure can't lose it
+    finally:
+        session.close()
     return results
+
+def get_full_file_content(file_id: int) -> str:
+    session = SessionLocal()
+    chunks = session.query(FileChunk).filter_by(file_id = file_id).order_by(FileChunk.chunk_index).all()
+    joined_content = " ".join(chunk.content for chunk in chunks)
+
+    session.close()
+    return joined_content
 
 
 def search(query: str) -> list[dict]:

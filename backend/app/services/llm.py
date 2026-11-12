@@ -37,6 +37,17 @@ def summarize_file(filename: str, content:str)->str:
     summary = llm_provider.generate(prompt)
     return summary
 
+def build_full_summary_prompt(filename:str, full_content:str)->str:
+     return f''' You are an AI assistant creating a detailed summary of a document.
+Filename:{filename}
+Full Content:
+{full_content}
+Write a thorough summary (4-6 sentences) covering the key points, purpose, and any important details of this document.'''
+
+def summarize_file_full(filename:str, full_content:str)->str:
+    llm_provider = get_llm_provider()
+    prompt = build_full_summary_prompt(filename, full_content)
+    return llm_provider.generate(prompt)
 
 if __name__ == "__main__":
     test_summary = summarize_file("resume.pdf", "John Doe, Software Engineer with 5 years experience in Python and React.")

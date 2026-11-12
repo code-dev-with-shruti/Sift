@@ -43,6 +43,27 @@ class IndexJob(Base):
     files_processed = Column(Integer, default=0)
     error_log = Column(Text, nullable=True)
 
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+    id = Column(Integer, primary_key=True)
+    session_id = Column(String, unique=True, index=True)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    last_interaction_at = Column(DateTime, default=datetime.datetime.utcnow)
+
+    messages = relationship("ConversationMessage", back_populates="session", cascade="all, delete-orphan")
+
+
+class ConversationMessage(Base):
+    __tablename__ = "conversation_messages"
+    id = Column(Integer, primary_key=True)
+    session_id = Column(Integer, ForeignKey("chat_sessions.id"))
+    role = Column(String)   # "user" or "assistant"
+    content = Column(Text)
+    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    session = relationship("ChatSession", back_populates="messages")
+    results_json = Column(Text, nullable=True)
+
+
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
