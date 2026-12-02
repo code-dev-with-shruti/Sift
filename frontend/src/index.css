@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap");
+
+:root {
+  --sheet: #edf0ec;
+  --ink: #142033;
+  --muted: #566274;
+  --rule: #c7cfd6;
+  --mark: #ffe066;
+  --teal: #0e6f6a;
+  --teal-d: #0a5652;
+  --bad: #a12a2a;
+  --ui: "Bricolage Grotesque", system-ui, sans-serif;
+  --read: "Source Serif 4", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 400 1rem/1.6 var(--ui); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+.shell { max-width: 760px; min-height: 100dvh; margin: 0 auto; padding: 0 1.25rem; display: flex; flex-direction: column; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 0; }
+.mark { display: flex; align-items: center; gap: 0.5rem; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--bad); }
+.dot.on { background: var(--teal); }
+.thread { flex: 1; padding-bottom: 2rem; }
+
+.link { background: none; border: 0; padding: 0.25rem 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.link:hover { color: var(--ink); }
+.btn { background: var(--teal); color: #fff; border: 0; border-radius: 4px; padding: 0.45rem 0.95rem; font-weight: 600; }
+.btn:hover { background: var(--teal-d); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+.hero h1 { max-width: 11ch; margin: 3rem 0 1rem; font-size: clamp(2.3rem, 8vw, 3.8rem); font-weight: 800; line-height: 1; letter-spacing: -0.035em; }
+.hero p { max-width: 46ch; margin: 0 0 2rem; font-family: var(--read); font-size: 1.15rem; color: var(--muted); }
+.tries { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+.tries button { width: 100%; padding: 0.9rem 0; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); font-size: 1.1rem; color: var(--ink); }
+.tries span { background: linear-gradient(var(--mark), var(--mark)) 0 88% / 0 0.55em no-repeat; transition: background-size 0.2s; }
+.tries button:hover span, .tries button:focus-visible span { background-size: 100% 0.55em; }
+
+.you { margin: 2.25rem 0 0.75rem; font-size: 1.55rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.said { max-width: 62ch; margin: 0; font-family: var(--read); font-size: 1.1rem; white-space: pre-wrap; }
+.said.err { color: var(--bad); }
+.hint { margin: 0.1rem 0 0.9rem; color: var(--muted); font-size: 0.92rem; }
+
+.list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.item { display: grid; grid-template-columns: 3rem 1fr; gap: 0 1rem; padding: 1.15rem 0; border-bottom: 1px solid var(--rule); }
+.num { align-self: start; justify-self: start; margin-top: 0.1rem; padding: 0.2rem 0.55rem; background: var(--mark); font-size: 1.6rem; font-weight: 800; line-height: 1; transform: rotate(-2deg); }
+.item h3 { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.ext { margin-left: 0.15rem; font-weight: 400; color: var(--muted); }
+.sum { max-width: 60ch; margin: 0.4rem 0 0.5rem; font-family: var(--read); line-height: 1.65; }
+.path { margin: 0 0 0.7rem; font-size: 0.85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
+.note { font-size: 0.9rem; color: var(--muted); }
+
+.thinking { margin-top: 2rem; font-family: var(--read); font-style: italic; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .thinking { animation: breathe 1.8s ease-in-out infinite; }
+}
+@keyframes breathe { 50% { opacity: 0.45; } }
+
+.composer { position: sticky; bottom: 0; display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 0 1.25rem; background: var(--sheet); border-top: 2px solid var(--ink); }
+.composer input { flex: 1; min-width: 0; padding: 0.5rem 0; background: none; border: 0; color: var(--ink); font: 500 1.15rem var(--ui); }
+.composer input::placeholder { color: var(--muted); }
+.composer .btn { padding: 0.65rem 1.3rem; font-size: 1rem; }
+
+@media (max-width: 520px) { .item { grid-template-columns: 2.5rem 1fr; gap: 0 0.6rem; } }
