@@ -1,13 +1,16 @@
-# Walks folders, calls registry functions 
+# Walks folders, calls registry functions
 
 import os
+import sys
 from pathlib import Path
 from app.core.config import SCAN_ROOTS, EXCLUDE_DIRS, ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB
 from app.services.registry import upsert_file
 from app.db.schemas import init_db
 
+
 def should_skip_dir(dirname: str) -> bool:
     return dirname in EXCLUDE_DIRS or dirname.startswith(".")
+
 
 def crawl():
     init_db()
@@ -32,5 +35,27 @@ def crawl():
                 count += 1
     print(f"Crawl complete. {count} files processed.")
 
+
+def crawl_file(path: str):
+    init_db()
+    path = os.path.abspath(path)
+    if not os.path.isfile(path):
+        print(f"Not a file: {path}")
+        return
+    ext = Path(path).suffix.lower()
+    if ext not in ALLOWED_EXTENSIONS:
+        print(f"Extension {ext or '(none)'} is not allowed")
+        return
+    stat = os.stat(path)
+    if stat.st_size > MAX_FILE_SIZE_MB * 1024 * 1024:
+        print("File is over the size limit")
+        return
+    upsert_file(path, os.path.basename(path), ext, stat.st_size, stat.st_mtime)
+    print(f"Registered: {path}")
+
+
 if __name__ == "__main__":
-    crawl()
+    if len(sys.argv) > 2 and sys.argv[1] == "--file": # To check the test file so, would be registering a single file instead of crawling the whole directory
+        crawl_file(sys.argv[2])
+    else:
+        crawl()
