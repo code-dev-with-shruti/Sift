@@ -103,6 +103,13 @@ def rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
     return reranked[:top_k]
 
 
+def select_relevant_candidates(reranked: list[dict], min_score: float) -> list[dict]:
+    relevant = [candidate for candidate in reranked if candidate["rerank_score"] >= min_score]
+    if not relevant and reranked:
+        return reranked[:1]
+    return relevant
+
+
 def group_by_file(chunks: list[dict]) -> list[dict]:
     session = SessionLocal()
     seen_files = {}
@@ -176,7 +183,7 @@ def search(query: str) -> list[dict]:
 
     top_candidates = enrich_with_filenames(top_candidates)
     reranked = rerank(query, top_candidates, SEARCH_TOP_K)
-    relevant = [r for r in reranked if r["rerank_score"]>=SEARCH_MIN_SCORE]
+    relevant = select_relevant_candidates(reranked, SEARCH_MIN_SCORE)
 
     results = group_by_file(relevant)
     if len(results)>1:
