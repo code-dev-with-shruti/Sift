@@ -5,3 +5,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+# Google Drive MCP credentials
+drive_client_secret.json
+drive_token.json
