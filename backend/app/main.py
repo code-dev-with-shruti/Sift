@@ -1,20 +1,26 @@
 # FastAPI app, calls init_db() on startup
 
+from ipaddress import ip_address
 from fastapi import FastAPI
 from pydantic import BaseModel
 from app.db.schemas import init_db
 from app.services.search import search
 from app.services.chat import run_chat
 import os, subprocess
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from app.db.schemas import SessionLocal, FileRecord
 
 app = FastAPI()
 
+ALLOWED_FRONTEND_ORIGINS = {
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+}
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=list(ALLOWED_FRONTEND_ORIGINS),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -46,6 +52,81 @@ def startup():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+@app.get("/drive/status")
+def drive_status_endpoint():
+    from app.services.drive_source import drive_status
+
+    return drive_status()
+
+@app.post("/drive/connect")
+def drive_connect_endpoint():
+    from app.services.drive_source import connect_drive
+
+    return connect_drive()
+
+@app.post("/drive/disconnect")
+def drive_disconnect_endpoint(request: Request):
+    from app.services.drive_source import disconnect_drive
+
+    require_local_client(request)
+    try:
+        return disconnect_drive()
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error)) from error
+
+def require_local_client(request: Request) -> None:
+    try:
+        client_is_local = request.client is not None and ip_address(request.client.host).is_loopback
+    except ValueError:
+        client_is_local = False
+    origin = request.headers.get("origin")
+    origin_is_allowed = origin is None or origin in ALLOWED_FRONTEND_ORIGINS
+    if not client_is_local or not origin_is_allowed:
+        raise HTTPException(status_code=403, detail="This action is only available to the local Sift app.")
+
+@app.get("/local/status")
+def local_status_endpoint(request: Request):
+    require_local_client(request)
+    from app.services.local_sources import get_local_status
+
+    return get_local_status()
+
+@app.post("/local/sources/select")
+def select_local_source_endpoint(request: Request):
+    require_local_client(request)
+    from app.services.local_sources import FolderPickerError, select_source_folder
+
+    try:
+        source = select_source_folder()
+    except FolderPickerError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    return {"selected": source is not None, "source": source}
+
+@app.delete("/local/sources/{source_id}")
+def remove_local_source_endpoint(source_id: int, request: Request):
+    require_local_client(request)
+    from app.services.local_sources import LocalSourceError, remove_source_folder
+
+    try:
+        remove_source_folder(source_id)
+    except LocalSourceError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return {"ok": True}
+
+@app.post("/local/index")
+def start_local_index_endpoint(request: Request):
+    require_local_client(request)
+    from app.services.local_sources import LocalSourceError, start_indexing
+
+    try:
+        return start_indexing()
+    except LocalSourceError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 class SearchRequest(BaseModel):
     query: str

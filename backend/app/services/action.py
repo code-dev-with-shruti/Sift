@@ -48,6 +48,12 @@ def action_node(state: AgentState) -> AgentState:
         return state
 
     chosen = last_results[file_index]
+    if chosen.get("source") == "drive":
+        state["final_answer"] = (
+            f"{chosen['filename']}\nOpen in Drive: {chosen['path']}\n\n"
+            "Full summaries aren't available for Drive files yet."
+        )
+        return state
 
     # Step 2: what do they want done with it?
     raw_action = llm.generate(build_action_type_prompt(state["user_message"])).strip().lower()

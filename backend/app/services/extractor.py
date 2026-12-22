@@ -2,6 +2,7 @@ import os
 import tempfile
 import fitz  # pymupdf
 import docx
+from pptx import Presentation
 from app.services.ocr import get_ocr_provider
 from app.core.config import OCR_MIN_CONFIDENCE
 
@@ -77,6 +78,28 @@ def extract_docx(path: str) -> ExtractionResult:
         return ExtractionResult("", "error", error=str(e))
 
 
+def extract_pptx(path: str) -> ExtractionResult:
+    try:
+        presentation = Presentation(path)
+        slides = []
+        for slide_number, slide in enumerate(presentation.slides, start=1):
+            slide_parts = []
+            for shape in slide.shapes:
+                if shape.has_text_frame and shape.text.strip():
+                    slide_parts.append(shape.text)
+                if shape.has_table:
+                    for row in shape.table.rows:
+                        cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
+                        if cells:
+                            slide_parts.append(" | ".join(cells))
+            if slide_parts:
+                slides.append(f"Slide {slide_number}\n" + "\n".join(slide_parts))
+
+        return ExtractionResult(clean_text("\n".join(slides)), "extracted")
+    except Exception as e:
+        return ExtractionResult("", "error", error=str(e))
+
+
 def extract_plain_text(path: str) -> ExtractionResult:
     try:
         with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -105,6 +128,8 @@ def extract_image(path: str) -> ExtractionResult:
 EXTRACTOR_MAP = {
     ".pdf": extract_pdf,
     ".docx": extract_docx,
+    ".pptx": extract_pptx,
+    ".java": extract_plain_text,
     ".txt": extract_plain_text,
     ".md": extract_plain_text,
     ".png": extract_image,

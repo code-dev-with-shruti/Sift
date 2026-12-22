@@ -43,6 +43,12 @@ class IndexJob(Base):
     files_processed = Column(Integer, default=0)
     error_log = Column(Text, nullable=True)
 
+class SourceFolder(Base):
+    __tablename__ = "source_folders"
+    id = Column(Integer, primary_key=True)
+    path = Column(String, unique=True, nullable=False)
+    added_at = Column(DateTime, default=datetime.datetime.utcnow)
+
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
     id = Column(Integer, primary_key=True)

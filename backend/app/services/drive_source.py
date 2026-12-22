@@ -1,12 +1,16 @@
 import asyncio
 import json
+import logging
 import re
+import threading
 import httpx2
+import requests
 from pathlib import Path
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
+from app.core.config import DRIVE_ENABLED
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -34,6 +38,198 @@ STOP = {
     "show", "me", "file"
 }
 
+logger = logging.getLogger(__name__)
+_auth_lock = threading.Lock()
+_auth_state = "disconnected"
+
+
+def drive_status() -> dict:
+    if not DRIVE_ENABLED:
+        return {
+            "state": "disabled",
+            "message": "Google Drive search is disabled. Set DRIVE_ENABLED=true in the backend environment.",
+        }
+
+    with _auth_lock:
+        if _auth_state == "connecting":
+            return {
+                "state": "connecting",
+                "message": "Google sign-in is opening in your browser.",
+            }
+        if _auth_state == "error":
+            return {
+                "state": "error",
+                "message": "Google Drive could not be connected. Check the backend logs and try again.",
+            }
+
+    if not SECRETS_FILE.exists():
+        return {
+            "state": "setup_required",
+            "message": "Add the Google OAuth client file as drive_client_secret.json in the project root.",
+        }
+    if not TOKEN_FILE.exists():
+        return {
+            "state": "disconnected",
+            "message": "Connect a Google account to search its Drive files.",
+        }
+
+    try:
+        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    except Exception:
+        logger.exception("Could not read the saved Google Drive authorization")
+        return {
+            "state": "error",
+            "message": "The saved Google Drive authorization could not be read. Try connecting again.",
+        }
+
+    if creds.valid:
+        try:
+            response = requests.get(
+                "https://www.googleapis.com/drive/v3/about",
+                headers={"Authorization": f"Bearer {creds.token}"},
+                params={"fields": "user(emailAddress)"},
+                timeout=10.0,
+            )
+            response.raise_for_status()
+            account_email = response.json().get("user", {}).get("emailAddress")
+        except Exception:
+            logger.exception("Could not verify the connected Google Drive account")
+            account_email = None
+        return {
+            "state": "connected",
+            "message": (
+                "Google Drive is connected."
+                if account_email
+                else "Google Drive is connected, but Sift couldn't verify which account is connected."
+            ),
+            "account_email": account_email,
+        }
+    return {
+        "state": "needs_auth",
+        "message": "Reconnect Google Drive to refresh its authorization.",
+    }
+
+
+def _run_oauth_flow() -> None:
+    global _auth_state
+    try:
+        flow = InstalledAppFlow.from_client_secrets_file(
+            str(SECRETS_FILE),
+            SCOPES,
+        )
+        creds = flow.run_local_server(host="127.0.0.1", port=0, open_browser=True)
+        TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
+    except Exception:
+        logger.exception("Google Drive OAuth flow failed")
+        with _auth_lock:
+            _auth_state = "error"
+        return
+
+    with _auth_lock:
+        _auth_state = "connected"
+
+
+def connect_drive() -> dict:
+    global _auth_state
+    if not DRIVE_ENABLED:
+        return drive_status()
+    if not SECRETS_FILE.exists():
+        return drive_status()
+
+    with _auth_lock:
+        if _auth_state == "connecting":
+            return {
+                "state": "connecting",
+                "message": "Google sign-in is opening in your browser.",
+            }
+        _auth_state = "connecting"
+
+    try:
+        creds = (
+            Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+            if TOKEN_FILE.exists()
+            else None
+        )
+        if creds and creds.valid:
+            with _auth_lock:
+                _auth_state = "connected"
+            return drive_status()
+
+        if creds and creds.expired and creds.refresh_token:
+            try:
+                creds.refresh(Request())
+                TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
+                with _auth_lock:
+                    _auth_state = "connected"
+                return drive_status()
+            except Exception:
+                logger.exception("Could not refresh Google Drive authorization; starting sign-in")
+
+        auth_thread = threading.Thread(target=_run_oauth_flow, daemon=True)
+        auth_thread.start()
+    except Exception:
+        logger.exception("Could not start Google Drive connection")
+        with _auth_lock:
+            _auth_state = "error"
+        return drive_status()
+
+    return drive_status()
+
+
+def disconnect_drive() -> dict:
+    global _auth_state
+    if not DRIVE_ENABLED:
+        return drive_status()
+
+    with _auth_lock:
+        if _auth_state == "connecting":
+            raise RuntimeError("Wait for Google sign-in to finish before disconnecting.")
+
+    if TOKEN_FILE.exists():
+        try:
+            creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+        except Exception as error:
+            logger.exception("Could not read the saved Google Drive authorization")
+            raise RuntimeError("Sift could not read the saved Drive authorization.") from error
+
+        token_to_revoke = creds.refresh_token or creds.token
+        if token_to_revoke:
+            try:
+                response = requests.post(
+                    "https://oauth2.googleapis.com/revoke",
+                    data={"token": token_to_revoke},
+                    timeout=15.0,
+                )
+                response.raise_for_status()
+            except Exception as error:
+                logger.exception("Google Drive authorization revocation failed")
+                raise RuntimeError(
+                    "Google did not confirm Drive access was revoked. Try again."
+                ) from error
+
+        try:
+            TOKEN_FILE.unlink()
+        except OSError as error:
+            logger.exception("Could not remove the saved Google Drive authorization")
+            raise RuntimeError(
+                "Drive access was revoked, but Sift could not remove its local authorization file."
+            ) from error
+
+    with _auth_lock:
+        _auth_state = "disconnected"
+    return drive_status()
+
+
+def has_drive_authorization() -> bool:
+    if not DRIVE_ENABLED or not TOKEN_FILE.exists():
+        return False
+    try:
+        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    except Exception:
+        logger.exception("Could not read the saved Google Drive authorization")
+        return False
+    return creds.valid or bool(creds.refresh_token)
+
 
 # --------------------------------------------------
 # OAuth Authentication
@@ -46,31 +242,18 @@ def _token() -> str:
             f"OAuth credentials not found: {SECRETS_FILE}"
         )
 
-    creds = (
-        Credentials.from_authorized_user_file(
-            str(TOKEN_FILE), SCOPES
-        )
-        if TOKEN_FILE.exists()
-        else None
-    )
+    if not TOKEN_FILE.exists():
+        raise RuntimeError("Google Drive is disconnected. Connect it from Sources.")
 
-    if not creds or not creds.valid:
-
-        if creds and creds.expired and creds.refresh_token:
+    creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    if not creds.valid:
+        if creds.expired and creds.refresh_token:
             creds.refresh(Request())
-
         else:
-            flow = InstalledAppFlow.from_client_secrets_file(
-                str(SECRETS_FILE),
-                SCOPES
-            )
-
-            creds = flow.run_local_server(port=0)
-
-        TOKEN_FILE.write_text(
-            creds.to_json(),
-            encoding="utf-8"
-        )
+            raise RuntimeError("Google Drive authorization expired. Reconnect from Sources.")
+        if not creds.valid:
+            raise RuntimeError("Google Drive authorization is no longer valid. Reconnect from Sources.")
+        TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
 
     return creds.token
 
@@ -184,7 +367,7 @@ def _normalize_results(files: list[dict]) -> list[dict]:
             "content": (
                 file.get("contentSnippet")
                 or file.get("title", "")
-            ),
+            )[:1500],
             "path": file.get("viewUrl", ""),
             "extension": file.get("fileExtension") or ""
         })

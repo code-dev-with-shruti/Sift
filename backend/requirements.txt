@@ -8,6 +8,7 @@ pgvector
 alembic
 pymupdf
 python-docx
+python-pptx
 tiktoken
 pytesseract
 Pillow

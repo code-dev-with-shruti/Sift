@@ -12,10 +12,10 @@ def should_skip_dir(dirname: str) -> bool:
     return dirname in EXCLUDE_DIRS or dirname.startswith(".")
 
 
-def crawl():
+def crawl_paths(roots: list[str]) -> int:
     init_db()
     count = 0
-    for root in SCAN_ROOTS:
+    for root in roots:
         if not os.path.exists(root):
             continue
         for dirpath, dirnames, filenames in os.walk(root):
@@ -33,6 +33,11 @@ def crawl():
                     continue
                 upsert_file(full_path, fname, ext, stat.st_size, stat.st_mtime)
                 count += 1
+    return count
+
+
+def crawl():
+    count = crawl_paths(SCAN_ROOTS)
     print(f"Crawl complete. {count} files processed.")
 
 

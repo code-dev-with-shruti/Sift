@@ -18,7 +18,7 @@ EXCLUDE_DIRS = {
 }
 
 ALLOWED_EXTENSIONS = {
-    ".pdf", ".docx", ".txt", ".md",
+    ".pdf", ".docx", ".pptx", ".java", ".txt", ".md",
     ".png", ".jpg", ".jpeg", ".webp",
 }
 
@@ -48,3 +48,5 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")  # groq | ollama | openai
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 GROQ_MODEL_NAME = os.getenv("GROQ_MODEL_NAME", "openai/gpt-oss-20b")
 OLLAMA_MODEL_NAME = os.getenv("OLLAMA_MODEL_NAME", "llama3.1")
+
+DRIVE_ENABLED = os.getenv("DRIVE_ENABLED", "false").lower() == "true"

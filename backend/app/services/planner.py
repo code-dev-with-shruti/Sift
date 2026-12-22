@@ -1,5 +1,6 @@
 from app.services.llm import get_llm_provider
 from app.services.agent_state import AgentState
+from app.services.query_scope import extract_folder_scope, is_file_discovery_query
 VALID_INTENTS = ["new_search","follow_up","general"]
 
 def build_planner_prompt(user_message:str,conversation_history:list[dict])->str:
@@ -31,6 +32,12 @@ def build_planner_prompt(user_message:str,conversation_history:list[dict])->str:
 
 
 def planner_node(state:AgentState)->AgentState:
+    if extract_folder_scope(state["user_message"]) or is_file_discovery_query(
+        state["user_message"]
+    ):
+        state["intent"] = "new_search"
+        return state
+
     prompt = build_planner_prompt(state["user_message"],state["conversation_history"])
     llm_provider = get_llm_provider()
     raw_response = llm_provider.generate(prompt)
