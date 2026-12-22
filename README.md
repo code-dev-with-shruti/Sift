@@ -85,7 +85,7 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 ### Requirements
 
-- Windows, Python, Node.js/npm, and PostgreSQL
+- Windows, Python, and PostgreSQL for the FastAPI backend; Node.js/npm for the React frontend's Vite tooling
 - The PostgreSQL `vector` extension
 - A Supabase project with Email authentication
 - A Groq API key for the default LLM configuration
@@ -157,7 +157,7 @@ Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop c
 
 ## Technology
 
-- React and Vite frontend (`frontend/`)
+- React frontend (`frontend/`), developed and served locally with Vite (Node.js/npm provide frontend tooling; the backend is Python/FastAPI)
 - FastAPI and LangGraph backend (`backend/`)
 - PostgreSQL with `pgvector`
 - Sentence Transformers for local embeddings and reranking by default
