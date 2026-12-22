@@ -85,7 +85,7 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 ### Requirements
 
-- Windows, Python, and PostgreSQL for the FastAPI backend; Node.js/npm for the React frontend's Vite tooling
+- Windows (the current file-open/reveal integration uses Windows APIs), Python and PostgreSQL for the FastAPI backend, and Node.js/npm for the React frontend's Vite tooling
 - The PostgreSQL `vector` extension
 - A Supabase project with Email authentication
 - A Groq API key for the default LLM configuration
