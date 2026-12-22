@@ -55,9 +55,9 @@ Supported local formats:
 | TXT, Markdown (`.md`) | Plain text |
 | PNG, JPG/JPEG, WEBP | OCR text, depending on the configured OCR provider |
 
-Files must be 50 MB or smaller. Java bytecode (`.class`) is not indexed. Text that appears only inside images in PowerPoint slides is not extracted. OCR availability depends on the OCR provider and its system requirements.
+Sift prepares files it can reliably extract and search, up to 50 MB each. Java source (`.java`) is searchable; compiled bytecode (`.class`) is outside the text-search workflow. For PowerPoint, Sift reads slide text and tables, while image-only slide text remains part of the original deck. OCR for supported image files uses the configured OCR provider and its system requirements.
 
-Sift returns relevant files and excerpts; it does not currently perform a complete codebase audit or determine whether a programming problem has been solved.
+Sift is designed to retrieve the right file and show the relevant excerpt—not to make unverified claims about project health or task completion. It does not run a full codebase audit or infer whether a programming problem is solved.
 
 ## Your sources, your choice
 
@@ -67,16 +67,19 @@ Sift does not automatically scan the whole computer. You choose the folders, sta
 
 ### Google Drive
 
-Google Drive is optional. Connect the Google account you want Sift to search; it is separate from your Sift sign-in. Sources shows the connected Google email and whether it matches the email used for Sift.
+Google Drive is optional: local-folder search works without it. When enabled, Sift connects to Google's Drive search through **MCP (Model Context Protocol)**, so local and Drive sources can participate in the same search experience.
 
-Sift requests read-only Drive access—it does not access your Gmail inbox. Drive search sends the search query to Google's Drive MCP service and does not download Drive files into the local index. Disconnecting revokes Sift's Drive authorization and removes its local token.
+For a Drive query, Sift uses MCP's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
 
-## Privacy and current limitations
+Connect the Google account you want Sift to search. Google authorization is separate from Sift sign-in; Sources shows the connected Google email and whether it matches the email used for Sift. Sift requests read-only Drive access, not Gmail inbox access. Disconnecting revokes Sift's Drive authorization and removes its local token.
 
-- Local files are extracted and indexed in the PostgreSQL database configured by `DATABASE_URL`. Use a database running on your own computer if you want indexed content to remain there.
-- Matching excerpts may be sent to the configured LLM provider to generate summaries or answers. A request for a detailed file summary can send more of that file. Review your provider and configuration before indexing sensitive material.
-- Supabase email/password sign-in currently protects the frontend only. The backend does not yet verify Supabase tokens or isolate data by user. **This build is a local development preview, not ready for public or multi-user hosting.**
-- Sift currently requires the local backend and database; a Windows installer is not included yet.
+## Privacy and deployment model
+
+- **You choose the local search space.** Sift indexes only folders you select. Extracted content is stored in the PostgreSQL database configured by `DATABASE_URL`; use a database on your computer to keep that index local.
+- **You choose the answer provider.** Matching excerpts may be sent to the configured LLM provider for summaries or answers. A detailed file summary can send more of the selected file. Review your provider and configuration before indexing sensitive material.
+- **Drive stays a separate source.** MCP sends search queries to Google's Drive search service and returns matching metadata/snippets; Sift does not download Drive documents into the local index.
+- **The current delivery is a local preview.** The app runs with a local backend and database. Supabase email/password sign-in is implemented in the frontend; before a hosted multi-user release, the backend needs Supabase token verification and account-level data isolation.
+- **Designed for a developer-run setup today.** Start the API, database, and Vite frontend locally. A packaged Windows installer is not included in this preview.
 
 ## Run the local preview
 
@@ -159,7 +162,7 @@ Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop c
 - PostgreSQL with `pgvector`
 - Sentence Transformers for local embeddings and reranking by default
 - Groq for LLM-generated summaries by default; providers are configurable
-- Google Drive MCP for optional Drive search
+- Google Drive MCP integration to search Drive alongside local results
 
 ## Checks
 
