@@ -2,7 +2,7 @@ const EXAMPLES = ["find my TCS NQT registration", "the latest Sift README", "ama
 
 export default function Welcome() {
   return (
-    <section className="welcome">
+    <section className="welcome" data-keep-clear>
       <h1>What are you looking for?</h1>
       <p>
         Describe it the way you remember it. Sift reads inside your documents and screenshots, and
@@ -14,7 +14,7 @@ export default function Welcome() {
 
 export function Examples({ onPick }) {
   return (
-    <section className="examples" aria-label="Example searches">
+    <section className="examples" data-keep-clear aria-label="Example searches">
       <h2>Try one of these</h2>
       <ul>
         {EXAMPLES.map((e) => (

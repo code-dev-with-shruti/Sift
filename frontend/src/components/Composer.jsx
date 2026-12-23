@@ -4,6 +4,7 @@ import { ArrowUp, Search } from "lucide-react";
 const Composer = forwardRef(function Composer({ value, onChange, onSubmit, busy, docked }, ref) {
   return (
     <form
+      data-keep-clear
       className={`composer ${docked ? "docked" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();

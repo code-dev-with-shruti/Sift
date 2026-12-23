@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Moon, PanelRight, Sun } from "lucide-react";
 import { chat, connectDrive, disconnectDrive, getDriveStatus, getLocalStatus, health } from "./api";
 import Sidebar from "./components/Sidebar";
+import RestingMosaic from "./components/RestingMosaic";
 import Welcome, { Examples } from "./components/Welcome";
 import Composer from "./components/Composer";
 import Conversation from "./components/Conversation";
@@ -393,7 +394,8 @@ function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView,
       />
 
       <main className={`workspace ${empty && view === "workspace" ? "is-empty" : ""}`}>
-        <header className="topbar">
+        {empty && view === "workspace" && <RestingMosaic active={!text} theme={theme} />}
+        <header className="topbar" data-keep-clear>
           <span className="crumb">
             {view === "workspace" ? (activeTurn ? activeTurn.query : "New search") : view === "sources" ? "Sources" : "Settings"}
           </span>
