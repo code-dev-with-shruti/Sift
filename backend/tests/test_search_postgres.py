@@ -2,7 +2,7 @@
 
 Set TEST_DATABASE_URL to run them. In PowerShell, from the backend directory:
 
-    $env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:yourpassword@localhost:5432/sift"
+    $env:TEST_DATABASE_URL = "postgresql://postgres:yourpassword@localhost:5432/sift"
     ..\\.venv\\Scripts\\python.exe -m unittest tests.test_search_postgres -v
 
 Each test works in its own temporary schema, so
