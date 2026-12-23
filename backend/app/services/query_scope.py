@@ -34,6 +34,8 @@ _FILE_WORDS = set(
     "doc docs document documents docx drive file files google image jpg pdf photo picture png ppt "
     "pptx presentation txt".split()
 )
+# Words people add to file names that nobody types when searching: Ankit_Resume_final_v2.pdf
+_VERSION_WORD = re.compile(r"\d+|v\d+|copy|draft|final|latest|new|old|updated")
 
 
 # \w leaves out combining marks, which would cut Hindi and other Indian words apart.
@@ -52,7 +54,21 @@ def search_terms(query: str) -> list[str]:
     return [word for word in words if word not in _FILE_WORDS] or words
 
 
+def _is_same_word(term: str, name_word: str) -> bool:
+    if name_word.startswith(term):
+        return True
+    # "ankits" and "resumes" also mean Ankit and Resume.
+    return len(name_word) >= 4 and term in (f"{name_word}s", f"{name_word}es")
+
+
 def is_name_match(terms: list[str], filename: str) -> bool:
-    """Whether every term starts a word of the file name."""
+    """Whether the query names this file.
+
+    Either every term is in the file name, or the query has the whole name plus other words, as in
+    "send me ankit's resume" for ANKIT_RESUME.pdf. One-word names such as notes.txt need the first.
+    """
     name_words = _words(filename)
-    return bool(terms) and all(any(word.startswith(term) for word in name_words) for term in terms)
+    if terms and all(any(_is_same_word(term, word) for word in name_words) for term in terms):
+        return True
+    core = [word for word in name_words if word not in _FILE_WORDS and not _VERSION_WORD.fullmatch(word)]
+    return len(set(core)) > 1 and all(any(_is_same_word(term, word) for term in terms) for word in core)

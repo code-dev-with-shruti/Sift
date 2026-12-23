@@ -228,6 +228,7 @@ class PostgresSearchTests(unittest.TestCase):
 
         # Shruti's resume matches one word in its name, so it may follow but not come first.
         self.assertEqual(self.found("give me ankit's resume")[0], "Ankit_Resume_2026.txt")
+        self.assertEqual(self.found("send ankits resume")[0], "Ankit_Resume_2026.txt")
         self.assertEqual(self.found("HIV_AIDS"), ["HIV_AIDS.txt"])
         self.assertEqual(self.found("give me rahul's marksheet"), [])
 
