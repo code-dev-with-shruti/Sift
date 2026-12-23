@@ -1,0 +1,12 @@
+DBMS Lab record - SQL practice
+
+1. Second highest salary
+SELECT MAX(salary) FROM employee WHERE salary < (SELECT MAX(salary) FROM employee);
+
+2. Departments with more than five employees
+SELECT dept_id, COUNT(*) FROM employee GROUP BY dept_id HAVING COUNT(*) > 5;
+
+3. Employees without a manager
+SELECT e.name FROM employee e LEFT JOIN employee m ON e.manager_id = m.id WHERE m.id IS NULL;
+
+Viva: difference between WHERE and HAVING, and between DELETE, TRUNCATE and DROP.

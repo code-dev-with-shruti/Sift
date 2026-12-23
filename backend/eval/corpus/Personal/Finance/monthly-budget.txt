@@ -1,0 +1,10 @@
+Monthly budget
+
+Rent share        6,500
+Groceries         3,200
+Bus pass            900
+Phone recharge      299
+Eating out        1,500
+Savings, recurring deposit 2,000
+
+Rule: anything over 1,000 waits two days before buying.

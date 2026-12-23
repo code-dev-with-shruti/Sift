@@ -1,0 +1,31 @@
+Smart parking system: final year project report
+
+Abstract
+Drivers in busy areas spend several minutes looking for an empty space, which wastes fuel and blocks the road. This project shows free spaces on a screen at the entrance and on a web page. Low cost distance sensors detect vehicles, and a small server keeps the state of every space.
+
+1. Introduction
+The college has parking for ninety cars and around four hundred two wheelers. Between nine and ten in the morning a queue forms at the main gate, because drivers enter, circle and leave. The guard has no way of knowing which row has space. We measured the queue on five working days and the longest wait was eleven minutes.
+
+2. Existing approaches
+Manual counting needs a person at each gate and drifts during the day. Loop detectors under the road are reliable, but cutting the surface is expensive and needs permission. Camera based detection covers many spaces with one device, but it struggles at night and raises privacy questions. Distance sensors above each space are cheap and simple to replace, at the cost of more wiring.
+
+3. Design
+Each space has one ultrasonic sensor mounted at a height of 2.2 metres. A reading under 1.4 metres is treated as a vehicle. Four sensors share one microcontroller, which publishes readings over the campus wireless network. The server keeps the last three readings of every space and changes the state only when all three agree. The web page receives changes as they happen, so it never needs a refresh.
+
+4. Implementation
+The firmware is written in C++. It reads the sensors one after another with a gap of sixty milliseconds, because two sensors firing together hear the echo of each other. The server is written in Java and stores every change of state with a timestamp. The web page shows a plan of the parking area with green and red spaces, and a count at the top. We also built an acrylic model with twelve spaces for the demonstration.
+
+5. Testing
+We tested the model with toy cars and then fitted four sensors over real spaces for one week. During the trial the system logged 612 arrivals and departures. A volunteer noted the true state every fifteen minutes. The system agreed with the volunteer in 96.4 percent of the checks. Most errors happened with low motorcycles parked at an angle, because the beam missed them.
+
+6. Problems faced
+Rain on the sensor face gave random short readings. A median over five samples removed most of them. One microcontroller restarted every few hours, and the reason turned out to be a weak power adapter shared with a fan. The campus wireless network also blocked our messages for two days, until the network office added our devices to its allowed list.
+
+7. Cost
+The model cost four thousand six hundred rupees. Covering all ninety car spaces would cost roughly sixty two thousand rupees including wiring, which is far less than the quotation of three lakh rupees we received for a loop based system.
+
+8. Limits
+The system knows that a space is taken but not by whom. It cannot reserve a space, and it does not cover two wheelers, which park without marked spaces. A failed sensor looks the same as an empty space, so a daily health check is needed.
+
+9. Future work
+Number plate recognition at the gate would allow booking in advance. Solar panels could power the sensors in the open area. The history of arrivals could be used to predict how full the area will be at a given hour, so that students can choose to come by bus on a crowded day.

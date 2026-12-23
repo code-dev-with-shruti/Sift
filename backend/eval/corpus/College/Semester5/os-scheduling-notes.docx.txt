@@ -1,0 +1,8 @@
+Operating Systems: CPU scheduling
+
+First come first served is simple, but one long job makes every short job behind it wait. This is the convoy effect.
+Shortest job first gives the lowest average waiting time, but the burst length has to be guessed.
+Round robin gives each process a time quantum. A tiny quantum wastes time on context switches, a huge one turns into first come first served.
+Priority scheduling can starve low priority processes. Ageing fixes this by slowly raising the priority of whoever has waited longest.
+
+Deadlock needs four conditions together: mutual exclusion, hold and wait, no preemption and circular wait. Break any one to prevent it. Banker's algorithm avoids it by checking for a safe state.

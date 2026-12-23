@@ -1,0 +1,7 @@
+Machine Learning Assignment 2
+
+Task: predict house prices with linear regression and compare it with a random forest.
+Dataset: 1,460 rows. Missing LotFrontage values were filled with the neighbourhood median.
+Result: linear regression reached an RMSE of 34,200, random forest 27,900.
+The gap between training and validation error shows the forest is overfitting. Limiting the depth to 12 reduced it.
+Conclusion: the forest predicts better, but the regression coefficients are easier to explain.

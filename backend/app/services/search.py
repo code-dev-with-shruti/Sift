@@ -88,7 +88,7 @@ def keyword_search(
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
                     OR POSITION(:posix_folder_segment IN LOWER(f.path)) > 0
               )
-            ORDER BY score DESC
+            ORDER BY score DESC, f.path, fc.chunk_index
             LIMIT :limit
         """),
         {

@@ -1,0 +1,8 @@
+Aarohi Kulkarni
+Final year Computer Engineering student
+
+Skills: Java, Python, SQL, React, Git
+Projects: smart parking system with IoT sensors, expense splitter web app
+Experience: summer intern at Nimbus Retail Tech, built a returns dashboard used by 40 store managers
+Education: B.E. Computer Engineering, CGPA 8.6
+Achievements: finalist in a state level hackathon, 350 problems solved on coding platforms

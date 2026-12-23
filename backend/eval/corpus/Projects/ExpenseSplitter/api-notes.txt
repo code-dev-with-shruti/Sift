@@ -1,0 +1,8 @@
+Expense splitter API
+
+POST /groups            create a group
+POST /groups/:id/bills  add a bill, body: payer, amount, participants
+GET  /groups/:id/settle list of transfers that clears all balances
+
+Errors: 400 for a negative amount, 404 for an unknown group, 409 when a member with a non-zero balance is removed.
+Auth header: Bearer token, expires after 24 hours.

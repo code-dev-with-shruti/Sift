@@ -1,0 +1,8 @@
+Aptitude formulas
+
+Speed, distance, time: average speed for equal distances = 2ab / (a + b)
+Work: if A takes x days and B takes y days, together they take xy / (x + y)
+Simple interest = PRT / 100
+Compound amount = P (1 + R/100)^T
+Profit percent = profit / cost price x 100
+Trains crossing: add lengths, and add speeds when moving in opposite directions

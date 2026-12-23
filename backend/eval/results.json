@@ -1,0 +1,1003 @@
+{
+  "date": "2026-12-23",
+  "setup": {
+    "files": 59,
+    "machine": "Linux, 4 CPU threads",
+    "indexing": "",
+    "embedding_model": null,
+    "rerank_model": null,
+    "min_score": 0.0
+  },
+  "all": {
+    "keyword": {
+      "recall@1": 0.65,
+      "recall@5": 0.8,
+      "mrr@10": 0.7285714285714285,
+      "ndcg@10": 0.7637397103208868,
+      "no_answer_rejected": 2,
+      "no_answer_total": 10,
+      "answerable_total": 40,
+      "p50_ms": 0.9,
+      "p95_ms": 1.4
+    }
+  },
+  "holdout": {
+    "keyword": {
+      "recall@1": 0.75,
+      "recall@5": 0.9166666666666666,
+      "mrr@10": 0.8333333333333334,
+      "ndcg@10": 0.8551549589285763,
+      "no_answer_rejected": 0,
+      "no_answer_total": 3,
+      "answerable_total": 12,
+      "p50_ms": 0.9,
+      "p95_ms": 1.2
+    }
+  },
+  "queries": [
+    {
+      "id": "d01",
+      "text": "the program that works out a student's average marks",
+      "expected": [
+        "Java/Assignments/GradeCalculator.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.5,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Placement/aptitude-formulas.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Events/hackathon-rules.pdf",
+            "Notes/git-cheatsheet.md",
+            "Placement/cover-letter-orbit.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d02",
+      "text": "code that charges a fine when a book is brought back late",
+      "expected": [
+        "Java/Assignments/LibraryManager.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.2,
+          "top10": [
+            "Events/hackathon-rules.pdf",
+            "Java/Assignments/LibraryManager.java",
+            "Placement/internship-report.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "College/hostel-rules.docx",
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "Notes/book-deep-work.md",
+            "Notes/docker-basics.md",
+            "Personal/Travel/goa-itinerary.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d03",
+      "text": "how many more classes do I have to attend to be allowed in the exam",
+      "expected": [
+        "Java/Assignments/AttendanceTracker.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.1,
+          "top10": [
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Practice/oops-notes.md",
+            "College/hostel-rules.docx",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Events/hackathon-rules.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Java/Assignments/GradeCalculator.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d04",
+      "text": "java class that throws an error when you take out more money than you have",
+      "expected": [
+        "Java/Assignments/BankAccount.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Java/Practice/oops-notes.md",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/aptitude-formulas.txt",
+            "Java/Practice/ReverseLinkedList.java",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Java/Assignments/AttendanceTracker.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d05",
+      "text": "flip the direction of a chain of nodes",
+      "expected": [
+        "Java/Practice/ReverseLinkedList.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Java/Practice/ReverseLinkedList.java",
+            "Notes/english-vocabulary.txt",
+            "Placement/aptitude-formulas.txt",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d06",
+      "text": "cache that throws away the oldest unused item when it is full",
+      "expected": [
+        "Java/Practice/LRUCache.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/BankAccount.java",
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/hostel-rules.docx",
+            "Notes/docker-basics.md",
+            "Placement/system-design-basics.md",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/WeatherApp/notes.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d07",
+      "text": "two threads sharing a queue, one adds and the other removes",
+      "expected": [
+        "Java/Practice/ProducerConsumer.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.5,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Personal/recipes/masala-khichdi.md",
+            "College/Semester6/compiler-design-notes.md",
+            "Personal/Finance/monthly-budget.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d08",
+      "text": "notes on splitting tables to avoid repeated data",
+      "expected": [
+        "College/Semester5/dbms-unit3-normalization.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/internship-report.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "Events/farewell-speech.txt",
+            "Java/Practice/oops-notes.md",
+            "Notes/book-deep-work.md",
+            "Notes/docker-basics.md",
+            "Placement/interview-experience-orbit.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d09",
+      "text": "why short jobs get stuck behind a long one on the processor",
+      "expected": [
+        "College/Semester5/os-scheduling-notes.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.1,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Notes/book-deep-work.md",
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/hostel-rules.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d10",
+      "text": "when are my sixth semester exams",
+      "expected": [
+        "College/Semester6/exam-timetable-may.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/scholarship-form-checklist.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d11",
+      "text": "slides about public and private keys",
+      "expected": [
+        "College/Semester6/infosec-cryptography.pptx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/StudentRecord.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Practice/oops-notes.md",
+            "College/Semester5/cn-osi-model.pptx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d12",
+      "text": "what papers do I need to apply for financial aid at college",
+      "expected": [
+        "College/scholarship-form-checklist.txt"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "College/hostel-rules.docx",
+            "Events/techfest-plan.pptx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Events/sponsorship-email-draft.txt",
+            "Notes/book-deep-work.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d13",
+      "text": "what time do they lock the hostel at night",
+      "expected": [
+        "College/hostel-rules.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/hostel-rules.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "Events/farewell-speech.txt",
+            "Java/Practice/oops-notes.md",
+            "Notes/english-vocabulary.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/aptitude-formulas.txt",
+            "Placement/cover-letter-orbit.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d14",
+      "text": "how much will I be paid during the summer internship",
+      "expected": [
+        "Placement/offer-letter-nimbus.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "College/fee-receipt-sem6.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/bill-of-materials.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d15",
+      "text": "questions I was asked by the payments company",
+      "expected": [
+        "Placement/interview-experience-orbit.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.4,
+          "top10": [
+            "Placement/interview-experience-orbit.md",
+            "Placement/hr-questions.md",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d16",
+      "text": "presentation with the venue and dates of the college fest",
+      "expected": [
+        "Events/techfest-plan.pptx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Events/hackathon-rules.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d17",
+      "text": "letter asking companies to fund our event",
+      "expected": [
+        "Events/sponsorship-email-draft.txt"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Events/sponsorship-email-draft.txt",
+            "Placement/internship-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Events/techfest-plan.pptx",
+            "Placement/hr-questions.md",
+            "Placement/interview-experience-orbit.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d18",
+      "text": "when do I have to start paying back the money I borrowed for studies",
+      "expected": [
+        "Personal/Finance/education-loan-summary.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/internship-report.docx",
+            "Events/farewell-speech.txt",
+            "Events/hackathon-rules.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "Notes/git-cheatsheet.md",
+            "Personal/Finance/education-loan-summary.docx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Projects/ExpenseSplitter/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d19",
+      "text": "what to carry for climbing the hill at night",
+      "expected": [
+        "Personal/Travel/trek-packing-list.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/hr-questions.md",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d20",
+      "text": "tips for staying focused without distractions",
+      "expected": [
+        "Notes/book-deep-work.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Notes/book-deep-work.md",
+            "Events/farewell-speech.txt",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/hostel-rules.docx",
+            "Notes/git-cheatsheet.md",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d21",
+      "text": "app that works out who owes whom after a group holiday",
+      "expected": [
+        "Projects/ExpenseSplitter/README.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Projects/ExpenseSplitter/README.md",
+            "Notes/docker-basics.md",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Notes/git-cheatsheet.md",
+            "Placement/aptitude-formulas.txt",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "d22",
+      "text": "how much did each team member have to pay for the hardware",
+      "expected": [
+        "Projects/SmartParking/bill-of-materials.txt"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Events/hackathon-rules.pdf",
+            "Placement/internship-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/cover-letter-orbit.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/hr-questions.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/SmartParking/bill-of-materials.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e01",
+      "text": "InsufficientFundsException",
+      "expected": [
+        "Java/Assignments/BankAccount.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Java/Assignments/BankAccount.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e02",
+      "text": "removeEldestEntry",
+      "expected": [
+        "Java/Practice/LRUCache.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.7,
+          "top10": [
+            "Java/Practice/LRUCache.java"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e03",
+      "text": "invoice INV-88213",
+      "expected": [
+        "Personal/Finance/laptop-invoice.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Personal/Finance/laptop-invoice.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e04",
+      "text": "lsof port 8000",
+      "expected": [
+        "Notes/linux-commands.txt"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Notes/linux-commands.txt",
+            "Notes/docker-basics.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e05",
+      "text": "git reset --soft HEAD~1",
+      "expected": [
+        "Notes/git-cheatsheet.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Notes/git-cheatsheet.md",
+            "Java/Practice/ReverseLinkedList.java",
+            "Placement/internship-report.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/resume-2026.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e06",
+      "text": "BCNF super key",
+      "expected": [
+        "College/Semester5/dbms-unit3-normalization.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/LRUCache.java",
+            "Placement/system-design-basics.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e07",
+      "text": "HC-SR04",
+      "expected": [
+        "Projects/SmartParking/bill-of-materials.txt"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.7,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e08",
+      "text": "Tessera Analytics",
+      "expected": [
+        "Placement/campus-drive-schedule.pptx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.7,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e09",
+      "text": "192.168.10.0/26",
+      "expected": [
+        "College/Semester5/cn-osi-model.pptx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "College/Semester5/cn-osi-model.pptx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "e10",
+      "text": "LotFrontage missing values",
+      "expected": [
+        "College/Semester6/ml-assignment-2.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "College/Semester6/ml-assignment-2.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f01",
+      "text": "resume in the Placement folder",
+      "expected": [
+        "Placement/resume-2026.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.1,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f02",
+      "text": "find the README in the SmartParking folder",
+      "expected": [
+        "Projects/SmartParking/README.md"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": []
+        }
+      }
+    },
+    {
+      "id": "f03",
+      "text": "exam timetable in the Semester5 folder",
+      "expected": [
+        "College/Semester5/exam-timetable-nov.pdf"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "id": "f04",
+      "text": "shortest path code in the Practice folder",
+      "expected": [
+        "Java/Practice/GraphBfs.java"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.1,
+          "top10": []
+        }
+      }
+    },
+    {
+      "id": "t01",
+      "text": "how accurate was the parking system compared with a person checking",
+      "expected": [
+        "Projects/SmartParking/project-report.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/resume-2026.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester6/compiler-design-notes.md",
+            "College/Semester6/ml-assignment-2.docx",
+            "Personal/Travel/goa-itinerary.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "t02",
+      "text": "the report where predicting how full the parking gets is a future idea",
+      "expected": [
+        "Projects/SmartParking/project-report.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx",
+            "Placement/resume-2026.docx",
+            "Projects/ExpenseSplitter/README.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "t03",
+      "text": "I released a change that sorted the queue by the wrong date column",
+      "expected": [
+        "Placement/internship-report.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Java/Practice/BinarySearch.java",
+            "Projects/SmartParking/project-report.docx",
+            "Events/techfest-plan.pptx",
+            "Java/Practice/ProducerConsumer.java",
+            "Notes/docker-basics.md",
+            "Notes/git-cheatsheet.md",
+            "Placement/system-design-basics.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "t04",
+      "text": "document where managers wanted large buttons instead of charts",
+      "expected": [
+        "Placement/internship-report.docx"
+      ],
+      "results": {
+        "keyword": {
+          "ms": 0.9,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "College/scholarship-form-checklist.txt",
+            "Placement/interview-experience-orbit.md",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n01",
+      "text": "my passport scan",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Placement/internship-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n02",
+      "text": "wedding guest list",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Java/Practice/GraphBfs.java",
+            "College/hostel-rules.docx",
+            "Placement/interview-experience-orbit.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n03",
+      "text": "Python script for scraping cricket scores",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Notes/linux-commands.txt",
+            "Placement/resume-2026.docx"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n04",
+      "text": "electricity bill for October",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/hostel-rules.docx",
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n05",
+      "text": "notes on quantum computing",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/resume-2026.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/fee-receipt-sem6.pdf",
+            "Events/farewell-speech.txt",
+            "Notes/book-deep-work.md",
+            "Personal/Finance/laptop-invoice.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n06",
+      "text": "rental agreement for the flat",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n07",
+      "text": "blood test report from the clinic",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/interview-experience-orbit.md"
+          ]
+        }
+      }
+    },
+    {
+      "id": "n08",
+      "text": "Kubernetes deployment yaml",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.7,
+          "top10": []
+        }
+      }
+    },
+    {
+      "id": "n09",
+      "text": "guitar chords for a birthday song",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": []
+        }
+      }
+    },
+    {
+      "id": "n10",
+      "text": "semester 7 exam timetable",
+      "expected": [],
+      "results": {
+        "keyword": {
+          "ms": 0.8,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/hostel-rules.docx",
+            "College/scholarship-form-checklist.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ]
+        }
+      }
+    }
+  ]
+}

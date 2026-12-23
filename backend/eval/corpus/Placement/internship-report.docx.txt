@@ -1,0 +1,29 @@
+Internship report
+Nimbus Retail Tech, Pune, summer 2025
+
+1. About the company
+Nimbus Retail Tech makes software for clothing and footwear chains. Its main product handles billing, stock and staff rosters for shops in eleven cities. The engineering office in Pune has around sixty people, split into teams for billing, inventory, data and store operations. I joined the store operations team, which had five developers, one designer and one tester.
+
+2. How the team worked
+Work was planned in two week cycles. Every morning at ten we stood in a circle and each person said what they finished, what came next and what was stuck. A task was picked from the board, built on its own branch and reviewed by at least one other developer. My first review came back with nineteen comments, most of them about naming and missing tests. By the fifth week the usual count was two or three. I learned to keep changes small, because a reviewer reads a hundred lines carefully and skims a thousand.
+
+3. The problem I was given
+When a customer brought an item back, the store manager wrote the details in a paper register and sent a photo of the page to head office. Someone there typed it into a spreadsheet and replied by email with an approval. It took two days on average, and pages were sometimes unreadable. Managers wanted to see the state of every returned item in one place.
+
+4. What I built
+I built a dashboard where a manager scans the bill, picks a reason and submits the request. Head office sees a queue sorted by age, and can approve, reject or ask a question. The page was written in React. The service behind it was a Java application with a relational database. Each request moves through four states: raised, under review, approved and closed. I wrote the state changes as one function, so an item can never jump from raised to closed.
+
+5. Testing
+I wrote unit tests for the state changes and a small set of browser tests for the main path. The tester found that double clicking the submit button created two requests. I fixed it in two places: the button is disabled after the first click, and the service refuses a second request for the same bill and item.
+
+6. A mistake I made
+In week six I released a change that sorted the queue by the wrong date column. Old requests sank to the bottom and nobody noticed for a day and a half. A manager in Nashik finally phoned to ask why nothing was moving. We rolled back in ten minutes, but finding the cause took me three hours, because I had bundled the sorting change with a layout change. Since then I release one thing at a time and write down how I will know that it works.
+
+7. Results
+Forty store managers were using the dashboard by the end of July. The time for an approval fell from two days to about five hours. The paper register was dropped in nine of the eleven cities.
+
+8. What I learned
+Talking to users early saved more time than any tool. The managers did not want charts, which I had planned to build first. They wanted large buttons, because they use the page on a phone while standing at the counter. I also learned to ask for help after thirty minutes of being stuck instead of after a whole day.
+
+9. Thanks
+I thank my mentor Kavya Menon, who explained the reason behind each review comment, and the placement cell of my college for arranging the opportunity.

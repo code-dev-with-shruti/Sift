@@ -1,0 +1,8 @@
+Seminar report: serverless computing
+
+Serverless does not mean no servers. The provider runs them, and you pay per request instead of per hour.
+Functions start when an event arrives, for example a file upload or an HTTP call.
+The main drawback is the cold start: after an idle period the first request waits while a new container is prepared.
+Other drawbacks are vendor lock-in, a limit on execution time and harder local debugging.
+A good fit is irregular traffic such as image resizing or nightly reports. A steady, heavy load is cheaper on containers.
+Guide: Prof. Meenal Joshi. Presented on 12 February 2026.

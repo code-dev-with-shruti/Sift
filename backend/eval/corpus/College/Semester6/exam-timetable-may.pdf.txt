@@ -1,0 +1,8 @@
+Semester 6 End Examination Timetable, May 2026
+
+11 May  Machine Learning  10:00 to 13:00  Hall A
+13 May  Compiler Design  10:00 to 13:00  Hall C
+15 May  Cloud Computing  14:00 to 17:00  Hall C
+18 May  Information Security  10:00 to 13:00  Hall A
+
+Carry the hall ticket and college ID. No entry after 30 minutes.

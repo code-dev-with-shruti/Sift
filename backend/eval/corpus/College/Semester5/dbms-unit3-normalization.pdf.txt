@@ -1,0 +1,10 @@
+DBMS Unit 3: Normalization
+
+A relation is in first normal form when every attribute holds a single atomic value.
+Second normal form removes partial dependency of a non-prime attribute on part of a composite key.
+Third normal form removes transitive dependency, where a non-key attribute depends on another non-key attribute.
+BCNF is stricter: for every functional dependency X to Y, X must be a super key.
+
+Worked example: ORDER(order_id, product_id, product_name, qty). product_name depends only on product_id, so the table breaks second normal form. Split it into ORDER_ITEM and PRODUCT.
+
+Why bother: update, insertion and deletion anomalies disappear when each fact is stored once.

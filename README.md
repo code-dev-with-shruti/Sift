@@ -12,6 +12,8 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 > **For example:** Select your `Desktop` folder, then ask, “Find the Java file that calculates a student's average marks.” Sift can search Java source files inside `Desktop\Java\Assignments\...` and show a useful match—even if you never knew the file was called `GradeCalculator.java`.
 
+![Sift's workspace, where you describe the file you remember](docs/screenshots/workspace.png)
+
 ## How it works
 
 1. **Choose a search space.** Add a folder such as Desktop, Documents, or a project directory. Sift searches only the folders you select.
@@ -65,6 +67,8 @@ Sift is designed to retrieve the right file and show the relevant excerpt—not 
 
 Sift does not automatically scan the whole computer. You choose the folders, start indexing, and can remove a folder from Sift later. Removing a folder from Sift does not delete it from disk.
 
+![The Sources page, with one folder indexed](docs/screenshots/sources.png)
+
 ### Google Drive
 
 Google Drive is optional: local-folder search works without it. When enabled, Sift connects to Google's Drive search through **MCP (Model Context Protocol)**, so local and Drive sources can participate in the same search experience.
@@ -72,6 +76,73 @@ Google Drive is optional: local-folder search works without it. When enabled, Si
 For a Drive query, Sift uses MCP's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
 
 Connect the Google account you want Sift to search. Google authorization is separate from Sift sign-in; Sources shows the connected Google email and whether it matches the email used for Sift. Sift requests read-only Drive access, not Gmail inbox access. Disconnecting revokes Sift's Drive authorization and removes its local token.
+
+## Architecture
+
+When you index a folder:
+
+```mermaid
+flowchart LR
+    folders["Folders you choose"] --> extract["Extract text<br/>PDF, Word, slides, code, images"]
+    extract --> embed["Split into chunks<br/>and embed them"]
+    embed --> db[("PostgreSQL + pgvector")]
+```
+
+When you search:
+
+```mermaid
+flowchart TB
+    ui["React app"] --> planner{"LangGraph planner"}
+    planner -->|small talk| general["General reply"]
+    planner -->|follow-up| action["Act on earlier results"]
+    planner -->|new search| find["Search PostgreSQL by meaning,<br/>keywords and file name"]
+    planner -->|new search| drive["Search Google Drive<br/>through MCP, optional"]
+    find --> rerank["Merge the rankings, rerank with a cross-encoder,<br/>drop weak matches"]
+    drive --> rerank
+    rerank --> guard["Guardrails: hold back confidential files,<br/>mask private details"]
+    guard --> llm["Groq writes short summaries"]
+    llm --> answer["Files, excerpts and summaries"]
+```
+
+Vector search finds files by meaning, and keyword search finds exact names, numbers and commands. The planner is one LangGraph workflow that sends each message down a single path.
+
+## Search quality
+
+Sift is measured on 50 labelled queries over 59 made-up student files: 40 that have a correct file, and 10 for files that don't exist. The same queries run through each search mode, so the table shows what each stage adds.
+
+<!-- eval-results:start -->
+All 40 queries with an answer, plus 10 with none:
+
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vector only | not measured yet | | | | | |
+| Keyword only | 65.0% | 80.0% | 0.729 | 0.764 | 2 of 10 | 1 / 1 ms |
+| Hybrid (vector + keyword) | not measured yet | | | | | |
+| Hybrid + file names + reranking | not measured yet | | | | | |
+| Sift as shipped (adds the score cutoff) | not measured yet | | | | | |
+
+Only the 15 held-out queries, which are not used for tuning:
+
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vector only | not measured yet | | | | | |
+| Keyword only | 75.0% | 91.7% | 0.833 | 0.855 | 0 of 3 | 1 / 1 ms |
+| Hybrid (vector + keyword) | not measured yet | | | | | |
+| Hybrid + file names + reranking | not measured yet | | | | | |
+| Sift as shipped (adds the score cutoff) | not measured yet | | | | | |
+
+Measured on 2026-12-23 with 59 files on Linux, 4 CPU threads.
+<!-- eval-results:end -->
+
+Recall@5 is the share of queries whose correct file is in the first five results. MRR@10 and nDCG@10 also reward putting it nearer the top. "Rejected" counts queries for files that don't exist where Sift correctly returned nothing.
+
+To reproduce this, set up the backend as described below, then run this from the `backend` directory:
+
+```powershell
+..\.venv\Scripts\python.exe -m eval.search --update-readme
+```
+
+It uses its own database and needs no API key. How the queries were chosen, and what this test can't tell you, is in [`backend/eval/README.md`](backend/eval/README.md).
 
 ## Privacy and deployment model
 
