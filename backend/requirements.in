@@ -1,0 +1,24 @@
+# Direct dependencies. Edit this file, then regenerate requirements.txt (see README, "Update backend dependencies").
+fastapi
+uvicorn[standard]
+watchdog
+python-dotenv
+# SQLAlchemy 2.1 resolves postgresql:// URLs to psycopg 3; Sift uses psycopg2.
+sqlalchemy<2.1
+psycopg2-binary
+pgvector
+alembic
+pymupdf
+python-docx
+python-pptx
+tiktoken
+pytesseract
+Pillow
+requests
+httpx2
+sentence-transformers
+groq
+langgraph
+mcp
+google-auth
+google-auth-oauthlib

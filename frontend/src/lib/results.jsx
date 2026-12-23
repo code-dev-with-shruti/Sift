@@ -1,5 +1,3 @@
-import React from "react";
-
 export const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
 
 export const keyOf = (r) => `${r.source || "local"}-${r.file_id}`;

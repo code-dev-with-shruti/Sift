@@ -85,7 +85,7 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 ### Requirements
 
-- Windows, Python, and PostgreSQL for the FastAPI backend; Node.js/npm for the React frontend's Vite tooling
+- Windows, Python 3.11 or newer, and PostgreSQL for the FastAPI backend; Node.js/npm for the React frontend's Vite tooling
 - The PostgreSQL `vector` extension
 - A Supabase project with Email authentication
 - A Groq API key for the default LLM configuration
@@ -172,8 +172,19 @@ Run backend tests from the `backend` directory:
 ..\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Build the frontend from the `frontend` directory:
+Lint and build the frontend from the `frontend` directory:
 
 ```powershell
+npm run lint
 npm run build
+```
+
+GitHub Actions runs these checks on every pull request and on every push to `main` (`.github/workflows/ci.yml`).
+
+## Update backend dependencies
+
+`backend/requirements.txt` pins exact versions and is generated from `backend/requirements.in`. To add or upgrade a package, edit `requirements.in`, then run this from the `backend` directory with [uv](https://docs.astral.sh/uv/) installed:
+
+```powershell
+uv pip compile requirements.in -o requirements.txt --universal --python-version 3.11 --upgrade
 ```
