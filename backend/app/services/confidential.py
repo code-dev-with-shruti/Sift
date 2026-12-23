@@ -1,7 +1,7 @@
 """Decides which files stay on this computer completely, because masking single values is not enough.
 
-A file is kept private when it is marked confidential, is an identity document, or lists several
-kinds of ID numbers of a person. Mentioning these things is not enough: a guide to getting a passport
+A file is kept private when it is marked confidential, is an identity document, or is a short file or
+a form with a person's ID number. Mentioning these things is not enough: a guide to getting a passport
 is an ordinary file.
 """
 
@@ -39,6 +39,7 @@ _ISSUER = re.compile(
 _PASSPORT_LINE = re.compile(r"\bP<[A-Z]{3}[A-Z<]{10,}")  # the line of a passport that machines read
 _CARD_NUMBER = re.compile(r"(?<!\d)[2-9]\d{3} \d{4} \d{4}(?!\d)")
 _MAX_ID_SEARCH_CHARS = 30000  # keeps the check fast for books and long reports
+_IMAGES = {".png", ".jpg", ".jpeg", ".webp"}
 _MAX_CARD_CHARS = 2000  # identity documents have little text, unlike articles about them
 
 
@@ -51,16 +52,25 @@ def _is_marked(name: str, text: str) -> bool:
     )
 
 
-def _is_identity_document(text: str) -> bool:
+def _is_identity_document(name: str, text: str) -> bool:
     if _PASSPORT_LINE.search(text):
         return True
+    if Path(name).suffix.lower() in _IMAGES and len(text) <= _MAX_CARD_CHARS:
+        # A photo of a card is often read so badly that its number can't be recognised.
+        readable_name = re.sub(r"[\W_]+", " ", Path(name).stem)
+        if _ID_WORDS.search(readable_name) or (_ISSUER.search(text) and _ID_WORDS.search(text)):
+            return True
     if not (_ID_WORDS.search(text) or _ISSUER.search(text)):
         return False
-    kinds = {label for _, _, label in find_private(text[:_MAX_ID_SEARCH_CHARS])} & _ID_KINDS
-    if len(kinds) > 1:
+    labels = {label for _, _, label in find_private(text[:_MAX_ID_SEARCH_CHARS])}
+    kinds = labels & _ID_KINDS
+    if len(kinds) > 1 or (kinds and "DATE_OF_BIRTH" in labels):
         return True
-    return len(text) <= _MAX_CARD_CHARS and bool(_ISSUER.search(text)) and bool(kinds or _CARD_NUMBER.search(text))
+    if len(text) > _MAX_CARD_CHARS:
+        return False
+    # A PAN alone is not enough, because every invoice has one.
+    return bool(kinds - {"PAN"}) or bool(_ISSUER.search(text) and (kinds or _CARD_NUMBER.search(text)))
 
 
 def must_stay_private(filename: str, text: str) -> bool:
-    return _is_marked(filename, text) or _is_identity_document(text)
+    return _is_marked(filename, text) or _is_identity_document(filename, text)
