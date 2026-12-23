@@ -1,13 +1,14 @@
+import argparse
 import time
 from app.db.schemas import SessionLocal, FileRecord, FileChunk
 from app.services.extractor import extract_file
 from app.services.chunker import chunk_text
 
 
-def process_pending_files():
+def process_pending_files(user_id: str):
     session = SessionLocal()
     try:
-        pending_files = session.query(FileRecord).filter_by(status="pending").all()
+        pending_files = session.query(FileRecord).filter_by(user_id=user_id, status="pending").all()
 
         total = len(pending_files)
         processed = 0
@@ -67,4 +68,6 @@ def process_pending_files():
 
 
 if __name__ == "__main__":
-    process_pending_files()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--user-id", required=True)
+    process_pending_files(parser.parse_args().user_id)

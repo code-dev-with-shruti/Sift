@@ -299,7 +299,9 @@ pydantic-core==2.50.5
 pygments==2.21.1
     # via rich
 pyjwt==2.15.1
-    # via mcp
+    # via
+    #   -r requirements.in
+    #   mcp
 pymupdf==2.3
     # via
     #   -r requirements.in

@@ -1,7 +1,8 @@
 # FastAPI app, calls init_db() on startup
 
 from ipaddress import ip_address
-from fastapi import FastAPI
+from typing import Annotated
+from fastapi import APIRouter, Depends, FastAPI
 from pydantic import BaseModel
 from app.db.schemas import init_db
 from app.services.search import search
@@ -10,6 +11,7 @@ import os, subprocess
 from fastapi import HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from app.db.schemas import SessionLocal, FileRecord
+from app.core.auth import get_current_user_id
 
 app = FastAPI()
 
@@ -25,15 +27,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Every route on this router needs a valid token. Only /health sits outside it.
+api = APIRouter(dependencies=[Depends(get_current_user_id)])
+CurrentUser = Annotated[str, Depends(get_current_user_id)]
+
 class OpenRequest(BaseModel):
     file_id: int
     reveal: bool = False
 
-@app.post("/open")
-def open_file(req: OpenRequest):
+@api.post("/open")
+def open_file(req: OpenRequest, user_id: CurrentUser):
     db = SessionLocal()
     try:
-        row = db.query(FileRecord).filter_by(id=req.file_id).first()
+        row = db.query(FileRecord).filter_by(id=req.file_id, user_id=user_id).first()
     finally:
         db.close()
     if not row or not os.path.exists(row.path):
@@ -53,25 +59,25 @@ def startup():
 def health():
     return {"status": "ok"}
 
-@app.get("/drive/status")
-def drive_status_endpoint():
+@api.get("/drive/status")
+def drive_status_endpoint(user_id: CurrentUser):
     from app.services.drive_source import drive_status
 
-    return drive_status()
+    return drive_status(user_id)
 
-@app.post("/drive/connect")
-def drive_connect_endpoint():
+@api.post("/drive/connect")
+def drive_connect_endpoint(user_id: CurrentUser):
     from app.services.drive_source import connect_drive
 
-    return connect_drive()
+    return connect_drive(user_id)
 
-@app.post("/drive/disconnect")
-def drive_disconnect_endpoint(request: Request):
+@api.post("/drive/disconnect")
+def drive_disconnect_endpoint(request: Request, user_id: CurrentUser):
     from app.services.drive_source import disconnect_drive
 
     require_local_client(request)
     try:
-        return disconnect_drive()
+        return disconnect_drive(user_id)
     except RuntimeError as error:
         raise HTTPException(status_code=502, detail=str(error)) from error
 
@@ -85,44 +91,44 @@ def require_local_client(request: Request) -> None:
     if not client_is_local or not origin_is_allowed:
         raise HTTPException(status_code=403, detail="This action is only available to the local Sift app.")
 
-@app.get("/local/status")
-def local_status_endpoint(request: Request):
+@api.get("/local/status")
+def local_status_endpoint(request: Request, user_id: CurrentUser):
     require_local_client(request)
     from app.services.local_sources import get_local_status
 
-    return get_local_status()
+    return get_local_status(user_id)
 
-@app.post("/local/sources/select")
-def select_local_source_endpoint(request: Request):
+@api.post("/local/sources/select")
+def select_local_source_endpoint(request: Request, user_id: CurrentUser):
     require_local_client(request)
     from app.services.local_sources import FolderPickerError, select_source_folder
 
     try:
-        source = select_source_folder()
+        source = select_source_folder(user_id)
     except FolderPickerError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"selected": source is not None, "source": source}
 
-@app.delete("/local/sources/{source_id}")
-def remove_local_source_endpoint(source_id: int, request: Request):
+@api.delete("/local/sources/{source_id}")
+def remove_local_source_endpoint(source_id: int, request: Request, user_id: CurrentUser):
     require_local_client(request)
     from app.services.local_sources import LocalSourceError, remove_source_folder
 
     try:
-        remove_source_folder(source_id)
+        remove_source_folder(user_id, source_id)
     except LocalSourceError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
     except RuntimeError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     return {"ok": True}
 
-@app.post("/local/index")
-def start_local_index_endpoint(request: Request):
+@api.post("/local/index")
+def start_local_index_endpoint(request: Request, user_id: CurrentUser):
     require_local_client(request)
     from app.services.local_sources import LocalSourceError, start_indexing
 
     try:
-        return start_indexing()
+        return start_indexing(user_id)
     except LocalSourceError as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except RuntimeError as error:
@@ -135,13 +141,15 @@ class ChatRequest(BaseModel):
     session_id: str
     message: str
 
-@app.post("/search")
-def search_endpoint(request: SearchRequest):
-    results = search(request.query)
+@api.post("/search")
+def search_endpoint(request: SearchRequest, user_id: CurrentUser):
+    results = search(user_id, request.query)
     if not results:
         return {"query": request.query, "results": [], "message": "No relevant files found."}
     return {"query": request.query, "results": results}
 
-@app.post("/chat")
-def chat_endpoint(request: ChatRequest):
-    return run_chat(request.session_id, request.message)
+@api.post("/chat")
+def chat_endpoint(request: ChatRequest, user_id: CurrentUser):
+    return run_chat(user_id, request.session_id, request.message)
+
+app.include_router(api)

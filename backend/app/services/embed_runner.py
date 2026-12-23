@@ -1,13 +1,19 @@
+import argparse
 import time
 from app.db.schemas import SessionLocal, FileRecord, FileChunk
 from app.services.embedder import get_embedding_provider
 from app.core.config import EMBEDDING_BATCH_SIZE
 
 
-def embed_pending_chunks():
+def embed_pending_chunks(user_id: str):
     session = SessionLocal()
     try:
-        chunks_to_embed = session.query(FileChunk).filter(FileChunk.embedding.is_(None)).all()
+        chunks_to_embed = (
+            session.query(FileChunk)
+            .join(FileRecord)
+            .filter(FileRecord.user_id == user_id, FileChunk.embedding.is_(None))
+            .all()
+        )
         total = len(chunks_to_embed)
 
         if total == 0:
@@ -40,6 +46,7 @@ def embed_pending_chunks():
 
         print("\nUpdating file statuses...")
         files_with_chunks = session.query(FileRecord).filter(
+            FileRecord.user_id == user_id,
             FileRecord.status.in_(["extracted", "ocr_low_confidence"])
         ).all()
 
@@ -60,4 +67,6 @@ def embed_pending_chunks():
 
 
 if __name__ == "__main__":
-    embed_pending_chunks()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--user-id", required=True)
+    embed_pending_chunks(parser.parse_args().user_id)

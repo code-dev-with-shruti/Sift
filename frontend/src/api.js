@@ -1,49 +1,37 @@
+import { supabase } from "./lib/supabase";
+
 const BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
-async function post(path, body) {
-  const res = await fetch(BASE + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json();
+// Every call except /health sends the Supabase access token, which the backend verifies.
+async function request(method, path, body) {
+  // getSession() refreshes an expired token before returning it.
+  const { data } = await supabase.auth.getSession();
+  const headers = {};
+  if (data.session) headers.Authorization = `Bearer ${data.session.access_token}`;
+  if (body) headers["Content-Type"] = "application/json";
+
+  const res = await fetch(BASE + path, { method, headers, body: body && JSON.stringify(body) });
+  const result = await res.json().catch(() => null);
+  if (!res.ok) {
+    const detail = typeof result?.detail === "string" ? result.detail : null;
+    const error = new Error(detail || `Request failed (${res.status})`);
+    error.status = res.status;
+    throw error;
+  }
+  return result;
 }
 
-export const chat = (session_id, message) => post("/chat", { session_id, message });
-export const openFile = (file_id, reveal = false) => post("/open", { file_id, reveal });
+export const chat = (session_id, message) => request("POST", "/chat", { session_id, message });
+export const openFile = (file_id, reveal = false) => request("POST", "/open", { file_id, reveal });
 
-export async function getDriveStatus() {
-  const res = await fetch(BASE + "/drive/status");
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.json();
-}
+export const getDriveStatus = () => request("GET", "/drive/status");
+export const connectDrive = () => request("POST", "/drive/connect");
+export const disconnectDrive = () => request("POST", "/drive/disconnect");
 
-export async function connectDrive() {
-  const res = await fetch(BASE + "/drive/connect", { method: "POST" });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.detail || `Request failed (${res.status})`);
-  return body;
-}
-
-export async function disconnectDrive() {
-  const res = await fetch(BASE + "/drive/disconnect", { method: "POST" });
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.detail || `Request failed (${res.status})`);
-  return body;
-}
-
-async function localRequest(path, options = {}) {
-  const res = await fetch(BASE + path, options);
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.detail || `Request failed (${res.status})`);
-  return body;
-}
-
-export const getLocalStatus = () => localRequest("/local/status");
-export const chooseLocalFolder = () => localRequest("/local/sources/select", { method: "POST" });
-export const removeLocalFolder = (id) => localRequest(`/local/sources/${id}`, { method: "DELETE" });
-export const startLocalIndex = () => localRequest("/local/index", { method: "POST" });
+export const getLocalStatus = () => request("GET", "/local/status");
+export const chooseLocalFolder = () => request("POST", "/local/sources/select");
+export const removeLocalFolder = (id) => request("DELETE", `/local/sources/${id}`);
+export const startLocalIndex = () => request("POST", "/local/index");
 
 export async function health() {
   try {

@@ -30,7 +30,7 @@ def _folder_path_parameters(folder_name: str | None) -> dict:
 
 
 def dense_search(
-    query_vector: list[float], limit: int, folder_name: str | None = None
+    user_id: str, query_vector: list[float], limit: int, folder_name: str | None = None
 ) -> list[dict]:
     session = SessionLocal()
     result = session.execute(
@@ -39,7 +39,8 @@ def dense_search(
                    1 - (fc.embedding <=> CAST(:qvec AS vector)) AS score
             FROM file_chunks fc
             JOIN files f ON f.id = fc.file_id
-            WHERE fc.embedding IS NOT NULL
+            WHERE f.user_id = :user_id
+              AND fc.embedding IS NOT NULL
               AND (
                     :windows_folder_segment IS NULL
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
@@ -49,6 +50,7 @@ def dense_search(
             LIMIT :limit
         """),
         {
+            "user_id": user_id,
             "qvec": str(query_vector),
             "limit": limit,
             **_folder_path_parameters(folder_name),
@@ -66,7 +68,7 @@ _KEYWORD_QUERY_SQL = "replace(plainto_tsquery('english', :query)::text, ' & ', '
 
 
 def keyword_search(
-    query: str, limit: int, folder_name: str | None = None
+    user_id: str, query: str, limit: int, folder_name: str | None = None
 ) -> list[dict]:
     session = SessionLocal()
     result = session.execute(
@@ -75,7 +77,8 @@ def keyword_search(
                    ts_rank(fc.search_vector, {_KEYWORD_QUERY_SQL}) AS score
             FROM file_chunks fc
             JOIN files f ON f.id = fc.file_id
-            WHERE fc.search_vector @@ {_KEYWORD_QUERY_SQL}
+            WHERE f.user_id = :user_id
+              AND fc.search_vector @@ {_KEYWORD_QUERY_SQL}
               AND (
                     :windows_folder_segment IS NULL
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
@@ -85,6 +88,7 @@ def keyword_search(
             LIMIT :limit
         """),
         {
+            "user_id": user_id,
             "query": query,
             "limit": limit,
             **_folder_path_parameters(folder_name),
@@ -120,7 +124,7 @@ def get_reranker():
     return _reranker
 
 
-def enrich_with_filenames(candidates: list[dict]) -> list[dict]:
+def enrich_with_filenames(user_id: str, candidates: list[dict]) -> list[dict]:
     if not candidates:
         return candidates
 
@@ -128,8 +132,8 @@ def enrich_with_filenames(candidates: list[dict]) -> list[dict]:
     file_ids = list({c["file_id"] for c in candidates})
 
     rows = session.execute(
-        text("SELECT id, filename FROM files WHERE id = ANY(:ids)"),
-        {"ids": file_ids}
+        text("SELECT id, filename FROM files WHERE user_id = :user_id AND id = ANY(:ids)"),
+        {"user_id": user_id, "ids": file_ids}
     )
     filename_map = {row.id: row.filename for row in rows}
     session.close()
@@ -163,7 +167,7 @@ def select_relevant_candidates(reranked: list[dict], min_score: float) -> list[d
     return [candidate for candidate in reranked if candidate["rerank_score"] >= min_score]
 
 
-def group_by_file(chunks: list[dict]) -> list[dict]:
+def group_by_file(user_id: str, chunks: list[dict]) -> list[dict]:
     session = SessionLocal()
     seen_files = {}
     ordered_file_ids = []
@@ -177,8 +181,8 @@ def group_by_file(chunks: list[dict]) -> list[dict]:
     results = []
     for file_id in ordered_file_ids:
         file_row = session.execute(
-            text("SELECT filename, path, extension FROM files WHERE id = :id"),
-            {"id": file_id}
+            text("SELECT filename, path, extension FROM files WHERE user_id = :user_id AND id = :id"),
+            {"user_id": user_id, "id": file_id}
         ).first()
         if file_row:
             results.append({
@@ -194,13 +198,13 @@ def group_by_file(chunks: list[dict]) -> list[dict]:
     return results
 
 
-def attach_summaries(results: list[dict]) -> list[dict]:
+def attach_summaries(user_id: str, results: list[dict]) -> list[dict]:
     session = SessionLocal()
     try:
         for item in results:
             if item.get("source") == "drive":
                 continue  # Drive ids are strings, and Drive snippets are not sent to the LLM
-            file_row = session.query(FileRecord).filter_by(id=item["file_id"]).first()
+            file_row = session.query(FileRecord).filter_by(id=item["file_id"], user_id=user_id).first()
             if file_row is None:
                 continue  # file was removed from the index
             if file_row.summary:
@@ -220,15 +224,21 @@ def attach_summaries(results: list[dict]) -> list[dict]:
     return results
 
 
-def get_full_file_content(file_id: int) -> str:
+def get_full_file_content(user_id: str, file_id: int) -> str:
     session = SessionLocal()
-    chunks = session.query(FileChunk).filter_by(file_id=file_id).order_by(FileChunk.chunk_index).all()
+    chunks = (
+        session.query(FileChunk)
+        .join(FileRecord)
+        .filter(FileRecord.user_id == user_id, FileChunk.file_id == file_id)
+        .order_by(FileChunk.chunk_index)
+        .all()
+    )
     joined_content = " ".join(chunk.content for chunk in chunks)
     session.close()
     return joined_content
 
 
-def count_java_files_in_folder(folder_name: str) -> dict[str, int]:
+def count_java_files_in_folder(user_id: str, folder_name: str) -> dict[str, int]:
     path_parameters = _folder_path_parameters(folder_name)
     session = SessionLocal()
     try:
@@ -237,13 +247,14 @@ def count_java_files_in_folder(folder_name: str) -> dict[str, int]:
                 SELECT COUNT(*) AS total,
                        COUNT(*) FILTER (WHERE status = 'embedded') AS indexed
                 FROM files
-                WHERE extension = '.java'
+                WHERE user_id = :user_id
+                  AND extension = '.java'
                   AND (
                         POSITION(:windows_folder_segment IN LOWER(path)) > 0
                         OR POSITION(:posix_folder_segment IN LOWER(path)) > 0
                   )
             """),
-            path_parameters,
+            {"user_id": user_id, **path_parameters},
         ).one()
         return {"total": row.total, "indexed": row.indexed}
     finally:
@@ -251,6 +262,7 @@ def count_java_files_in_folder(folder_name: str) -> dict[str, int]:
 
 
 def search(
+    user_id: str,
     query: str,
     include_drive: bool = DRIVE_ENABLED,
     folder_name: str | None = None,
@@ -259,17 +271,17 @@ def search(
     embedder = get_embedding_provider()
     query_vector = embedder.embed_batch([query])[0]
 
-    dense_results = dense_search(query_vector, SEARCH_CANDIDATES_K, folder_name)
-    keyword_results = keyword_search(query, SEARCH_CANDIDATES_K, folder_name)
+    dense_results = dense_search(user_id, query_vector, SEARCH_CANDIDATES_K, folder_name)
+    keyword_results = keyword_search(user_id, query, SEARCH_CANDIDATES_K, folder_name)
 
     fused = reciprocal_rank_fusion([dense_results, keyword_results])
-    candidates = enrich_with_filenames(fused[:SEARCH_CANDIDATES_K])
+    candidates = enrich_with_filenames(user_id, fused[:SEARCH_CANDIDATES_K])
 
     if include_drive and not folder_name:
         from app.services.drive_source import drive_candidates_sync, has_drive_authorization
 
-        if has_drive_authorization():
-            candidates += drive_candidates_sync(query)
+        if has_drive_authorization(user_id):
+            candidates += drive_candidates_sync(user_id, query)
 
     # local and Drive candidates are scored together by the same reranker
     reranked = rerank(query, candidates, SEARCH_TOP_K)
@@ -282,7 +294,7 @@ def search(
     local = [c for c in relevant if c.get("source") != "drive"]
     drive = [c for c in relevant if c.get("source") == "drive"]
 
-    results = group_by_file(local)
+    results = group_by_file(user_id, local)
     results += [{
         "file_id": c["file_id"],
         "filename": c["filename"],
@@ -296,7 +308,7 @@ def search(
 
     if len(results) > 1:
         start = time.time()
-        results = attach_summaries(results)
+        results = attach_summaries(user_id, results)
         elapsed = time.time() - start
         print(f"Summarization took {elapsed:.2f} seconds for {len(results)} results")
     return results
@@ -304,8 +316,10 @@ def search(
 
 if __name__ == "__main__":
     import sys
-    q = sys.argv[1] if len(sys.argv) > 1 else "test query"
-    results = search(q)
+    if len(sys.argv) < 2:
+        sys.exit("usage: python -m app.services.search SUPABASE_USER_ID [QUERY]")
+    q = sys.argv[2] if len(sys.argv) > 2 else "test query"
+    results = search(sys.argv[1], q)
     for r in results:
         print(f"[{r['score']:.3f}] ({r['source']}) {r['filename']}")
         if "summary" in r:

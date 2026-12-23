@@ -26,6 +26,7 @@ from app.services import embed_runner, local_sources, search
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 FAR_MARKER = "zebrafish"
+USER = "11111111-1111-4111-8111-111111111111"
 
 
 def words(value: str) -> set[str]:
@@ -69,7 +70,7 @@ class PostgresSearchTests(unittest.TestCase):
             (embed_runner, "get_embedding_provider", FakeEmbedder),
             (search, "get_embedding_provider", FakeEmbedder),
             (search, "get_reranker", FakeReranker),
-            (search, "attach_summaries", lambda results: results),
+            (search, "attach_summaries", lambda user_id, results: results),
         ):
             patcher = patch.object(target, name, value)
             patcher.start()
@@ -97,13 +98,13 @@ class PostgresSearchTests(unittest.TestCase):
         """Run the same job that the "Index folders" button starts."""
         session = SessionLocal()
         try:
-            job = schemas.IndexJob(status="scanning")
+            job = schemas.IndexJob(user_id=USER, status="scanning")
             session.add(job)
             session.commit()
             job_id = job.id
         finally:
             session.close()
-        local_sources._run_index_job(job_id, [str(root) for root in roots or (self.root,)])
+        local_sources._run_index_job(USER, job_id, [str(root) for root in roots or (self.root,)])
         session = SessionLocal()
         try:
             job = session.get(schemas.IndexJob, job_id)
@@ -120,7 +121,7 @@ class PostgresSearchTests(unittest.TestCase):
 
     @staticmethod
     def found(query: str) -> list[str]:
-        return [result["filename"] for result in search.search(query, include_drive=False)]
+        return [result["filename"] for result in search.search(USER, query, include_drive=False)]
 
     # --- keyword search -------------------------------------------------------
 
@@ -129,7 +130,7 @@ class PostgresSearchTests(unittest.TestCase):
         self.write("lunch.txt", "Bring sandwiches.")
         self.index()
 
-        rows = search.keyword_search("registration deadlines", 10)
+        rows = search.keyword_search(USER, "registration deadlines", 10)
 
         self.assertEqual([row["content"] for row in rows], ["The registration deadline is Friday."])
 
@@ -139,7 +140,7 @@ class PostgresSearchTests(unittest.TestCase):
         self.write("lunch.txt", "Bring sandwiches.")
         self.index()
 
-        rows = search.keyword_search("Find the file that shows a student's average marks", 10)
+        rows = search.keyword_search(USER, "Find the file that shows a student's average marks", 10)
 
         self.assertEqual(
             [row["content"] for row in rows],
@@ -152,7 +153,7 @@ class PostgresSearchTests(unittest.TestCase):
 
         for query in ("", "the of and", "it's a 'test' & | ! ( :* \\ <->", "http://a.b/c?d=1&e=2"):
             with self.subTest(query=query):
-                self.assertEqual(search.keyword_search(query, 10), [])
+                self.assertEqual(search.keyword_search(USER, query, 10), [])
 
     def test_hybrid_search_finds_a_file_that_vector_search_misses(self):
         for number in range(search.SEARCH_CANDIDATES_K + 5):
@@ -161,7 +162,7 @@ class PostgresSearchTests(unittest.TestCase):
         self.index()
 
         dense = search.dense_search(
-            FakeEmbedder().embed_batch(["checklist"])[0], search.SEARCH_CANDIDATES_K
+            USER, FakeEmbedder().embed_batch(["checklist"])[0], search.SEARCH_CANDIDATES_K
         )
         self.assertFalse(any(FAR_MARKER in row["content"] for row in dense))
         self.assertEqual(self.found("checklist"), ["target.txt"])
@@ -173,26 +174,28 @@ class PostgresSearchTests(unittest.TestCase):
         os.utime(path, (1, 1))
         self.index()
 
-        self.assertEqual(search.keyword_search("registration", 10), [])
-        self.assertEqual(len(search.keyword_search("cafeteria", 10)), 1)
+        self.assertEqual(search.keyword_search(USER, "registration", 10), [])
+        self.assertEqual(len(search.keyword_search(USER, "cafeteria", 10)), 1)
 
     def test_init_db_upgrades_a_database_with_an_unfilled_search_column(self):
         with self.engine.begin() as connection:
+            connection.execute(text("UPDATE alembic_version SET version_num = '0002'"))
             connection.execute(text("ALTER TABLE file_chunks DROP COLUMN search_vector"))
             connection.execute(text("ALTER TABLE file_chunks ADD COLUMN search_vector tsvector"))
             connection.execute(text(
-                "INSERT INTO files (id, path, filename) VALUES (1, '/old.txt', 'old.txt')"
+                "INSERT INTO files (id, user_id, path, filename)"
+                f" VALUES (1, '{USER}', '/old.txt', 'old.txt')"
             ))
             connection.execute(text(
                 "INSERT INTO file_chunks (file_id, chunk_index, content)"
                 " VALUES (1, 0, 'registration deadline')"
             ))
-        self.assertEqual(search.keyword_search("registration", 10), [])
+        self.assertEqual(search.keyword_search(USER, "registration", 10), [])
 
         schemas.init_db()
         schemas.init_db()  # running it again changes nothing
 
-        self.assertEqual(len(search.keyword_search("registration", 10)), 1)
+        self.assertEqual(len(search.keyword_search(USER, "registration", 10)), 1)
         with self.engine.connect() as connection:
             indexes = connection.execute(text(
                 "SELECT indexdef FROM pg_indexes"

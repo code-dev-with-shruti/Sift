@@ -8,10 +8,10 @@ HISTORY_LIMIT = 6      # how many recent messages the Planner gets to see
 HISTORY_CHARS = 500    # trim long assistant replies so prompts stay small
 
 
-def get_or_create_session(db, session_key: str) -> ChatSession:
-    row = db.query(ChatSession).filter_by(session_id=session_key).first()
+def get_or_create_session(db, user_id: str, session_key: str) -> ChatSession:
+    row = db.query(ChatSession).filter_by(user_id=user_id, session_id=session_key).first()
     if not row:
-        row = ChatSession(session_id=session_key)
+        row = ChatSession(user_id=user_id, session_id=session_key)
         db.add(row)
         db.commit()
         db.refresh(row)
@@ -54,14 +54,15 @@ def save_message(db, chat_session: ChatSession, role: str, content: str, results
     db.commit()
 
 
-def run_chat(session_key: str, message: str) -> dict:
+def run_chat(user_id: str, session_key: str, message: str) -> dict:
     db = SessionLocal()
     try:
-        chat_session = get_or_create_session(db, session_key)
+        chat_session = get_or_create_session(db, user_id, session_key)
         history = load_history(db, chat_session)
         last_results = load_last_results(db, chat_session)
 
         state: AgentState = {
+            "user_id": user_id,
             "session_id": session_key,
             "user_message": message,
             "conversation_history": history,

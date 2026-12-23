@@ -24,8 +24,8 @@ def _is_gone(path: str) -> bool:
     return False
 
 
-def remove_missing_files(roots: list[str]) -> int:
-    """Forget files under roots that no longer exist on disk.
+def remove_missing_files(user_id: str, roots: list[str]) -> int:
+    """Forget the user's files under roots that no longer exist on disk.
 
     A root that can't be found, such as an unplugged drive, is skipped, so its files stay indexed.
     """
@@ -34,7 +34,7 @@ def remove_missing_files(roots: list[str]) -> int:
     try:
         missing_ids = [
             file_id
-            for file_id, path in session.query(FileRecord.id, FileRecord.path)
+            for file_id, path in session.query(FileRecord.id, FileRecord.path).filter_by(user_id=user_id)
             if any(is_within(path, root) for root in available_roots) and _is_gone(path)
         ]
         if missing_ids:
@@ -50,9 +50,9 @@ def remove_missing_files(roots: list[str]) -> int:
         session.close()
 
 
-def upsert_file(path, filename, extension, size_bytes, mtime):
+def upsert_file(user_id, path, filename, extension, size_bytes, mtime):
     session = SessionLocal()
-    existing = session.query(FileRecord).filter_by(path=path).first()
+    existing = session.query(FileRecord).filter_by(user_id=user_id, path=path).first()
     if existing:
         if existing.mtime != mtime:
             existing.size_bytes = size_bytes
@@ -62,7 +62,7 @@ def upsert_file(path, filename, extension, size_bytes, mtime):
             existing.summary_generated = None
     else:
         session.add(FileRecord(
-            path=path, filename=filename, extension=extension,
+            user_id=user_id, path=path, filename=filename, extension=extension,
             size_bytes=size_bytes, mtime=mtime, status="pending"
         ))
     session.commit()
