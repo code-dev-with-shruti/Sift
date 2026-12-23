@@ -7,6 +7,11 @@ function Where({ r, counts }) {
   return (
     <span className="where">
       {drive ? <><GoogleDriveIcon size={13} /> Google Drive</> : folderOf(r.path) || "This computer"}
+      {r.kept_private && (
+        <span className="kept-private" title="Sift never sends this file’s text to AI, so it has no summary.">
+          Kept private
+        </span>
+      )}
       {isPossibleVersion(r, counts) && (
         <span className="version" title="Its name matches another result. Matched by name only, not by content.">
           Possible version
@@ -29,7 +34,7 @@ function Result({ r, n, query, counts, selected, onSelect, onAsk }) {
           <span className="result-excerpt">{highlight(excerpt(r, best ? 320 : 180), query)}</span>
         </span>
       </button>
-      {best && r.source !== "drive" && (
+      {best && r.source !== "drive" && !r.kept_private && (
         <button className="link" onClick={() => onAsk(`give me a detailed summary of the ${ORDINALS[0]} one`)}>
           Read in full
         </button>

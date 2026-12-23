@@ -187,6 +187,7 @@ class PostgresSearchTests(unittest.TestCase):
     def test_init_db_upgrades_a_database_with_an_unfilled_search_column(self):
         with self.engine.begin() as connection:
             connection.execute(text("UPDATE alembic_version SET version_num = '0002'"))
+            connection.execute(text("ALTER TABLE files DROP COLUMN kept_private"))
             connection.execute(text("ALTER TABLE file_chunks DROP COLUMN search_vector"))
             connection.execute(text("ALTER TABLE file_chunks ADD COLUMN search_vector tsvector"))
             connection.execute(text(

@@ -32,7 +32,7 @@ _RULES = [
     ("DRIVING_LICENCE", r"\b\d{1,2}[- ]\d{1,3}[- ]\d{6,8}\b",
      ["license", "licence", "driving", "dl", "लाइसेन्स", "सवारी"]),
     ("PASSPORT", r"\b[A-Z]{0,2} ?\d{6,8}\b", ["passport", "राहदानी"]),
-    ("VOTER_ID", r"\b(?:[A-Z]{3})?\d{6,10}\b", ["voter", "election", "epic", "मतदाता"]),
+    ("VOTER_ID", r"\b(?:[A-Z]{3})?\d{6,10}\b", ["voter", "election", "elector", "epic", "मतदाता"]),
     ("CITIZENSHIP", r"\b\d{2}[-/]\d{2}[-/]\d{2}[-/]\d{4,6}\b", []),
     ("CITIZENSHIP", r"\b\d{1,7}(?:[-/ ]\d{1,8}){1,3}\b|\b\d{5,12}\b",
      ["citizenship", "citizen", "nagarikta", "नागरिकता"]),
@@ -125,7 +125,8 @@ def find_private(text: str) -> list[tuple[int, int, str]]:
         for version in versions
         for result in _get_analyzer().analyze(version, language="en", score_threshold=MIN_SCORE)
     ]
-    found.sort(key=lambda result: (result.start, -result.score))
+    # The citizenship pattern is loose, so on a tie another label is more likely to be right.
+    found.sort(key=lambda result: (result.start, -result.score, result.entity_type == "CITIZENSHIP"))
 
     spans = []
     for result in found:

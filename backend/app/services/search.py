@@ -8,6 +8,7 @@ from app.services.embedder import get_embedding_provider
 from app.core.config import (
     SEARCH_CANDIDATES_K, SEARCH_TOP_K, RERANK_MODEL_NAME, SEARCH_MIN_SCORE, DRIVE_ENABLED,
 )
+from app.services.confidential import must_stay_private
 from app.services.guardrails import excerpt, trim_cut_end, trim_cut_start
 from app.services.llm import summarize_file
 from app.services.query_scope import extract_folder_scope, is_name_match, search_terms
@@ -238,12 +239,46 @@ def group_by_file(user_id: str, chunks: list[dict]) -> list[dict]:
     return results
 
 
+def is_kept_private(user_id: str, file_id: int) -> bool:
+    """Whether a file must never be sent to the AI model. Checked once, until the file changes."""
+    session = SessionLocal()
+    try:
+        file_row = session.query(FileRecord).filter_by(id=file_id, user_id=user_id).first()
+        if file_row is None:
+            return True
+        if file_row.kept_private is None:
+            try:
+                private = must_stay_private(file_row.filename or "", get_full_file_content(user_id, file_id))
+            except Exception as e:
+                print(f"[guardrails] could not check {file_row.filename}, so it is kept private: {e}")
+                return True
+            if file_row.status == "pending":
+                return private  # its text is about to be replaced, so check again after that
+            file_row.kept_private = private
+            if private:
+                file_row.summary = None
+                file_row.summary_generated = None
+            session.commit()
+        return file_row.kept_private
+    finally:
+        session.close()
+
+
+def mark_private(user_id: str, results: list[dict]) -> list[dict]:
+    for item in results:
+        if item.get("source") != "drive":
+            item["kept_private"] = is_kept_private(user_id, item["file_id"])
+    return results
+
+
 def attach_summaries(user_id: str, results: list[dict]) -> list[dict]:
     session = SessionLocal()
     try:
         for item in results:
             if item.get("source") == "drive":
                 continue  # Drive ids are strings, and Drive snippets are not sent to the LLM
+            if is_kept_private(user_id, item["file_id"]):
+                continue
             file_row = session.query(FileRecord).filter_by(id=item["file_id"], user_id=user_id).first()
             if file_row is None:
                 continue  # file was removed from the index
@@ -359,6 +394,7 @@ def search(
     results.sort(key=lambda r: r["score"], reverse=True)
     results = results[:SEARCH_TOP_K]  # counted in files: one long file can have many matching chunks
 
+    results = mark_private(user_id, results)
     if len(results) > 1:
         start = time.time()
         results = attach_summaries(user_id, results)

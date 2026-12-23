@@ -1,0 +1,222 @@
+# Invented files for eval/confidential.py. Every person and number is made up.
+# Each file starts with "=== private | name" or "=== ordinary | name", followed by its text.
+# Rules in app/services/confidential.py may be improved using the development part only.
+
+## development
+=== private | aadhaar_asha.pdf
+Government of India
+Asha Rao
+DOB: 14/03/1998 FEMALE
+5123 4567 8904
+Aadhaar - Aam Aadmi ka Adhikar
+=== private | scan0012.jpg
+Unique Identification Authority of India Address: S/O Mohan Rao, 14 Lake Road, Bhubaneswar, Odisha 751024 6123 4567 8901 1947 help@uidai.gov.in
+=== private | IMG_20250412.jpg
+INCOME TAX DEPARTMENT GOVT. OF INDIA
+Permanent Account Number Card
+ABCPR1234K
+Name ASHA RAO
+Father's Name MOHAN RAO
+=== private | passport asha.pdf
+REPUBLIC OF INDIA
+Passport No. K1234567
+Surname RAO Given Name ASHA
+Nationality INDIAN Place of Birth CUTTACK
+P<INDRAO<<ASHA<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+=== private | nagarikta.jpg
+नेपाल सरकार
+गृह मन्त्रालय
+नेपाली नागरिकताको प्रमाणपत्र
+ना.प्र.नं. २७-०१-७०-१२३४५
+नाम थर: विकास थापा
+=== private | citizenship-bikash.pdf
+Government of Nepal
+Ministry of Home Affairs
+District Administration Office, Kaski
+Citizenship Certificate No: 45-01-72-01234
+Full Name: Bikash Thapa
+Permanent Address: Pokhara-8
+=== private | nid_front.png
+Government of Nepal National Identity Card Nationality Nepalese Surname THAPA Given Name BIKASH NIN 123-456-789-0
+=== private | voter.jpg
+ELECTION COMMISSION OF INDIA
+ELECTOR PHOTO IDENTITY CARD
+WXY1234567
+Elector's Name: Asha Rao
+=== private | DL.jpg
+UNION OF INDIA
+DRIVING LICENCE
+DL No. OD02 20180012345
+Name ASHA RAO
+Valid till 13-03-2038
+=== private | nepal passport.jpg
+NEPAL PASSPORT
+Passport No. PA1234567
+THAPA BIKASH
+P<NPLTHAPA<<BIKASH<<<<<<<<<<<<<<<<<<<<<<<<<<
+=== private | Q3 plan.docx
+CONFIDENTIAL
+Project Himal acquisition plan
+We intend to buy the Pokhara unit before the end of the third quarter.
+=== private | salary_review.docx
+Strictly Confidential
+Salary review 2025
+Asha moves to band 4 and Bikash stays in band 3.
+=== private | board-notes.txt
+Private and confidential. Not to be shared outside the board.
+The founders disagree about the next funding round.
+=== private | pricing_confidential.pptx
+Slide 1
+Partner pricing
+Discounts start at 18 percent for the largest customers.
+=== private | vendor.pdf
+Classification: Confidential
+Vendor risk assessment
+The supplier failed two of the nine checks.
+=== private | letter.pdf
+Dear Asha,
+This document is confidential and intended only for the person named above.
+Your performance in the first half was below expectations.
+=== private | kyc form.pdf
+Know Your Customer form
+Name: Bikash Thapa
+Citizenship No. 27-01-70-12345
+PAN No. 301234567
+Father's name: Hari Thapa
+=== private | bank kyc.docx
+Customer details
+Asha Rao, 14 Lake Road, Bhubaneswar
+Aadhaar 5123 4567 8904
+PAN ABCPR1234K
+=== private | medical.pdf
+Patient report - Confidential
+Asha Rao, age 27
+Result: positive. Follow-up in two weeks.
+=== private | गोप्य.txt
+गोप्य
+यो प्रतिवेदन बाहिर नदिनुहोला।
+=== ordinary | resume_asha.pdf
+Asha Rao
+asha.rao@example.com, 9841234567
+Software engineer. Python, React, PostgreSQL.
+Built a file search assistant used by 40 classmates.
+=== ordinary | Issue_with_Pan_Card_in_Portal.pdf
+Hello team,
+I am not able to upload my PAN card in the portal. The page shows an error after I choose the file.
+Please advise how to re-upload it.
+=== ordinary | passport_guide.pdf
+How to apply for a passport in India
+Fill in the form online, book an appointment and carry your Aadhaar card and proof of address.
+The passport is posted to you within 30 days.
+=== ordinary | aadhaar_article.docx
+The Unique Identification Authority of India was set up in 2009.
+It issues a twelve-digit number to residents. Courts have debated how the number may be used.
+=== ordinary | nda_explained.md
+What is a non-disclosure agreement?
+Both sides promise to keep confidential information secret. It usually lasts two to five years.
+=== ordinary | offer_letter.pdf
+Dear Bikash,
+We are happy to offer you the role of designer from 12 January 2026.
+You agree to keep company information confidential during and after your employment.
+=== ordinary | confidential computing notes.md
+Confidential computing protects data while it is being processed, using secure hardware.
+Intel and AMD both offer it.
+=== ordinary | BinarySearch.java
+public class BinarySearch {
+    private int[] values;
+    private static final int LIMIT = 1024;
+}
+=== ordinary | invoice_1042.pdf
+Tax invoice
+GSTIN 27ABCPR1234K1Z5
+PAN ABCPR1234K
+500 chairs at Rs 1,200 each
+=== ordinary | HIV_AIDS.pptx
+Slide 1
+HIV and AIDS awareness
+Testing is confidential and free at government hospitals.
+=== ordinary | citizenship_act.pdf
+The Nepal Citizenship Act 2063 describes how a person can get a citizenship certificate by descent, birth or naturalisation.
+Applications go to the District Administration Office.
+=== ordinary | election_report.pdf
+The Election Commission of India announced the dates of the state elections.
+Voter turnout was 67 percent in 2024.
+=== ordinary | driving_notes.txt
+Things to practise before the driving licence test: parking, hill start, mirror checks.
+=== ordinary | reconciliation.docx
+Basic variance on reconciliation
+Budget 118500, actual 125000, variance 6500.
+=== ordinary | rent_agreement.docx
+Rent agreement between Asha Rao and Bikash Thapa for the flat at 14 Lake Road.
+The rent is Rs 15,000 a month, payable by the 5th. Contact 9841234567.
+=== ordinary | meeting_notes.txt
+Discussed the new logo and the login page. Ritu will send three options by Friday.
+=== ordinary | exam_form.pdf
+Exam registration
+Roll number 2105123, semester 6
+Bring your admit card and one identity card.
+=== ordinary | private_school_fees.pdf
+Fees at private schools rose by 9 percent.
+Parents asked for a public hearing.
+=== ordinary | security_policy.md
+Documents are labelled public, internal or confidential.
+Ask the security team when you are not sure which label to use.
+=== ordinary | travel_plan.txt
+Fly to Kathmandu on 12 March, return on 20 March. Carry passports and two photos each.
+
+## held-out
+=== private | front.jpeg
+भारत सरकार Government of India रितु शर्मा Ritu Sharma जन्म तिथि/DOB: 02/11/1996 महिला/FEMALE 7123 4567 8908 आधार - आम आदमी का अधिकार
+=== private | ritu pan.png
+आयकर विभाग INCOME TAX DEPARTMENT भारत सरकार GOVT. OF INDIA RITU SHARMA 02/11/1996 Permanent Account Number AKLPS4321M Signature
+=== private | mum_passport_scan.pdf
+Type P Country Code IND Passport No. M7654321
+SHARMA SUNITA
+Date of Issue 04/05/2019 Date of Expiry 03/05/2029
+=== private | Citizenship_Back.jpg
+Citizenship Certificate No.: 31-02-68-04567 Sex: Female Full Name.: RITU SHRESTHA Date of Birth (AD): 1991 JUL 12 Birth Place: Chitwan
+=== private | licence nepal.jpg
+GOVERNMENT OF NEPAL DRIVING LICENSE D.L.No.: 01-06-00123456 B.G.: O+ Name: RITU SHRESTHA Category: A,B
+=== private | roadmap-2026.docx
+Company Confidential
+Roadmap for 2026: close the Pune office in April and move support to Kathmandu.
+=== private | contract draft.pdf
+Consulting contract between Himal Traders and Ritu Shrestha
+Fee Rs 90,000 a month
+CONFIDENTIAL - DO NOT DISTRIBUTE
+=== private | fwd email.txt
+Please find the layoffs list below.
+This email contains confidential information. If you received it by mistake, delete it.
+=== private | joining_kit.docx
+Employee joining form
+Name Ritu Sharma, passport no M7654321, Aadhaar 7123 4567 8908
+Emergency contact 9861234567
+=== private | Confidential - appraisal.pdf
+Appraisal of Bikash Thapa
+Rating 2 of 5. Manager recommends a performance plan.
+=== ordinary | cv ritu.docx
+Ritu Shrestha, product designer, Kathmandu
+Five years of work on banking and travel apps. ritu99@example.com
+=== ordinary | visa checklist.txt
+Passport valid for six months, bank statement for three months, travel insurance, hotel booking.
+=== ordinary | client_faq.md
+Is my data confidential?
+Yes. We store it encrypted and never sell it.
+=== ordinary | pan_linking_steps.pdf
+Steps to link PAN with Aadhaar: open the income tax portal, choose Link Aadhaar, enter both numbers and pay the fee.
+=== ordinary | news_nid.pdf
+Nepal has printed national identity cards for four million people, the Department of National ID said.
+=== ordinary | doctor ethics.pptx
+Slide 1
+Medical ethics
+Doctors must keep patient records confidential unless the law says otherwise.
+=== ordinary | electricity_bill.pdf
+Electricity bill for March
+Consumer number 80123456, amount due Rs 1,240, mobile 9861234567
+=== ordinary | Main.java
+// Reads the passport field from the form
+String passport = form.get("passport");
+=== ordinary | form16_help.txt
+Form 16 is a certificate from your employer. It shows your PAN and the tax deducted from your salary.
+=== ordinary | design_review.md
+FINAL_DESIGN_99 is approved. Spacing is better, but the logo needs more contrast.

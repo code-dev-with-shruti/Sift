@@ -19,6 +19,14 @@ def get_or_create_session(db, user_id: str, session_key: str) -> ChatSession:
     return row
 
 
+def history_text(row: ConversationMessage) -> str:
+    """What the Planner sees of a message. Answers about files can quote them, so only file names are kept."""
+    results = json.loads(row.results_json) if row.role == "assistant" and row.results_json else None
+    if results:
+        return "Showed these files: " + ", ".join(result["filename"] for result in results)
+    return row.content
+
+
 def load_history(db, chat_session: ChatSession) -> list[dict]:
     rows = (
         db.query(ConversationMessage)
@@ -28,7 +36,7 @@ def load_history(db, chat_session: ChatSession) -> list[dict]:
         .all()
     )
     rows.reverse()  # newest-first query, so flip back to oldest-first
-    return [{"role": r.role, "content": shorten(r.content, HISTORY_CHARS)} for r in rows]
+    return [{"role": r.role, "content": shorten(history_text(r), HISTORY_CHARS)} for r in rows]
 
 
 def load_last_results(db, chat_session: ChatSession):
