@@ -3,6 +3,7 @@ import datetime
 from app.db.schemas import SessionLocal, ChatSession, ConversationMessage
 from app.services.graph import agent
 from app.services.agent_state import AgentState
+from app.services.guardrails import shorten
 
 HISTORY_LIMIT = 6      # how many recent messages the Planner gets to see
 HISTORY_CHARS = 500    # trim long assistant replies so prompts stay small
@@ -27,7 +28,7 @@ def load_history(db, chat_session: ChatSession) -> list[dict]:
         .all()
     )
     rows.reverse()  # newest-first query, so flip back to oldest-first
-    return [{"role": r.role, "content": r.content[:HISTORY_CHARS]} for r in rows]
+    return [{"role": r.role, "content": shorten(r.content, HISTORY_CHARS)} for r in rows]
 
 
 def load_last_results(db, chat_session: ChatSession):

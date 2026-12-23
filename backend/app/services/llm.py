@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from app.core.config import LLM_PROVIDER, GROQ_API_KEY, GROQ_MODEL_NAME, OLLAMA_MODEL_NAME
+from app.services.guardrails import mask
 from groq import Groq
 
 class LLMProvider(ABC):
@@ -16,9 +17,25 @@ class GroqLLM(LLMProvider):
         )
         return response.choices[0].message.content
 
+class GuardedLLM(LLMProvider):
+    """The one way to reach an AI model: private details are masked in what goes out and what comes back.
+
+    If masking fails, the error is raised before anything is sent.
+    """
+
+    def __init__(self, model: LLMProvider):
+        self._model = model
+
+    def generate(self, prompt: str) -> str:
+        safe_prompt, found = mask(prompt)
+        if found:  # counts only, never the values
+            print("[guardrails] masked before sending: " + ", ".join(f"{n} {label}" for label, n in found.items()))
+        answer, _ = mask(self._model.generate(safe_prompt) or "")
+        return answer
+
 def get_llm_provider() -> LLMProvider:
         if LLM_PROVIDER == "groq":
-            return GroqLLM()
+            return GuardedLLM(GroqLLM())
         elif LLM_PROVIDER == "ollama":
             raise NotImplementedError("Ollama support coming soon")
         else:

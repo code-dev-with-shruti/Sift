@@ -2,6 +2,7 @@ import re
 from app.services.llm import get_llm_provider, summarize_file_full
 from app.services.search import get_full_file_content
 from app.services.agent_state import AgentState
+from app.services.guardrails import shorten
 
 MAX_FULL_CONTENT_CHARS = 30000  # keeps very long PDFs under the LLM's limits
 
@@ -65,7 +66,7 @@ def action_node(state: AgentState) -> AgentState:
         if not full_content:
             state["final_answer"] = f"{chosen['filename']} has no extracted text to summarize."
             return state
-        summary = summarize_file_full(chosen["filename"], full_content[:MAX_FULL_CONTENT_CHARS])
+        summary = summarize_file_full(chosen["filename"], shorten(full_content, MAX_FULL_CONTENT_CHARS))
         state["final_answer"] = f"{chosen['filename']}\nPath: {chosen['path']}\n\nFull summary:\n{summary}"
     else:
         short = chosen.get("summary") or chosen.get("snippet", "")
