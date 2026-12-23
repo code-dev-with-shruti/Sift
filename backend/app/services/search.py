@@ -8,6 +8,7 @@ from app.services.embedder import get_embedding_provider
 from app.core.config import (
     SEARCH_CANDIDATES_K, SEARCH_TOP_K, RERANK_MODEL_NAME, SEARCH_MIN_SCORE, DRIVE_ENABLED,
 )
+from app.services.guardrails import excerpt, trim_cut_end, trim_cut_start
 from app.services.llm import summarize_file
 from app.services.query_scope import extract_folder_scope
 
@@ -17,6 +18,7 @@ _CODE_INTENT = re.compile(
     re.IGNORECASE,
 )
 _JAVA_SOURCE_BOOST = 2.5
+SNIPPET_CHARS = 300
 
 
 def _folder_path_parameters(folder_name: str | None) -> dict:
@@ -190,7 +192,7 @@ def group_by_file(user_id: str, chunks: list[dict]) -> list[dict]:
                 "filename": file_row.filename,
                 "path": file_row.path,
                 "extension": file_row.extension,
-                "snippet": seen_files[file_id]["content"][:300],
+                "snippet": excerpt(seen_files[file_id]["content"], SNIPPET_CHARS),
                 "score": seen_files[file_id].get("rerank_score", seen_files[file_id].get("score")),
                 "source": "local",
             })
@@ -233,7 +235,16 @@ def get_full_file_content(user_id: str, file_id: int) -> str:
         .order_by(FileChunk.chunk_index)
         .all()
     )
-    joined_content = " ".join(chunk.content for chunk in chunks)
+    # A chunk can end or start in the middle of an ID number. Its neighbour repeats those words in full.
+    pieces = []
+    for index, chunk in enumerate(chunks):
+        piece = chunk.content
+        if index > 0:
+            piece = trim_cut_start(piece)
+        if index < len(chunks) - 1:
+            piece = trim_cut_end(piece)
+        pieces.append(piece)
+    joined_content = " ".join(pieces)
     session.close()
     return joined_content
 
@@ -300,7 +311,7 @@ def search(
         "filename": c["filename"],
         "path": c["path"],
         "extension": c["extension"],
-        "snippet": c["content"][:300],
+        "snippet": excerpt(c["content"], SNIPPET_CHARS),
         "score": c["rerank_score"],
         "source": "drive",
     } for c in drive]
