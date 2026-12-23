@@ -5,10 +5,15 @@ import os
 from app.db.schemas import SessionLocal, FileChunk, FileRecord
 
 
+def canonical_path(path: str) -> str:
+    """One spelling per file: Windows ignores letter case and accepts both slashes."""
+    return os.path.normcase(os.path.abspath(path))
+
+
 def is_within(path: str, root: str) -> bool:
     try:
-        candidate = os.path.normcase(os.path.abspath(path))
-        parent = os.path.normcase(os.path.abspath(root))
+        candidate = canonical_path(path)
+        parent = canonical_path(root)
         return os.path.commonpath((candidate, parent)) == parent
     except ValueError:
         return False
@@ -51,6 +56,7 @@ def remove_missing_files(user_id: str, roots: list[str]) -> int:
 
 
 def upsert_file(user_id, path, filename, extension, size_bytes, mtime):
+    path = canonical_path(path)
     session = SessionLocal()
     existing = session.query(FileRecord).filter_by(user_id=user_id, path=path).first()
     if existing:
