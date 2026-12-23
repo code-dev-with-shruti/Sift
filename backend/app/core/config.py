@@ -32,8 +32,8 @@ SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "").strip()  # only used by H
 OCR_PROVIDER = os.getenv("OCR_PROVIDER", "tesseract")  # tesseract | paddleocr | huggingface
 HF_API_KEY = os.getenv("HF_API_KEY", "")
 
-CHUNK_SIZE_TOKENS = 700
-CHUNK_OVERLAP_TOKENS = 100
+CHUNK_SIZE_TOKENS = 700  # upper limit; the local model's own limit is used when it is lower
+CHUNK_OVERLAP_RATIO = 1 / 7  # share of each chunk that is repeated in the next one
 
 OCR_MIN_CONFIDENCE = 0.4  # below this, flag as low-confidence rather than trust it
 
@@ -43,8 +43,8 @@ EMBEDDING_DIMENSION = 384  # must match the model above and the Vector() column 
 EMBEDDING_BATCH_SIZE = 32
 
 RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/ms-marco-MiniLM-L-6-v2")
-SEARCH_CANDIDATES_K = 30 # how many candidates to retrieve before reranking with the cross-encoder
-SEARCH_TOP_K = 10  # how many top results to return from the vector search before reranking
+SEARCH_CANDIDATES_K = 60 # how many candidates to retrieve before reranking with the cross-encoder
+SEARCH_TOP_K = 10  # how many files to return
 # Results the reranker scores below this are dropped, so a search can return nothing.
 # Lower it (for example to -3) if good matches go missing; raise it if poor ones appear.
 SEARCH_MIN_SCORE = float(os.getenv("SEARCH_MIN_SCORE", "0.0"))

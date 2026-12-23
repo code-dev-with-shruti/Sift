@@ -144,7 +144,7 @@ def enrich_with_filenames(user_id: str, candidates: list[dict]) -> list[dict]:
     return candidates
 
 
-def rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
+def rerank(query: str, candidates: list[dict], top_k: int | None = None) -> list[dict]:
     if not candidates:
         return []
 
@@ -284,7 +284,7 @@ def search(
             candidates += drive_candidates_sync(user_id, query)
 
     # local and Drive candidates are scored together by the same reranker
-    reranked = rerank(query, candidates, SEARCH_TOP_K)
+    reranked = rerank(query, candidates)
     relevant = select_relevant_candidates(reranked, SEARCH_MIN_SCORE)
     if reranked and not relevant:
         best = reranked[0]
@@ -305,6 +305,7 @@ def search(
         "source": "drive",
     } for c in drive]
     results.sort(key=lambda r: r["score"], reverse=True)
+    results = results[:SEARCH_TOP_K]  # counted in files: one long file can have many matching chunks
 
     if len(results) > 1:
         start = time.time()
