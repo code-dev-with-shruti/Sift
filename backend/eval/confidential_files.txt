@@ -163,6 +163,30 @@ Documents are labelled public, internal or confidential.
 Ask the security team when you are not sure which label to use.
 === ordinary | travel_plan.txt
 Fly to Kathmandu on 12 March, return on 20 March. Carry passports and two photos each.
+=== private | NID.jpg
+National Identity Card Nationality: Nepalese Sex F Date of Birth 1998-03-14 NIN 123-456-789-0
+=== private | nid.png
+GOVERNMENTOFNEPAL NationalldentityCard Surname THAPA National ID 1234567890 DOB 1998-03-14
+=== private | NID_Enrollment.pdf
+National ID and Civil Registration
+Enrollment receipt
+National Identity Number 1234567890
+Name Ritu Shrestha
+Date of Birth 1998-03-14
+=== private | nid back.jpg
+Permanent address Kaski Pokhara 8 NIN 123-456-789-0 Citizenship type descent
+=== private | citizenship.jpg
+G0vt Nepa1 Bikash Thapa Pokhara 8 Kaski father Hari Thapa
+=== private | WhatsApp Image 2025-04-12.jpeg
+Government of Nepal Citizenship Certificate Bikash Thapa Pokhara No 45-O1-7Z
+=== ordinary | national_bank.txt
+National Bank branch in Pokhara, call 9841234567 before you visit.
+=== ordinary | logo.png
+Himal Traders since 1998
+=== ordinary | nid_notice.pdf
+National ID cards can be collected from the ward office between 10 am and 4 pm.
+=== ordinary | screenshot.png
+Government of Nepal announces a public holiday on Friday
 
 ## held-out
 === private | front.jpeg
@@ -220,3 +244,29 @@ String passport = form.get("passport");
 Form 16 is a certificate from your employer. It shows your PAN and the tax deducted from your salary.
 === ordinary | design_review.md
 FINAL_DESIGN_99 is approved. Spacing is better, but the logo needs more contrast.
+=== private | Rastriya Parichaya Patra.pdf
+राष्ट्रिय परिचयपत्र
+परिचयपत्र नम्बर १२३-४५६-७८९-०
+थर: श्रेष्ठ
+=== private | my nid card.webp
+Nationality Nepalese Card No 0O1 SHRESTHA RITU
+=== private | hotel registration.docx
+Guest: Bikash Thapa
+Passport number PA7654321
+Room 204, two nights
+=== private | tenant details.txt
+Tenant Ritu Sharma, Aadhaar 7123 4567 8908, moving in on 1 May
+=== private | pan_front.jpeg
+INCOME TAX DEPARTMENT RITU SHARMA 02/11/1996
+=== ordinary | gst bill.pdf
+Bill to Himal Traders, PAN No 301234567, 12 lamps, Rs 14,400
+=== ordinary | national games.txt
+The national games had 2140 athletes from 77 districts.
+=== ordinary | banner.jpg
+Diwali offer, flat 20 percent off on all chairs
+=== ordinary | passport office timings.md
+The passport office opens at 9 and serves about 400 people a day.
+=== ordinary | identity_design.pptx
+Slide 1
+Brand identity for Himal Traders
+Two logo directions, one typeface

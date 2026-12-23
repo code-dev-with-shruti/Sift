@@ -96,7 +96,7 @@ If masking fails, nothing is sent. The backend prints how many details it masked
 
 **What is masked:** Aadhaar, Indian and Nepali PAN, passport and driving licence numbers, GSTIN, voter ID, Nepali citizenship and national ID numbers (also in Devanagari digits), phone numbers, email addresses, dates of birth, bank accounts, IFSC, cards, UPI IDs, passwords and API keys. [Microsoft Presidio](https://github.com/microsoft/presidio) does the matching, with extra rules for what it does not cover in `backend/app/services/guardrails.py`.
 
-**What is never sent:** the text of files that are private as a whole. These are files marked confidential, identity documents such as an Aadhaar card, passport or citizenship certificate, and files that list several kinds of a person's ID numbers. Search still finds them and they still open, but in place of a summary Sift shows "Kept private: not sent to AI". The rules are in `backend/app/services/confidential.py`. If a file cannot be checked, it is kept private.
+**What is never sent:** the text of files that are private as a whole. These are files marked confidential, identity documents such as an Aadhaar card, passport or citizenship certificate, short files with a person's ID number such as an enrolment receipt, and longer ones that also have a date of birth or a second kind of ID number. Search still finds them and they still open, but in place of a summary Sift shows "Kept private: not sent to AI". The rules are in `backend/app/services/confidential.py`. If a file cannot be checked, it is kept private.
 
 **What is not masked:** names and postal addresses in other files, all file names, and confidential text that is not marked as such. Badly scanned or unlabelled numbers can be missed. `OCR_PROVIDER=huggingface` and `EMBEDDING_PROVIDER=openai` send file content to those services without passing this checkpoint; both are off by default.
 
@@ -113,7 +113,7 @@ The first held-out part scored 33 of 38. Its misses led to better rules, so it m
 ..\.venv\Scripts\python.exe -m eval.masking --details
 ```
 
-The files that stay private are tested on 60 invented files, half private and half ordinary, such as a guide to getting a passport. None of the 30 private files would be sent, and none of the 30 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
+The files that stay private are tested on 80 invented files, such as badly scanned ID cards and a guide to getting a passport. None of the 41 private files would be sent, and none of the 39 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
 
 A separate test runs whole chats over files with private details and checks everything the LLM would receive.
 
