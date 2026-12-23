@@ -14,6 +14,7 @@ import ResetPassword from "./components/ResetPassword";
 import Logo from "./components/Logo";
 import SourceOnboarding from "./components/SourceOnboarding";
 import { keyOf } from "./lib/results";
+import { isIndexing } from "./lib/searchStatus";
 import { linkExpired, openedRecoveryLink, supabase, supabaseConfigurationError } from "./lib/supabase";
 
 const SESSION_KEY = "sift-session";
@@ -60,10 +61,8 @@ function App() {
   const [theme, setTheme] = useState(getTheme);
   const [setupDismissedFor, setSetupDismissedFor] = useState(null);
   const [setupInitialView, setSetupInitialView] = useState("workspace");
-  const [localFolderCount, setLocalFolderCount] = useState(null);
-  const onLocalStatus = useCallback((status) => {
-    setLocalFolderCount(status?.sources?.length ?? null);
-  }, []);
+  const [local, setLocal] = useState(null);
+  const onLocalStatus = useCallback((status) => setLocal(status), []);
 
   useEffect(() => {
     if (resetting) sessionStorage.setItem(RECOVERY_KEY, "true");
@@ -177,7 +176,7 @@ function App() {
       onSignOut={signOut}
       accountError={authError}
       initialView={setupDismissedFor === user.id ? setupInitialView : "workspace"}
-      localFolderCount={localFolderCount}
+      local={local}
       onLocalStatus={onLocalStatus}
       theme={theme}
       onTheme={setTheme}
@@ -185,7 +184,7 @@ function App() {
   );
 }
 
-function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView, localFolderCount, onLocalStatus }) {
+function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView, local, onLocalStatus }) {
   const [session, setSession] = useState(() => getSession(user.id));
   const [view, setView] = useState(initialView);
   const [turns, setTurns] = useState([]);
@@ -222,6 +221,16 @@ function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView,
       active = false;
     };
   }, [onLocalStatus]);
+
+  // The Sources page checks on its own while it's open.
+  const watchIndexing = isIndexing(local) && view !== "sources";
+  useEffect(() => {
+    if (!watchIndexing) return undefined;
+    const timer = setInterval(() => {
+      getLocalStatus().then(onLocalStatus).catch(() => {});
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [watchIndexing, onLocalStatus]);
 
   useEffect(() => {
     const dialog = signOutDialog.current;
@@ -390,7 +399,7 @@ function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView,
         drive={drive}
         user={user}
         onSignOut={requestSignOut}
-        localFolderCount={localFolderCount}
+        local={local}
       />
 
       <main className={`workspace ${empty && view === "workspace" ? "is-empty" : ""}`}>

@@ -1,4 +1,5 @@
 import { FolderOpen, LogOut, Plus, Search, Settings } from "lucide-react";
+import { searchStatus } from "../lib/searchStatus";
 import Logo from "./Logo";
 
 const NAV = [
@@ -17,8 +18,10 @@ export default function Sidebar({
   drive,
   user,
   onSignOut,
-  localFolderCount,
+  local,
 }) {
+  const status = searchStatus({ online, local, drive });
+  const localFolderCount = local?.sources?.length ?? null;
   const localLabel = localFolderCount === null
     ? "Unavailable"
     : localFolderCount
@@ -73,9 +76,13 @@ export default function Sidebar({
           <span>Google Drive</span>
           <span>{drive.state === "connected" ? "On" : "Set up"}</span>
         </button>
-        <p className={online ? "" : "offline"} role="status">
-          {online ? "Ready to search" : "Search unavailable"}
-        </p>
+        <div className="search-status" role="status">
+          {status?.todo ? (
+            <button className="link" onClick={() => onView("sources")}>{status.text}</button>
+          ) : status && (
+            <p className={status.bad ? "offline" : ""}>{status.text}</p>
+          )}
+        </div>
       </section>
 
       <div className="account">
