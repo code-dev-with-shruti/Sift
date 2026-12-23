@@ -22,7 +22,8 @@ from sqlalchemy import create_engine, text
 
 from app.db import schemas
 from app.db.schemas import FileChunk, FileRecord, SessionLocal
-from app.services import embed_runner, local_sources, search
+from app.services import chunker, embed_runner, local_sources, search
+from app.services.embedder import EmbeddingProvider
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 FAR_MARKER = "zebrafish"
@@ -33,11 +34,16 @@ def words(value: str) -> set[str]:
     return set(re.findall(r"[a-z]{4,}", value.lower()))
 
 
-class FakeEmbedder:
+class FakeEmbedder(EmbeddingProvider):
     """Places text containing FAR_MARKER as far as possible from every query."""
 
     def embed_batch(self, texts):
         return [[-1.0 if FAR_MARKER in t else 1.0] + [0.01] * 383 for t in texts]
+
+
+class SmallChunks(FakeEmbedder):
+    def max_chunk_tokens(self):
+        return 2000
 
 
 class FakeReranker:
@@ -67,6 +73,7 @@ class PostgresSearchTests(unittest.TestCase):
 
         for target, name, value in (
             (schemas, "engine", self.engine),
+            (chunker, "get_embedding_provider", FakeEmbedder),
             (embed_runner, "get_embedding_provider", FakeEmbedder),
             (search, "get_embedding_provider", FakeEmbedder),
             (search, "get_reranker", FakeReranker),
@@ -202,6 +209,14 @@ class PostgresSearchTests(unittest.TestCase):
                 " WHERE schemaname = current_schema() AND tablename = 'file_chunks'"
             )).scalars().all()
         self.assertTrue(any("USING gin (search_vector)" in index for index in indexes), indexes)
+
+    def test_a_long_matching_file_does_not_crowd_out_other_files(self):
+        self.write("long.txt", "zumba class " * 20000)
+        self.write("short.txt", "zumba poster")
+        with patch.object(chunker, "get_embedding_provider", SmallChunks):
+            self.index()
+
+        self.assertEqual(sorted(self.found("zumba")), ["long.txt", "short.txt"])
 
     # --- no good match --------------------------------------------------------
 
