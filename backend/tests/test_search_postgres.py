@@ -218,6 +218,26 @@ class PostgresSearchTests(unittest.TestCase):
 
         self.assertEqual(sorted(self.found("zumba")), ["long.txt", "short.txt"])
 
+    # --- file names -----------------------------------------------------------
+
+    def test_a_file_is_found_by_its_name_alone(self):
+        self.write("Ankit_Resume_2026.txt", "Python and SQL")
+        self.write("HIV_AIDS.txt", "")
+        self.write("Shruti_Resume.txt", "Java and React")
+        self.index()
+
+        # Shruti's resume matches one word in its name, so it may follow but not come first.
+        self.assertEqual(self.found("give me ankit's resume")[0], "Ankit_Resume_2026.txt")
+        self.assertEqual(self.found("HIV_AIDS"), ["HIV_AIDS.txt"])
+        self.assertEqual(self.found("give me rahul's marksheet"), [])
+
+    def test_name_search_only_returns_the_users_files(self):
+        self.write("Ankit_Resume.txt", "Python")
+        self.index()
+
+        self.assertEqual(len(search.name_search(USER, ["ankit"], 10)), 1)
+        self.assertEqual(search.name_search("22222222-2222-4222-8222-222222222222", ["ankit"], 10), [])
+
     # --- no good match --------------------------------------------------------
 
     def test_search_without_a_good_match_returns_nothing(self):

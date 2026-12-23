@@ -1,7 +1,6 @@
 import asyncio
 import json
 import logging
-import re
 import threading
 import httpx2
 import requests
@@ -12,6 +11,7 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from app.core.config import DRIVE_ENABLED
+from app.services.query_scope import search_terms
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -32,12 +32,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 TOKEN_DIR = PROJECT_ROOT / "drive_tokens"  # one token file per Sift user
 SECRETS_FILE = PROJECT_ROOT / "drive_client_secret.json"
-
-STOP = {
-    "the", "a", "an", "my", "of", "for", "to",
-    "in", "on", "and", "is", "where", "find",
-    "show", "me", "file"
-}
 
 logger = logging.getLogger(__name__)
 _auth_lock = threading.Lock()
@@ -273,23 +267,10 @@ def _token(user_id: str) -> str:
 # Query Processing
 # --------------------------------------------------
 
-def _terms(query: str) -> list[str]:
-
-    words = re.findall(
-        r"[A-Za-z0-9&+#.-]+",
-        query.lower()
-    )
-
-    return [
-        word for word in words
-        if word not in STOP and len(word) > 1
-    ][:4]
-
-
-def _build_query(terms: list[str], operator: str) -> str:
+def _build_query(terms: list[str], operator: str, field: str = "fullText") -> str:
 
     clauses = [
-        f"fullText contains '{term.replace(chr(39), '')}'"
+        f"{field} contains '{term}'"
         for term in terms
     ]
 
@@ -395,26 +376,27 @@ async def drive_candidates(
     limit: int = 20
 ) -> list[dict]:
 
-    terms = _terms(query)
+    terms = search_terms(query)
+    text_terms = terms[:4]
 
     if not terms:
         return []
 
     try:
 
-        # First attempt: AND search
-        files = await _call(
-            user_id,
-            _build_query(terms, "and"),
-            limit
+        # First attempt: files with every term in the name, then in the text
+        by_name, by_text = await asyncio.gather(
+            _call(user_id, _build_query(terms, "and", "title"), limit),
+            _call(user_id, _build_query(text_terms, "and"), limit),
         )
+        files = list({file.get("id"): file for file in by_name + by_text}.values())
 
         # Second attempt: OR search
-        if not files and len(terms) > 1:
+        if not files and len(text_terms) > 1:
 
             files = await _call(
                 user_id,
-                _build_query(terms, "or"),
+                _build_query(text_terms, "or"),
                 limit
             )
 

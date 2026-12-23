@@ -115,6 +115,42 @@ class DriveSourceTests(unittest.TestCase):
 
         flow.assert_not_called()
 
+    def search(self, query, answers):
+        """Run a Drive search where answers maps a Drive query to the files it returns."""
+        sent = []
+
+        async def fake_call(_user_id, drive_query, _limit):
+            sent.append(drive_query)
+            return answers.get(drive_query, [])
+
+        with patch.object(drive_source, "_call", fake_call):
+            found = drive_source.drive_candidates_sync(USER, query)
+        return sent, [candidate["filename"] for candidate in found]
+
+    def test_search_looks_in_file_names_and_ignores_request_words(self):
+        resume = {"id": "1", "title": "Ankit_Resume.pdf"}
+        by_name = "title contains 'ankit' and title contains 'resume'"
+        by_text = "fullText contains 'ankit' and fullText contains 'resume'"
+
+        sent, found = self.search("give me ankit's resume", {by_name: [resume], by_text: [resume]})
+
+        self.assertEqual(sent, [by_name, by_text])
+        self.assertEqual(found, ["Ankit_Resume.pdf"])
+
+    def test_search_splits_names_written_with_underscores(self):
+        by_name = "title contains 'hiv' and title contains 'aids'"
+
+        _, found = self.search("HIV_AIDS", {by_name: [{"id": "1", "title": "HIV_AIDS.pptx"}]})
+
+        self.assertEqual(found, ["HIV_AIDS.pptx"])
+
+    def test_search_falls_back_to_any_term(self):
+        any_term = "fullText contains 'zumba' or fullText contains 'fiesta'"
+
+        _, found = self.search("zumba fiesta", {any_term: [{"id": "1", "title": "Zumba.pdf"}]})
+
+        self.assertEqual(found, ["Zumba.pdf"])
+
 
 if __name__ == "__main__":
     unittest.main()
