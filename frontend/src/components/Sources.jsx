@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, FolderOpen, Unlink, X } from "lucide-react";
+import { Folder, X } from "lucide-react";
 import GoogleDriveIcon from "./GoogleDriveIcon";
 import {
   chooseLocalFolder,
@@ -133,119 +133,108 @@ export default function Sources({ drive, siftEmail, onConnect, onDisconnect, onL
 
   return (
     <div className="page-scroll">
-      <section className="sources-view">
-        <p className="kicker">Your search space</p>
+      <div className="page">
         <h1>Sources</h1>
         <p className="page-lede">
           Choose where Sift looks. Local files stay on this computer; Drive results open in Google Drive.
         </p>
 
-        <div className="source-cards">
-          <article className="source-card">
-            <div className="source-card-icon local-icon"><FolderOpen size={20} /></div>
-            <div className="source-card-copy">
-              <div className="source-card-title">
-                <h2>This computer</h2>
-                <span className={`connection-pill ${local.sources.length ? "connected" : ""}`}>
-                  {local.sources.length ? `${local.sources.length} folder${local.sources.length === 1 ? "" : "s"}` : "Not set up"}
-                </span>
-              </div>
-              <p>Add folders you want Sift to search. Files are indexed here; matching snippets may be sent to the configured AI provider to answer searches.</p>
-              <p className="source-detail">The first indexing can take a while as Sift prepares local search.</p>
-              {local.sources.length > 0 && (
-                <ul className="local-folders">
-                  {local.sources.map((source) => (
-                    <li key={source.id}>
-                      <FolderOpen size={14} />
-                      <code title={source.path}>{source.path}</code>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        onClick={() => removeFolder(source.id)}
-                        disabled={localBusy || indexing}
-                        aria-label={`Remove ${source.path} from Sift`}
-                        title="Remove folder from Sift"
-                      >
-                        <X size={14} strokeWidth={2.25} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="local-index-status" role="status">
-                <span className={`index-indicator ${indexing ? "busy" : local.job.status === "completed" ? "done" : ""}`} />
-                <span>{indexMessage(local.job)}</span>
-                {local.job.status === "completed" && local.indexed_files > 0 && (
-                  <span className="source-detail">{local.indexed_files} files ready</span>
-                )}
-              </div>
-              {localError && <p className="source-message" role="alert">{localError}</p>}
-              <div className="source-actions">
-                <button className="btn" onClick={addFolder} disabled={localBusy || indexing}>
-                  <FolderOpen size={14} />
-                  Add folder
-                </button>
-                <button
-                  className="btn primary"
-                  onClick={indexFolders}
-                  disabled={localBusy || indexing || local.sources.length === 0}
-                >
-                  {indexing ? "Indexing…" : "Index folders"}
-                </button>
-              </div>
-            </div>
-          </article>
+        <section className="source">
+          <div className="source-head">
+            <h2>This computer</h2>
+            <span className="state">
+              {local.sources.length ? `${local.sources.length} folder${local.sources.length === 1 ? "" : "s"}` : "Not set up"}
+            </span>
+          </div>
+          <p>Add folders you want Sift to search. Files are indexed here; matching snippets may be sent to the configured AI provider to answer searches.</p>
+          {local.sources.length > 0 && (
+            <ul className="folders">
+              {local.sources.map((source) => (
+                <li key={source.id}>
+                  <Folder size={17} strokeWidth={1.75} aria-hidden="true" />
+                  <span title={source.path}>{source.path}</span>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => removeFolder(source.id)}
+                    disabled={localBusy || indexing}
+                    aria-label={`Remove ${source.path} from Sift`}
+                    title="Remove folder from Sift"
+                  >
+                    <X size={16} strokeWidth={1.75} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="index-status" role="status">
+            {indexing && <span className="working" aria-hidden="true" />}
+            <span>{indexMessage(local.job)}</span>
+            {local.job.status === "completed" && local.indexed_files > 0 && (
+              <span className="fine">{local.indexed_files} files ready</span>
+            )}
+          </div>
+          {localError && <p className="notice" role="alert">{localError}</p>}
+          <div className="actions">
+            <button className="btn" onClick={addFolder} disabled={localBusy || indexing}>Add folder</button>
+            <button
+              className="btn primary"
+              onClick={indexFolders}
+              disabled={localBusy || indexing || local.sources.length === 0}
+            >
+              {indexing ? "Indexing…" : "Index folders"}
+            </button>
+          </div>
+          <p className="fine">The first indexing can take a while as Sift prepares local search.</p>
+        </section>
 
-          <article className="source-card">
-            <div className="source-card-icon drive-icon"><GoogleDriveIcon size={23} /></div>
-            <div className="source-card-copy">
-              <div className="source-card-title">
-                <h2>Google Drive</h2>
-                <span className={`connection-pill ${connected ? "connected" : connecting || disconnecting ? "pending" : "disconnected"}`}>
-                  {connected ? "Connected" : connecting ? "Connecting" : disconnecting ? "Disconnecting" : "Not connected"}
-                </span>
-              </div>
-              <p>Connect read-only access to search your Drive files alongside local results.</p>
-              <p className="source-detail">
-                Drive access is separate from your Sift sign-in. Sift does not access your Gmail inbox.
-              </p>
-              {connected && drive.account_email && (
-                <p className="source-detail" role="status">
-                  Google account: <strong>{drive.account_email}</strong>.{" "}
-                  {sameSignInEmail
-                    ? "This matches your Sift sign-in email."
-                    : "This differs from your Sift sign-in email."}
-                </p>
-              )}
-              <p className={`source-detail ${drive.state === "error" || unavailable ? "source-message" : ""}`} role="status">
-                {drive.message}
-              </p>
-              {driveError && <p className="source-message" role="alert">{driveError}</p>}
-              {connected || disconnecting ? (
-                <button
-                  type="button"
-                  className="btn source-disconnect"
-                  onClick={disconnectGoogleDrive}
-                  disabled={driveBusy || disconnecting}
-                >
-                  <Unlink size={14} />
-                  {driveBusy || disconnecting ? "Disconnecting…" : "Disconnect Google Drive"}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn primary source-connect"
-                  onClick={onConnect}
-                  disabled={connecting || unavailable}
-                >
-                  {driveButtonLabel(drive.state)}
-                  {!connecting && !unavailable && <ExternalLink size={14} />}
-                </button>
-              )}
-            </div>
-          </article>
-        </div>
-      </section>
+        <section className="source">
+          <div className="source-head">
+            <GoogleDriveIcon size={18} />
+            <h2>Google Drive</h2>
+            <span className={`state ${connected ? "on" : ""}`}>
+              {connected ? "Connected" : connecting ? "Connecting" : disconnecting ? "Disconnecting" : "Not connected"}
+            </span>
+          </div>
+          <p>
+            Connect read-only access to search your Drive files alongside local results. Drive access
+            is separate from your Sift sign-in, and Sift does not access your Gmail inbox.
+          </p>
+          {connected && drive.account_email && (
+            <p role="status">
+              Google account: <strong>{drive.account_email}</strong>.{" "}
+              {sameSignInEmail
+                ? "This matches your Sift sign-in email."
+                : "This differs from your Sift sign-in email."}
+            </p>
+          )}
+          <p className={drive.state === "error" || unavailable ? "notice" : "fine"} role="status">
+            {drive.message}
+          </p>
+          {driveError && <p className="notice" role="alert">{driveError}</p>}
+          <div className="actions">
+            {connected || disconnecting ? (
+              <button
+                type="button"
+                className="btn"
+                onClick={disconnectGoogleDrive}
+                disabled={driveBusy || disconnecting}
+              >
+                {driveBusy || disconnecting ? "Disconnecting…" : "Disconnect Google Drive"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn primary"
+                onClick={onConnect}
+                disabled={connecting || unavailable}
+              >
+                {driveButtonLabel(drive.state)}
+              </button>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
