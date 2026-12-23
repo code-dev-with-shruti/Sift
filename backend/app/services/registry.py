@@ -66,6 +66,7 @@ def upsert_file(user_id, path, filename, extension, size_bytes, mtime):
             existing.status = "pending"
             existing.summary = None
             existing.summary_generated = None
+            existing.kept_private = None
     else:
         session.add(FileRecord(
             user_id=user_id, path=path, filename=filename, extension=extension,

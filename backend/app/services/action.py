@@ -1,7 +1,8 @@
 import re
 from app.services.llm import get_llm_provider, summarize_file_full
-from app.services.search import get_full_file_content
+from app.services.search import get_full_file_content, is_kept_private
 from app.services.agent_state import AgentState
+from app.services.confidential import NOTICE
 from app.services.guardrails import shorten
 
 MAX_FULL_CONTENT_CHARS = 30000  # keeps very long PDFs under the LLM's limits
@@ -54,6 +55,10 @@ def action_node(state: AgentState) -> AgentState:
             f"{chosen['filename']}\nOpen in Drive: {chosen['path']}\n\n"
             "Full summaries aren't available for Drive files yet."
         )
+        return state
+
+    if is_kept_private(state["user_id"], chosen["file_id"]):
+        state["final_answer"] = f"{chosen['filename']}\nPath: {chosen['path']}\n\n{NOTICE}. You can still open it."
         return state
 
     # Step 2: what do they want done with it?

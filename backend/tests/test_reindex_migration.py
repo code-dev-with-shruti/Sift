@@ -5,6 +5,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import text
 
 from app.db import schemas
 from app.db.schemas import FileChunk, FileRecord
@@ -20,11 +21,15 @@ class ReindexMigrationTests(DatabaseTestCase):
         with self.engine.begin() as connection:
             config.attributes["connection"] = connection
             command.upgrade(config, "0004")
-        with schemas.SessionLocal.begin() as db:
+        # Plain SQL, because the model classes describe the newest tables.
+        with self.engine.begin() as connection:
             for status in ("embedded", "extracted", "ocr_low_confidence", "error", "pending"):
-                file = FileRecord(user_id=ALICE, path=f"/{status}", status=status)
-                file.chunks = [FileChunk(chunk_index=0, content="zumba")]
-                db.add(file)
+                connection.execute(
+                    text("WITH file AS (INSERT INTO files (user_id, path, status) VALUES (:user, :path, :status)"
+                         " RETURNING id) INSERT INTO file_chunks (file_id, chunk_index, content)"
+                         " SELECT id, 0, 'zumba' FROM file"),
+                    {"user": ALICE, "path": f"/{status}", "status": status},
+                )
 
         schemas.init_db()
 

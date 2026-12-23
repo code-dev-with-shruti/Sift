@@ -40,7 +40,7 @@ export default function ContextPanel({ item, position, onClose, onAsk }) {
           {drive ? "Open in Drive" : "Open"}
         </button>
         {!drive && <button className="btn" onClick={() => run(true)}>Show in folder</button>}
-        {!drive && (
+        {!drive && !item.kept_private && (
           <button className="btn" onClick={() => onAsk(`give me a detailed summary of the ${ORDINALS[position - 1]} one`)}>
             Read in full
           </button>
@@ -66,7 +66,9 @@ export default function ContextPanel({ item, position, onClose, onAsk }) {
       <section>
         <h3>Summary</h3>
         <p>
-          {item.summary ||
+          {item.kept_private
+            ? "Kept private: not sent to AI. This looks like an identity document or a confidential file."
+            : item.summary ||
             (drive
               ? "Drive documents aren’t summarized yet. The passage below is the best match."
               : "No summary yet. Summaries are created when several results match.")}

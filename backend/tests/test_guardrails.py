@@ -8,11 +8,14 @@ from unittest.mock import Mock, patch
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import text
 
 from app.db import schemas
 from app.db.schemas import FileChunk, FileRecord
-from app.services import chat, llm, retriever, search
+from app.services import chat, llm, registry, retriever, search
+from app.services.confidential import NOTICE
 from app.services.guardrails import excerpt, mask, shorten
+from eval.confidential import load_files, score as score_files
 from eval.masking import load_texts, score
 from tests.test_isolation import ALICE, DatabaseTestCase
 
@@ -122,6 +125,7 @@ class LeakTests(DatabaseTestCase):
                 with patch.object(llm, "LLM_PROVIDER", "groq"), \
                         patch.object(llm.GroqLLM, "generate", side_effect=self.model), \
                         patch.object(retriever, "search", side_effect=self.fake_search), \
+                        patch.object(search, "must_stay_private", return_value=False), \
                         contextlib.redirect_stdout(io.StringIO()):
                     for message in (
                         f"find the card with Aadhaar {AADHAAR}", "show me the first one",
@@ -140,6 +144,91 @@ class LeakTests(DatabaseTestCase):
                 self.assertEqual(file.summary, "A document of Asha with Aadhaar [AADHAAR]")
 
 
+class ConfidentialFileTests(unittest.TestCase):
+    def test_private_files_are_recognised_and_ordinary_ones_are_not(self):
+        for part, files in load_files().items():
+            with self.subTest(part):
+                result = score_files(files)
+                self.assertEqual(result["sent"], [])
+                self.assertLessEqual(len(result["blocked"]), 1, result["blocked"])
+
+
+class ConfidentialLeakTests(DatabaseTestCase):
+    """The text of a confidential file must not reach the model on any path, also not from older chats."""
+
+    SECRET = "We intend to buy the Pokhara unit"
+
+    def setUp(self):
+        super().setUp()
+        schemas.init_db()
+        self.sent = []
+        self.ids = {}
+        for name, content in (("plan.txt", f"CONFIDENTIAL\n{self.SECRET}."), ("menu.txt", "Momo and tea")):
+            with schemas.SessionLocal.begin() as db:
+                file = FileRecord(user_id=ALICE, path=f"/{name}", filename=name, status="embedded",
+                                  summary=f"Old summary: {content}")
+                file.chunks = [FileChunk(chunk_index=0, content=content)]
+                db.add(file)
+                db.flush()
+                self.ids[name] = file.id
+
+    def model(self, prompt):
+        self.sent.append(prompt)
+        if "You classify the user's latest message" in prompt:
+            latest = prompt.split("Latest user message:")[1]
+            return "new_search" if "find" in latest else "follow_up" if "first" in latest else "general"
+        return "1" if "Which file number" in prompt else "full_summary"
+
+    def fake_search(self, user_id, query, folder_name=None):
+        with schemas.SessionLocal() as db:
+            chunks = [{"file_id": c.file_id, "content": c.content, "rerank_score": 1.0}
+                      for c in db.query(FileChunk).order_by(FileChunk.file_id)]
+        results = search.mark_private(user_id, search.group_by_file(user_id, chunks))
+        return search.attach_summaries(user_id, results)
+
+    def ask(self, *messages):
+        with patch.object(llm, "LLM_PROVIDER", "groq"), \
+                patch.object(llm.GroqLLM, "generate", side_effect=self.model), \
+                patch.object(retriever, "search", side_effect=self.fake_search), \
+                contextlib.redirect_stdout(io.StringIO()):
+            return [chat.run_chat(ALICE, "chat", message) for message in messages]
+
+    def test_text_is_never_sent_and_the_user_is_told(self):
+        found, answer, _ = self.ask("find the plan", "detailed summary of the first one", "hi")
+        self.assertEqual([r["kept_private"] for r in found["results"]], [True, False])
+        self.assertNotIn("summary", found["results"][0])
+        self.assertIn(NOTICE, answer["answer"])
+        self.assertNotIn(self.SECRET, "\n".join(self.sent))
+        with schemas.SessionLocal() as db:
+            self.assertIsNone(db.get(FileRecord, self.ids["plan.txt"]).summary)
+
+    def test_answers_from_before_this_guardrail_are_not_sent_again(self):
+        with schemas.SessionLocal() as db:
+            session = chat.get_or_create_session(db, ALICE, "chat")
+            chat.save_message(db, session, "assistant", f"plan.txt\nSummary: {self.SECRET}",
+                              results=[{"file_id": self.ids["plan.txt"], "filename": "plan.txt"}])
+        self.ask("hi")
+        everything = "\n".join(self.sent)
+        self.assertIn("Showed these files: plan.txt", everything)
+        self.assertNotIn(self.SECRET, everything)
+
+    def test_a_changed_file_is_checked_again(self):
+        file_id = self.ids["menu.txt"]
+        self.assertFalse(search.is_kept_private(ALICE, file_id))
+        registry.upsert_file(ALICE, "/menu.txt", "menu.txt", ".txt", 1, 2.0)
+        with schemas.SessionLocal.begin() as db:
+            file = db.query(FileRecord).filter_by(filename="menu.txt").one()
+            self.assertIsNone(file.kept_private)
+            file.chunks[0].content = "STRICTLY CONFIDENTIAL menu"
+        self.assertTrue(search.is_kept_private(ALICE, file_id))
+
+    def test_a_file_that_cannot_be_checked_is_kept_private(self):
+        with patch.object(search, "must_stay_private", side_effect=RuntimeError("broken")), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(search.is_kept_private(ALICE, self.ids["menu.txt"]))
+        self.assertFalse(search.is_kept_private(ALICE, self.ids["menu.txt"]))
+
+
 class ClearSummariesMigrationTests(DatabaseTestCase):
     def test_summaries_made_without_masking_are_cleared(self):
         config = Config()
@@ -148,7 +237,10 @@ class ClearSummariesMigrationTests(DatabaseTestCase):
             config.attributes["connection"] = connection
             command.upgrade(config, "0005")
         with schemas.SessionLocal.begin() as db:
-            db.add(FileRecord(user_id=ALICE, path="/a", status="embedded", summary=f"Aadhaar {AADHAAR}"))
+            db.execute(
+                text("INSERT INTO files (user_id, path, status, summary) VALUES (:user, '/a', 'embedded', :summary)"),
+                {"user": ALICE, "summary": f"Aadhaar {AADHAAR}"},
+            )
         schemas.init_db()
         with schemas.SessionLocal() as db:
             file = db.query(FileRecord).one()

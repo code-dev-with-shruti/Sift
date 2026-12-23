@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from sqlalchemy import (
-    create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey, Computed, Index, UniqueConstraint,
+    create_engine, Boolean, Column, Integer, String, Float, Text, DateTime, ForeignKey, Computed, Index, UniqueConstraint,
 )
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from pgvector.sqlalchemy import Vector
@@ -31,6 +31,7 @@ class FileRecord(Base):
     indexed_at = Column(DateTime, nullable=True)
     summary = Column(Text, nullable=True)
     summary_generated = Column(DateTime, nullable=True)
+    kept_private = Column(Boolean, nullable=True)  # never sent to the AI model; NULL until it is checked
     chunks = relationship("FileChunk", back_populates="file", cascade="all, delete-orphan")
 
 class FileChunk(Base):
