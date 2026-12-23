@@ -42,7 +42,9 @@ EMBEDDING_BATCH_SIZE = 32
 RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/ms-marco-MiniLM-L-6-v2")
 SEARCH_CANDIDATES_K = 30 # how many candidates to retrieve before reranking with the cross-encoder
 SEARCH_TOP_K = 10  # how many top results to return from the vector search before reranking
-SEARCH_MIN_SCORE = 0.0 # thersold for filtering out low-scoring or high-scoring results from the search
+# Results the reranker scores below this are dropped, so a search can return nothing.
+# Lower it (for example to -3) if good matches go missing; raise it if poor ones appear.
+SEARCH_MIN_SCORE = float(os.getenv("SEARCH_MIN_SCORE", "0.0"))
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")  # groq | ollama | openai
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")

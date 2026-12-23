@@ -1,6 +1,6 @@
 # Table definitions (FileRecord, IndexJob, FileChunk) + engine + SessionLocal + init_db()
 
-from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey
+from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey, Computed, Index, text
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from pgvector.sqlalchemy import Vector
 from app.core.config import DATABASE_URL
@@ -8,6 +8,8 @@ import datetime
 from sqlalchemy.dialects.postgresql import TSVECTOR
 
 Base = declarative_base()
+
+SEARCH_VECTOR_SQL = "to_tsvector('english', content)"
 
 class FileRecord(Base):
     __tablename__ = "files"
@@ -25,11 +27,15 @@ class FileRecord(Base):
 
 class FileChunk(Base):
     __tablename__ = "file_chunks"
+    __table_args__ = (
+        Index("ix_file_chunks_search_vector", "search_vector", postgresql_using="gin"),
+    )
     id = Column(Integer, primary_key=True)
     file_id = Column(Integer, ForeignKey("files.id"))
     chunk_index = Column(Integer)
     content = Column(Text) # raw text of the chunk
-    search_vector = Column(TSVECTOR) # for full-text search (PostgreSQL)
+    # for full-text search; PostgreSQL fills it in whenever content is written
+    search_vector = Column(TSVECTOR, Computed(SEARCH_VECTOR_SQL, persisted=True))
     embedding = Column(Vector(384))  # dimension set properly in Phase 3
 
     file = relationship("FileRecord", back_populates="chunks")
@@ -73,5 +79,31 @@ class ConversationMessage(Base):
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
+def _upgrade_search_vector(connection):
+    """Databases made by older versions have a plain search_vector column that nothing filled.
+
+    create_all() never changes existing tables, so replace that column here. PostgreSQL
+    computes the new one for every stored chunk, so nothing needs to be indexed again.
+    """
+    is_generated = connection.execute(text("""
+        SELECT attgenerated = 's' FROM pg_attribute
+        WHERE attrelid = 'file_chunks'::regclass
+          AND attname = 'search_vector' AND NOT attisdropped
+    """)).scalar()
+    if is_generated:
+        return
+    connection.execute(text(f"""
+        ALTER TABLE file_chunks
+            DROP COLUMN IF EXISTS search_vector,
+            ADD COLUMN search_vector tsvector GENERATED ALWAYS AS ({SEARCH_VECTOR_SQL}) STORED
+    """))
+    connection.execute(text(
+        "CREATE INDEX IF NOT EXISTS ix_file_chunks_search_vector"
+        " ON file_chunks USING gin (search_vector)"
+    ))
+
+
 def init_db():
-    Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        Base.metadata.create_all(connection)
+        _upgrade_search_vector(connection)

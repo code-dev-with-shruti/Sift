@@ -8,6 +8,7 @@ from app.db.schemas import FileRecord, IndexJob, SessionLocal, SourceFolder
 from app.services.crawler import crawl_paths
 from app.services.embed_runner import embed_pending_chunks
 from app.services.indexer import process_pending_files
+from app.services.registry import is_within, remove_missing_files
 
 logger = logging.getLogger(__name__)
 _index_lock = threading.Lock()
@@ -115,15 +116,6 @@ def select_source_folder() -> dict | None:
     return add_source_folder(selected)
 
 
-def _is_within(path: str, root: str) -> bool:
-    try:
-        candidate = os.path.normcase(os.path.abspath(path))
-        parent = os.path.normcase(os.path.abspath(root))
-        return os.path.commonpath((candidate, parent)) == parent
-    except ValueError:
-        return False
-
-
 def remove_source_folder(source_id: int) -> None:
     with _index_lock:
         if _index_thread and _index_thread.is_alive():
@@ -140,8 +132,8 @@ def remove_source_folder(source_id: int) -> None:
                 for row in session.query(SourceFolder).filter(SourceFolder.id != source_id).all()
             ]
             for record in session.query(FileRecord).all():
-                if _is_within(record.path, source.path) and not any(
-                    _is_within(record.path, root) for root in other_roots
+                if is_within(record.path, source.path) and not any(
+                    is_within(record.path, root) for root in other_roots
                 ):
                     session.delete(record)
 
@@ -177,6 +169,7 @@ def _update_job(
 def _run_index_job(job_id: int, roots: list[str]) -> None:
     try:
         files_found = crawl_paths(roots)
+        remove_missing_files(roots)
         _update_job(job_id, "extracting", files_processed=files_found)
         process_pending_files()
         _update_job(job_id, "embedding")
@@ -210,7 +203,7 @@ def get_local_status() -> dict:
             selected_files = [
                 record
                 for record in session.query(FileRecord).all()
-                if any(_is_within(record.path, root) for root in roots)
+                if any(is_within(record.path, root) for root in roots)
             ]
             return {
                 "sources": [_serialize_source(source) for source in sources],

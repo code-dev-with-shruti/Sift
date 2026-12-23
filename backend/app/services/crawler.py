@@ -4,7 +4,7 @@ import os
 import sys
 from pathlib import Path
 from app.core.config import SCAN_ROOTS, EXCLUDE_DIRS, ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB
-from app.services.registry import upsert_file
+from app.services.registry import remove_missing_files, upsert_file
 from app.db.schemas import init_db
 
 
@@ -38,7 +38,8 @@ def crawl_paths(roots: list[str]) -> int:
 
 def crawl():
     count = crawl_paths(SCAN_ROOTS)
-    print(f"Crawl complete. {count} files processed.")
+    removed = remove_missing_files(SCAN_ROOTS)
+    print(f"Crawl complete. {count} files processed, {removed} deleted files forgotten.")
 
 
 def crawl_file(path: str):
