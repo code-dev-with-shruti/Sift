@@ -1,13 +1,20 @@
+from functools import lru_cache
+
 import tiktoken
 from app.core.config import CHUNK_SIZE_TOKENS, CHUNK_OVERLAP_TOKENS
 
-encoding = tiktoken.get_encoding("cl100k_base")
+
+@lru_cache(maxsize=1)
+def get_encoding() -> tiktoken.Encoding:
+    # The first call downloads the vocabulary, so don't do it at import time.
+    return tiktoken.get_encoding("cl100k_base")
 
 
 def chunk_text(text: str, chunk_size: int = CHUNK_SIZE_TOKENS, overlap: int = CHUNK_OVERLAP_TOKENS) -> list[str]:
     if not text:
         return []
 
+    encoding = get_encoding()
     tokens = encoding.encode(text)
     chunks = []
     start = 0
