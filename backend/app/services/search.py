@@ -9,7 +9,7 @@ from app.core.config import (
     SEARCH_CANDIDATES_K, SEARCH_TOP_K, RERANK_MODEL_NAME, SEARCH_MIN_SCORE, DRIVE_ENABLED,
 )
 from app.services.llm import summarize_file
-from app.services.query_scope import extract_folder_scope
+from app.services.query_scope import extract_folder_scope, is_name_match, search_terms
 
 _CODE_INTENT = re.compile(
     r"\b(?:code|source|program|class|method|function|implementation|"
@@ -17,6 +17,7 @@ _CODE_INTENT = re.compile(
     re.IGNORECASE,
 )
 _JAVA_SOURCE_BOOST = 2.5
+_NAME_MATCH_BOOST = 3.0
 
 
 def _folder_path_parameters(folder_name: str | None) -> dict:
@@ -99,6 +100,39 @@ def keyword_search(
     return rows
 
 
+def name_search(
+    user_id: str, terms: list[str], limit: int, folder_name: str | None = None
+) -> list[dict]:
+    """Files with every term in their name, including files without any readable text."""
+    if not terms:
+        return []
+    session = SessionLocal()
+    result = session.execute(
+        text("""
+            SELECT fc.id AS chunk_id, f.id AS file_id, COALESCE(fc.content, '') AS content,
+                   f.extension, f.filename
+            FROM files f
+            LEFT JOIN file_chunks fc ON fc.file_id = f.id AND fc.chunk_index = 0
+            WHERE f.user_id = :user_id
+              AND LOWER(f.filename) LIKE ALL(:patterns)
+              AND (
+                    :windows_folder_segment IS NULL
+                    OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
+                    OR POSITION(:posix_folder_segment IN LOWER(f.path)) > 0
+              )
+            ORDER BY f.mtime DESC
+        """),
+        {
+            "user_id": user_id,
+            "patterns": [f"%{term}%" for term in terms],
+            **_folder_path_parameters(folder_name),
+        }
+    )
+    rows = [dict(row._mapping) for row in result if is_name_match(terms, row.filename)]
+    session.close()
+    return rows[:limit]
+
+
 def reciprocal_rank_fusion(result_lists: list[list[dict]], k: int = 60) -> list[dict]:
     scores = {}
     chunk_data = {}
@@ -152,11 +186,15 @@ def rerank(query: str, candidates: list[dict], top_k: int | None = None) -> list
     pairs = [[query, f"{c['filename']} {c['content']}"] for c in candidates]
     scores = reranker.predict(pairs)
     code_intent = bool(_CODE_INTENT.search(query))
+    terms = search_terms(query)
 
     for candidate, score in zip(candidates, scores):
         adjusted_score = float(score)
         if code_intent and (candidate.get("extension") or "").casefold() == ".java":
             adjusted_score += _JAVA_SOURCE_BOOST
+        # The reranker judges text, so it scores a file low when only the name matches.
+        if is_name_match(terms, candidate["filename"]):
+            adjusted_score = max(adjusted_score, SEARCH_MIN_SCORE) + _NAME_MATCH_BOOST
         candidate["rerank_score"] = adjusted_score
 
     reranked = sorted(candidates, key=lambda x: x["rerank_score"], reverse=True)
@@ -207,6 +245,8 @@ def attach_summaries(user_id: str, results: list[dict]) -> list[dict]:
             file_row = session.query(FileRecord).filter_by(id=item["file_id"], user_id=user_id).first()
             if file_row is None:
                 continue  # file was removed from the index
+            if not item["snippet"]:
+                continue  # found by name only, so there is no text to summarize
             if file_row.summary:
                 item["summary"] = file_row.summary  # cached, no API call
                 continue
@@ -275,7 +315,8 @@ def search(
     keyword_results = keyword_search(user_id, query, SEARCH_CANDIDATES_K, folder_name)
 
     fused = reciprocal_rank_fusion([dense_results, keyword_results])
-    candidates = enrich_with_filenames(user_id, fused[:SEARCH_CANDIDATES_K])
+    named = name_search(user_id, search_terms(query), SEARCH_TOP_K, folder_name)
+    candidates = enrich_with_filenames(user_id, fused[:SEARCH_CANDIDATES_K] + named)
 
     if include_drive and not folder_name:
         from app.services.drive_source import drive_candidates_sync, has_drive_authorization

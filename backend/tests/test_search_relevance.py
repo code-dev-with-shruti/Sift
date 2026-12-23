@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app.services import search
+from app.services.query_scope import search_terms
 
 
 class SearchRelevanceTests(unittest.TestCase):
@@ -46,6 +47,34 @@ class SearchRelevanceTests(unittest.TestCase):
             [result["filename"] for result in results],
             ["Enrollment.md", "StudentMarks.java"],
         )
+
+    def test_a_file_name_that_matches_the_query_passes_the_cutoff(self):
+        candidates = [
+            {"filename": "HIV_AIDS.pptx", "extension": ".pptx", "content": "Slide 1"},
+            {"filename": "Health.pdf", "extension": ".pdf", "content": "Slide 2"},
+        ]
+        reranker = Mock()
+        reranker.predict.return_value = [-6.0, -5.0]
+
+        with patch.object(search, "get_reranker", return_value=reranker):
+            results = search.rerank("give me the HIV_AIDS ppt", candidates)
+
+        relevant = search.select_relevant_candidates(results, search.SEARCH_MIN_SCORE)
+        self.assertEqual([result["filename"] for result in relevant], ["HIV_AIDS.pptx"])
+
+    def test_search_terms_describe_the_file(self):
+        for query, terms in {
+            "give me ankit's resume": ["ankit", "resume"],
+            "Give me Ankit\u2019s resume": ["ankit", "resume"],
+            "can you find HIV_AIDS pptx": ["hiv", "aids"],
+            "GradeCalculator": ["grade", "calculator"],
+            "the c++ notes": ["c++", "notes"],
+            "छात्र सूची": ["छात्र", "सूची"],
+            "google doc": ["google", "doc"],
+            "": [],
+        }.items():
+            with self.subTest(query):
+                self.assertEqual(search_terms(query), terms)
 
 
 if __name__ == "__main__":
