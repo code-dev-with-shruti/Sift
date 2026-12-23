@@ -236,8 +236,11 @@ class LocalSourceTests(unittest.TestCase):
 
     def test_local_status_counts_only_files_under_selected_folders(self):
         with tempfile.TemporaryDirectory() as temp_dir:
-            selected = Path(temp_dir) / "selected"
-            outside = Path(temp_dir) / "outside"
+            # Selected folders are stored resolved, so crawled paths are too. On Windows
+            # the temp directory can be an 8.3 alias such as RUNNER~1.
+            root = Path(temp_dir).resolve()
+            selected = root / "selected"
+            outside = root / "outside"
             selected.mkdir()
             outside.mkdir()
             sources = [SourceFolder(id=1, path=os.path.normcase(str(selected.resolve())))]
