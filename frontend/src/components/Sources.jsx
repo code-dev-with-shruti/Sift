@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Folder, X } from "lucide-react";
+import { isIndexing } from "../lib/searchStatus";
 import GoogleDriveIcon from "./GoogleDriveIcon";
 import {
   chooseLocalFolder,
@@ -7,8 +8,6 @@ import {
   removeLocalFolder,
   startLocalIndex,
 } from "../api";
-
-const ACTIVE_INDEX_STATES = ["scanning", "extracting", "embedding"];
 
 function driveButtonLabel(state) {
   if (state === "connected") return "Connected";
@@ -45,7 +44,7 @@ export default function Sources({ drive, siftEmail, onConnect, onDisconnect, onL
   const [localBusy, setLocalBusy] = useState(false);
   const [driveBusy, setDriveBusy] = useState(false);
   const [driveError, setDriveError] = useState("");
-  const indexing = ACTIVE_INDEX_STATES.includes(local.job.status);
+  const indexing = isIndexing(local);
 
   useEffect(() => {
     let active = true;

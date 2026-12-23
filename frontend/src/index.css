@@ -76,6 +76,8 @@ mark { background: var(--mark); color: var(--mark-text); padding: 1px 0; }
   color: var(--text);
   font-size: 14px;
   font-weight: 600;
+  /* Only the background fades. The text colour stays put, so it is readable all the way through. */
+  transition: background-color 0.15s, border-color 0.15s;
 }
 .btn:hover:not(:disabled) { background: var(--hover); }
 .btn.primary { border-color: var(--text); background: var(--text); color: var(--bg); }
@@ -149,6 +151,9 @@ mark { background: var(--mark); color: var(--mark-text); padding: 1px 0; }
 .side-sources { margin-top: auto; }
 .side-sources button { justify-content: space-between; gap: 8px; font-size: 14px; }
 .side-sources button span:last-child { color: var(--text-3); font-size: 13px; }
+.side-block .search-status { min-height: 28px; }
+.side-block .search-status .link { display: inline; width: auto; min-height: 0; margin: 4px 10px; padding: 0; border-radius: 0; font-size: 13px; }
+.side-block .search-status .link:hover { background: none; }
 .account { display: flex; align-items: center; gap: 8px; padding: 8px 0 0 10px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 13px; }
 .account span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
