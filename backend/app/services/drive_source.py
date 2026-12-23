@@ -389,6 +389,10 @@ async def drive_candidates(
             _call(user_id, _build_query(terms, "and", "title"), limit),
             _call(user_id, _build_query(text_terms, "and"), limit),
         )
+        # No name has every term, but one may have most of them
+        if not by_name and len(terms) > 1:
+            by_name = await _call(user_id, _build_query(terms, "or", "title"), limit)
+
         files = list({file.get("id"): file for file in by_name + by_text}.values())
 
         # Second attempt: OR search

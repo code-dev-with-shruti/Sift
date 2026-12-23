@@ -105,7 +105,7 @@ def keyword_search(
 def name_search(
     user_id: str, terms: list[str], limit: int, folder_name: str | None = None
 ) -> list[dict]:
-    """Files with every term in their name, including files without any readable text."""
+    """Files the query names (see is_name_match), including files without any readable text."""
     if not terms:
         return []
     session = SessionLocal()
@@ -116,7 +116,7 @@ def name_search(
             FROM files f
             LEFT JOIN file_chunks fc ON fc.file_id = f.id AND fc.chunk_index = 0
             WHERE f.user_id = :user_id
-              AND LOWER(f.filename) LIKE ALL(:patterns)
+              AND LOWER(f.filename) LIKE ANY(:patterns)
               AND (
                     :windows_folder_segment IS NULL
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
@@ -126,7 +126,7 @@ def name_search(
         """),
         {
             "user_id": user_id,
-            "patterns": [f"%{term}%" for term in terms],
+            "patterns": [f"%{term[:4]}%" for term in terms],  # a rough filter; is_name_match decides
             **_folder_path_parameters(folder_name),
         }
     )

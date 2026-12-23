@@ -144,6 +144,17 @@ class DriveSourceTests(unittest.TestCase):
 
         self.assertEqual(found, ["HIV_AIDS.pptx"])
 
+    def test_search_finds_a_name_that_has_only_some_of_the_terms(self):
+        by_text = "fullText contains 'send' and fullText contains 'ankit' and fullText contains 'resume'"
+        any_name = "title contains 'send' or title contains 'ankit' or title contains 'resume'"
+
+        _, found = self.search("send me ankit's resume", {
+            by_text: [{"id": "1", "title": "Offer letter.pdf"}],
+            any_name: [{"id": "2", "title": "ANKIT_RESUME.pdf"}],
+        })
+
+        self.assertEqual(found, ["ANKIT_RESUME.pdf", "Offer letter.pdf"])
+
     def test_search_falls_back_to_any_term(self):
         any_term = "fullText contains 'zumba' or fullText contains 'fiesta'"
 

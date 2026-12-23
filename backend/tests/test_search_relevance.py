@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from app.services import search
-from app.services.query_scope import search_terms
+from app.services.query_scope import is_name_match, search_terms
 
 
 class SearchRelevanceTests(unittest.TestCase):
@@ -61,6 +61,26 @@ class SearchRelevanceTests(unittest.TestCase):
 
         relevant = search.select_relevant_candidates(results, search.SEARCH_MIN_SCORE)
         self.assertEqual([result["filename"] for result in relevant], ["HIV_AIDS.pptx"])
+
+    def test_a_query_can_name_a_file_in_many_ways(self):
+        for query in (
+            "give me ankit's resume", "ankits resume", "send me ankit's resume", "ankit kumar resume",
+            "ankit resume in pdf format", "RESUME ankit", "ankit",
+        ):
+            with self.subTest(query):
+                self.assertTrue(is_name_match(search_terms(query), "ANKIT_RESUME.pdf"))
+        self.assertTrue(is_name_match(search_terms("send ankit's resume"), "Ankit_Resume_final_v2 (1).pdf"))
+
+    def test_a_query_that_shares_only_some_words_does_not_name_the_file(self):
+        for query, filename in (
+            ("rahul's resume", "ANKIT_RESUME.pdf"),
+            ("send me rahul's resume", "ANKIT_RESUME.pdf"),
+            ("notes where I wrote about the project requirements", "notes.txt"),
+            ("chocolate cake recipe", "Desktop - 1 (2).jpg"),
+            ("", "ANKIT_RESUME.pdf"),
+        ):
+            with self.subTest(query):
+                self.assertFalse(is_name_match(search_terms(query), filename))
 
     def test_search_terms_describe_the_file(self):
         for query, terms in {
