@@ -179,6 +179,8 @@ Copy-Item frontend\.env.example frontend\.env.local
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project's API settings. Allow `http://localhost:5173` in Supabase Auth's site and redirect URL settings. Use only the publishable/anon key in the frontend—never a Supabase `service_role` key.
 
+**Forgot password?** emails a link back to that same address, so it needs no extra redirect URL. Supabase's built-in email service is meant for testing: it delivers only to members of your Supabase project's team and is limited to 2 emails an hour. To send confirmation and reset emails to anyone else, set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in the Supabase dashboard.
+
 Start the frontend:
 
 ```powershell

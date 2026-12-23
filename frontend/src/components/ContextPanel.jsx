@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { BookOpen, ExternalLink, FolderOpen, PanelRightClose } from "lucide-react";
+import { X } from "lucide-react";
 import { openFile } from "../api";
 import { ORDINALS } from "../lib/results";
+import FileIcon from "./FileIcon";
 
 export default function ContextPanel({ item, position, onClose, onAsk }) {
   const [note, setNote] = useState("");
@@ -26,32 +27,45 @@ export default function ContextPanel({ item, position, onClose, onAsk }) {
   return (
     <aside className="context" aria-label="Selected result details">
       <header className="context-head">
-        <span className="kicker">{drive ? "Google Drive" : "On this computer"}</span>
+        <FileIcon extension={item.extension} />
         <button className="icon-btn" onClick={onClose} aria-label="Hide details panel">
-          <PanelRightClose size={16} strokeWidth={1.8} />
+          <X size={18} strokeWidth={1.75} />
         </button>
       </header>
 
       <h2>{item.filename}</h2>
 
+      <div className="actions">
+        <button className="btn primary" onClick={() => run(false)}>
+          {drive ? "Open in Drive" : "Open"}
+        </button>
+        {!drive && <button className="btn" onClick={() => run(true)}>Show in folder</button>}
+        {!drive && (
+          <button className="btn" onClick={() => onAsk(`give me a detailed summary of the ${ORDINALS[position - 1]} one`)}>
+            Read in full
+          </button>
+        )}
+      </div>
+      {note && <p className="note" role="status">{note}</p>}
+
       <dl className="facts">
         <div>
           <dt>Result</dt>
-          <dd>#{position}</dd>
+          <dd>{position}</dd>
         </div>
         <div>
           <dt>Type</dt>
-          <dd>{drive ? "Document" : ext}</dd>
+          <dd>{drive && ext === "FILE" ? "Document" : ext}</dd>
         </div>
-        <div className="wide">
+        <div>
           <dt>Location</dt>
-          <dd className="mono">{drive ? "Opens in your browser" : item.path}</dd>
+          <dd>{drive ? "Google Drive, opens in your browser" : item.path}</dd>
         </div>
       </dl>
 
       <section>
         <h3>Summary</h3>
-        <p className="body">
+        <p>
           {item.summary ||
             (drive
               ? "Drive documents aren’t summarized yet. The passage below is the best match."
@@ -63,28 +77,6 @@ export default function ContextPanel({ item, position, onClose, onAsk }) {
         <h3>Best-matching passage</h3>
         <p className="passage">{item.snippet}</p>
       </section>
-
-      <div className="actions">
-        <button className="btn primary" onClick={() => run(false)}>
-          <ExternalLink size={14} strokeWidth={1.8} />
-          {drive ? "Open in Drive" : "Open"}
-        </button>
-        {!drive && (
-          <button className="btn" onClick={() => run(true)}>
-            <FolderOpen size={14} strokeWidth={1.8} />
-            Show in folder
-          </button>
-        )}
-        {!drive && (
-          <button className="btn" onClick={() => onAsk(`give me a detailed summary of the ${ORDINALS[position - 1]} one`)}>
-            <BookOpen size={14} strokeWidth={1.8} />
-            Read in full
-          </button>
-        )}
-      </div>
-
-      {note && <p className="note" role="status">{note}</p>}
-      {!drive && <p className="fine">A full-document preview arrives with the preview endpoint.</p>}
     </aside>
   );
 }
