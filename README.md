@@ -78,7 +78,8 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 - **You choose the local search space.** Sift indexes only folders you select. Extracted content is stored in the PostgreSQL database configured by `DATABASE_URL`; use a database on your computer to keep that index local.
 - **You choose the answer provider.** Matching excerpts may be sent to the configured LLM provider for summaries or answers. A detailed file summary can send more of the selected file. Review your provider and configuration before indexing sensitive material.
 - **Drive stays a separate source.** MCP sends search queries to Google's Drive search service and returns matching metadata/snippets; Sift does not download Drive documents into the local index.
-- **The current delivery is a local preview.** The app runs with a local backend and database. Supabase email/password sign-in is implemented in the frontend; before a hosted multi-user release, the backend needs Supabase token verification and account-level data isolation.
+- **The current delivery is a local preview.** The app runs with a local backend and database. It opens files, folder pickers and Google sign-in on the computer the backend runs on, so it is not ready to be hosted for remote users.
+- **Each account sees only its own data.** The backend verifies the Supabase access token on every route except `/health`, and stores files, folders, chats and Drive access per user. This separates Sift accounts from each other; it does not hide data from someone who can already read the database or this computer's disk.
 - **Designed for a developer-run setup today.** Start the API, database, and Vite frontend locally. A packaged Windows installer is not included in this preview.
 
 ## Run the local preview
@@ -116,7 +117,7 @@ python -m pip install -r backend\requirements.txt
 Copy-Item backend\.env.example backend\.env
 ```
 
-Edit `backend\.env`. Set `DATABASE_URL` to your PostgreSQL connection and set `GROQ_API_KEY` if you use the default `LLM_PROVIDER=groq`. Keep real keys and passwords in local `.env` files; never commit them.
+Edit `backend\.env`. Set `DATABASE_URL` to your PostgreSQL connection, set `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the same two values the frontend uses, and set `GROQ_API_KEY` if you use the default `LLM_PROVIDER=groq`. Keep real keys and passwords in local `.env` files; never commit them.
 
 Start the API in a second terminal:
 
@@ -125,7 +126,17 @@ Set-Location backend
 ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The API runs at `http://127.0.0.1:8000`; interactive API documentation is at `http://127.0.0.1:8000/docs`. Database tables are initialized on startup.
+The API runs at `http://127.0.0.1:8000`; interactive API documentation is at `http://127.0.0.1:8000/docs`. Database tables are created and upgraded on startup by the Alembic migrations in `backend/migrations`.
+
+#### Upgrading a database from before accounts
+
+Files, folders and chats saved before Sift had accounts belong to nobody after the upgrade, so no one can see them. To assign them to yourself, copy your User UID from **Authentication > Users** in the Supabase dashboard, then run this from `backend` before you add folders again:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.claim_data YOUR_USER_UID
+```
+
+This also moves an existing `drive_token.json` to your account.
 
 ### 3. Install and configure the frontend
 
@@ -153,7 +164,7 @@ Create an account or sign in. Open **Sources**, choose **Add folder**, select a 
 
 ### 5. Optionally connect Google Drive
 
-Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop client file at the repository root as `drive_client_secret.json`. In **Sources**, choose **Connect Google Drive** and select the Google account you want to search. The OAuth client file and generated `drive_token.json` are ignored by Git.
+Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop client file at the repository root as `drive_client_secret.json`. In **Sources**, choose **Connect Google Drive** and select the Google account you want to search. The OAuth client file and generated `drive_tokens` folder, which holds one token file per Sift account, are ignored by Git.
 
 ## Technology
 
@@ -177,6 +188,12 @@ Lint and build the frontend from the `frontend` directory:
 ```powershell
 npm run lint
 npm run build
+```
+
+The tests that show one user cannot reach another user's data, and the search tests, need a real PostgreSQL with `pgvector`. They are skipped unless you set `TEST_DATABASE_URL`. They work in temporary databases and schemas, so your data is not touched:
+
+```powershell
+$env:TEST_DATABASE_URL = "postgresql+psycopg2://postgres:yourpassword@localhost:5432/sift"
 ```
 
 GitHub Actions runs these checks on every pull request and on every push to `main` (`.github/workflows/ci.yml`).

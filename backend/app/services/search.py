@@ -61,18 +61,24 @@ def dense_search(
     return rows
 
 
+# plainto_tsquery joins words with AND, so a chunk would need every word of a sentence such
+# as "find the file that shows average marks". OR keeps partial matches; ts_rank puts chunks
+# that contain more of the words first.
+_KEYWORD_QUERY_SQL = "replace(plainto_tsquery('english', :query)::text, ' & ', ' | ')::tsquery"
+
+
 def keyword_search(
     user_id: str, query: str, limit: int, folder_name: str | None = None
 ) -> list[dict]:
     session = SessionLocal()
     result = session.execute(
-        text("""
+        text(f"""
             SELECT fc.id AS chunk_id, fc.file_id, fc.content, f.extension,
-                   ts_rank(fc.search_vector, plainto_tsquery('english', :query)) AS score
+                   ts_rank(fc.search_vector, {_KEYWORD_QUERY_SQL}) AS score
             FROM file_chunks fc
             JOIN files f ON f.id = fc.file_id
             WHERE f.user_id = :user_id
-              AND fc.search_vector @@ plainto_tsquery('english', :query)
+              AND fc.search_vector @@ {_KEYWORD_QUERY_SQL}
               AND (
                     :windows_folder_segment IS NULL
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
@@ -158,10 +164,7 @@ def rerank(query: str, candidates: list[dict], top_k: int) -> list[dict]:
 
 
 def select_relevant_candidates(reranked: list[dict], min_score: float) -> list[dict]:
-    relevant = [candidate for candidate in reranked if candidate["rerank_score"] >= min_score]
-    if not relevant and reranked:
-        return reranked[:1]
-    return relevant
+    return [candidate for candidate in reranked if candidate["rerank_score"] >= min_score]
 
 
 def group_by_file(user_id: str, chunks: list[dict]) -> list[dict]:
@@ -283,6 +286,10 @@ def search(
     # local and Drive candidates are scored together by the same reranker
     reranked = rerank(query, candidates, SEARCH_TOP_K)
     relevant = select_relevant_candidates(reranked, SEARCH_MIN_SCORE)
+    if reranked and not relevant:
+        best = reranked[0]
+        print(f"No result reached SEARCH_MIN_SCORE={SEARCH_MIN_SCORE}. "
+              f"Closest: {best['filename']} ({best['rerank_score']:.2f})")
 
     local = [c for c in relevant if c.get("source") != "drive"]
     drive = [c for c in relevant if c.get("source") == "drive"]

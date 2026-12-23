@@ -38,7 +38,7 @@ def retriever_node(state: AgentState) -> AgentState:
     if not results:
         if folder_scope:
             state["final_answer"] = (
-                f"I couldn't find indexed files in the {folder_scope} folder. "
+                f"I couldn't find a matching file in the {folder_scope} folder. "
                 "Check that the folder is selected, contains supported file types, and has been indexed."
             )
         else:

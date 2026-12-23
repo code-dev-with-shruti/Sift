@@ -8,6 +8,7 @@ from app.db.schemas import FileRecord, IndexJob, SessionLocal, SourceFolder
 from app.services.crawler import crawl_paths
 from app.services.embed_runner import embed_pending_chunks
 from app.services.indexer import process_pending_files
+from app.services.registry import is_within, remove_missing_files
 
 logger = logging.getLogger(__name__)
 _index_lock = threading.Lock()
@@ -120,15 +121,6 @@ def select_source_folder(user_id: str) -> dict | None:
     return add_source_folder(user_id, selected)
 
 
-def _is_within(path: str, root: str) -> bool:
-    try:
-        candidate = os.path.normcase(os.path.abspath(path))
-        parent = os.path.normcase(os.path.abspath(root))
-        return os.path.commonpath((candidate, parent)) == parent
-    except ValueError:
-        return False
-
-
 def remove_source_folder(user_id: str, source_id: int) -> None:
     with _index_lock:
         if _is_indexing(user_id):
@@ -147,8 +139,8 @@ def remove_source_folder(user_id: str, source_id: int) -> None:
                 .all()
             ]
             for record in session.query(FileRecord).filter_by(user_id=user_id).all():
-                if _is_within(record.path, source.path) and not any(
-                    _is_within(record.path, root) for root in other_roots
+                if is_within(record.path, source.path) and not any(
+                    is_within(record.path, root) for root in other_roots
                 ):
                     session.delete(record)
 
@@ -184,6 +176,7 @@ def _update_job(
 def _run_index_job(user_id: str, job_id: int, roots: list[str]) -> None:
     try:
         files_found = crawl_paths(user_id, roots)
+        remove_missing_files(user_id, roots)
         _update_job(job_id, "extracting", files_processed=files_found)
         process_pending_files(user_id)
         _update_job(job_id, "embedding")
@@ -216,7 +209,7 @@ def get_local_status(user_id: str) -> dict:
             selected_files = [
                 record
                 for record in session.query(FileRecord).filter_by(user_id=user_id).all()
-                if any(_is_within(record.path, root) for root in roots)
+                if any(is_within(record.path, root) for root in roots)
             ]
             return {
                 "sources": [_serialize_source(source) for source in sources],

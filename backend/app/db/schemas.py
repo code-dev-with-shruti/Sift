@@ -1,7 +1,9 @@
 # Table definitions (FileRecord, IndexJob, FileChunk) + engine + SessionLocal + init_db()
 
 from pathlib import Path
-from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import (
+    create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey, Computed, Index, UniqueConstraint,
+)
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from pgvector.sqlalchemy import Vector
 from app.core.config import DATABASE_URL
@@ -9,6 +11,8 @@ import datetime
 from sqlalchemy.dialects.postgresql import TSVECTOR
 
 Base = declarative_base()
+
+SEARCH_VECTOR_SQL = "to_tsvector('english', content)"
 
 # user_id is the Supabase user ID. It is NULL only on rows created before accounts existed:
 # no user can see those until `python -m app.claim_data` assigns them.
@@ -31,11 +35,15 @@ class FileRecord(Base):
 
 class FileChunk(Base):
     __tablename__ = "file_chunks"
+    __table_args__ = (
+        Index("ix_file_chunks_search_vector", "search_vector", postgresql_using="gin"),
+    )
     id = Column(Integer, primary_key=True)
     file_id = Column(Integer, ForeignKey("files.id"))
     chunk_index = Column(Integer)
     content = Column(Text) # raw text of the chunk
-    search_vector = Column(TSVECTOR) # for full-text search (PostgreSQL)
+    # for full-text search; PostgreSQL fills it in whenever content is written
+    search_vector = Column(TSVECTOR, Computed(SEARCH_VECTOR_SQL, persisted=True))
     embedding = Column(Vector(384))  # dimension set properly in Phase 3
 
     file = relationship("FileRecord", back_populates="chunks")

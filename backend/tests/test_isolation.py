@@ -19,7 +19,7 @@ from app import claim_data, main
 from app.core.auth import InvalidToken
 from app.db import schemas
 from app.db.schemas import ChatSession, ConversationMessage, FileChunk, FileRecord, IndexJob, SourceFolder
-from app.services import action, chat, drive_source, local_sources, search
+from app.services import action, chat, drive_source, local_sources, registry, search
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 ALICE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -95,8 +95,6 @@ class IsolationTests(DatabaseTestCase):
             job = IndexJob(user_id=user_id, status="completed", files_processed=1)
             db.add_all([file, folder, job])
             db.flush()
-            # Keyword search reads this column.
-            db.execute(text("UPDATE file_chunks SET search_vector = to_tsvector('english', content)"))
             return {"file": file.id, "folder": folder.id, "job": job.id}
 
     def call(self, who, method, path, **kwargs):
@@ -187,6 +185,12 @@ class IsolationTests(DatabaseTestCase):
         self.assertEqual(search.get_full_file_content(BOB, self.bob_ids["file"]), "bob secret")
         with schemas.SessionLocal() as db:
             self.assertEqual(db.get(FileRecord, self.bob_ids["file"]).status, "pending")
+
+    def test_forgetting_deleted_files_leaves_the_other_users_index_alone(self):
+        os.remove(self.path)
+        self.assertEqual(registry.remove_missing_files(ALICE, [os.path.dirname(self.path)]), 1)
+        with schemas.SessionLocal() as db:
+            self.assertEqual([f.user_id for f in db.query(FileRecord)], [BOB])
 
     def test_drive_connection_belongs_to_one_user(self):
         with tempfile.TemporaryDirectory() as folder:
