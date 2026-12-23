@@ -234,10 +234,7 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
   }, [turns, busy]);
 
   useEffect(() => {
-    if (!busy) {
-      setStep(0);
-      return;
-    }
+    if (!busy) return;
     const t = setInterval(() => setStep((s) => (s + 1) % STATUS.length), 2200);
     return () => clearInterval(t);
   }, [busy]);
@@ -266,6 +263,7 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
     if (!q || busy) return;
     setView("workspace");
     setText("");
+    setStep(0);
     setBusy(true);
     setTurns((t) => [...t, { role: "you", text: q }]);
     remember(q);
