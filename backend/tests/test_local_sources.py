@@ -16,6 +16,9 @@ from app.services import crawler, extractor, local_sources, planner, retriever
 from app.services.query_scope import extract_folder_scope
 
 
+USER = "11111111-1111-4111-8111-111111111111"
+
+
 class FakeSourceSession:
     def __init__(self, existing=None):
         self.existing = existing
@@ -53,6 +56,9 @@ class FakeStatusQuery:
     def __init__(self, rows):
         self.rows = rows
 
+    def filter_by(self, **filters):
+        return self
+
     def order_by(self, value):
         return self
 
@@ -86,7 +92,7 @@ class LocalSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             session = FakeSourceSession()
             with patch.object(local_sources, "SessionLocal", return_value=session):
-                result = local_sources.add_source_folder(temp_dir)
+                result = local_sources.add_source_folder(USER, temp_dir)
 
         self.assertEqual(result["path"], os.path.normcase(str(Path(temp_dir).resolve())))
         self.assertEqual(result["id"], 1)
@@ -98,7 +104,7 @@ class LocalSourceTests(unittest.TestCase):
             existing = SourceFolder(id=4, path=normalized, added_at=datetime(2026, 1, 1))
             session = FakeSourceSession(existing=existing)
             with patch.object(local_sources, "SessionLocal", return_value=session):
-                result = local_sources.add_source_folder(temp_dir)
+                result = local_sources.add_source_folder(USER, temp_dir)
 
         self.assertEqual(result["id"], 4)
         self.assertIsNone(session.added)
@@ -107,11 +113,11 @@ class LocalSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             missing_path = str(Path(temp_dir) / "missing")
             with self.assertRaises(local_sources.LocalSourceError):
-                local_sources.add_source_folder(missing_path)
+                local_sources.add_source_folder(USER, missing_path)
 
     def test_add_source_folder_rejects_blank_path(self):
         with self.assertRaises(local_sources.LocalSourceError):
-            local_sources.add_source_folder(" ")
+            local_sources.add_source_folder(USER, " ")
 
     def test_crawl_paths_registers_only_supported_files(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -129,14 +135,14 @@ class LocalSourceTests(unittest.TestCase):
             (hidden / "hidden.txt").write_text("not scanned", encoding="utf-8")
             registered = []
 
-            with patch.object(crawler, "init_db"), patch.object(
+            with patch.object(
                 crawler, "upsert_file", side_effect=lambda *args: registered.append(args)
             ):
-                count = crawler.crawl_paths([str(root)])
+                count = crawler.crawl_paths(USER, [str(root)])
 
         self.assertEqual(count, 3)
         self.assertEqual(
-            {entry[1] for entry in registered},
+            {entry[2] for entry in registered},
             {"notes.txt", "deck.pptx", "EvenOdd.java"},
         )
 
@@ -176,6 +182,7 @@ class LocalSourceTests(unittest.TestCase):
     def test_folder_scoped_question_is_a_new_search_not_a_follow_up(self):
         query = "How many problems have we solved in the Java folder on Desktop?"
         state = {
+            "user_id": USER,
             "session_id": "test",
             "user_message": query,
             "conversation_history": [{"role": "assistant", "content": "README.md"}],
@@ -195,6 +202,7 @@ class LocalSourceTests(unittest.TestCase):
             "There was a file where we do calculate the student's average of their marks"
         )
         state = {
+            "user_id": USER,
             "session_id": "test",
             "user_message": query,
             "conversation_history": [
@@ -217,6 +225,7 @@ class LocalSourceTests(unittest.TestCase):
     def test_java_folder_count_is_reported_as_file_count_not_solved_count(self):
         query = "Give me the number of problems solved in the Java folder"
         state = {
+            "user_id": USER,
             "session_id": "test",
             "user_message": query,
             "conversation_history": [],
@@ -249,9 +258,9 @@ class LocalSourceTests(unittest.TestCase):
             session = FakeStatusSession(sources, files)
 
             with patch.object(local_sources, "SessionLocal", return_value=session), patch.object(
-                local_sources, "_index_thread", None
+                local_sources, "_index_threads", {}
             ):
-                status = local_sources.get_local_status()
+                status = local_sources.get_local_status(USER)
 
         self.assertEqual(status["total_files"], 2)
         self.assertEqual(status["indexed_files"], 1)

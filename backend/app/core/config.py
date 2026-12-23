@@ -26,6 +26,9 @@ MAX_FILE_SIZE_MB = 50
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "").strip()  # only used by HS256 projects
+
 OCR_PROVIDER = os.getenv("OCR_PROVIDER", "tesseract")  # tesseract | paddleocr | huggingface
 HF_API_KEY = os.getenv("HF_API_KEY", "")
 

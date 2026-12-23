@@ -61,7 +61,7 @@ def action_node(state: AgentState) -> AgentState:
 
     # Step 3: do it
     if action_type == "full_summary":
-        full_content = get_full_file_content(chosen["file_id"])
+        full_content = get_full_file_content(state["user_id"], chosen["file_id"])
         if not full_content:
             state["final_answer"] = f"{chosen['filename']} has no extracted text to summarize."
             return state
@@ -84,7 +84,7 @@ if __name__ == "__main__":
 
     for msg in ["open the second one", "give me a detailed summary of the first one"]:
         test_state: AgentState = {
-            "session_id": "test", "user_message": msg, "conversation_history": [],
+            "user_id": "test", "session_id": "test", "user_message": msg, "conversation_history": [],
             "intent": "follow_up", "search_results": fake_results, "final_answer": None,
         }
         print(action_node(test_state)["final_answer"])

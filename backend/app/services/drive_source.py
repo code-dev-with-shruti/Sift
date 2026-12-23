@@ -6,6 +6,7 @@ import threading
 import httpx2
 import requests
 from pathlib import Path
+from uuid import UUID
 
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
@@ -29,7 +30,7 @@ SCOPES = [
 # SIFT project root
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-TOKEN_FILE = PROJECT_ROOT / "drive_token.json"
+TOKEN_DIR = PROJECT_ROOT / "drive_tokens"  # one token file per Sift user
 SECRETS_FILE = PROJECT_ROOT / "drive_client_secret.json"
 
 STOP = {
@@ -40,10 +41,25 @@ STOP = {
 
 logger = logging.getLogger(__name__)
 _auth_lock = threading.Lock()
-_auth_state = "disconnected"
+_auth_states: dict[str, str] = {}  # user ID -> state of that user's sign-in
 
 
-def drive_status() -> dict:
+def _token_file(user_id: str) -> Path:
+    return TOKEN_DIR / f"{UUID(user_id)}.json"  # UUID() keeps anything path-like out of the name
+
+
+def _save_token(user_id: str, creds: Credentials) -> None:
+    TOKEN_DIR.mkdir(mode=0o700, exist_ok=True)
+    _token_file(user_id).write_text(creds.to_json(), encoding="utf-8")
+
+
+def _set_auth_state(user_id: str, state: str) -> None:
+    with _auth_lock:
+        _auth_states[user_id] = state
+
+
+def drive_status(user_id: str) -> dict:
+    token_file = _token_file(user_id)
     if not DRIVE_ENABLED:
         return {
             "state": "disabled",
@@ -51,12 +67,12 @@ def drive_status() -> dict:
         }
 
     with _auth_lock:
-        if _auth_state == "connecting":
+        if _auth_states.get(user_id) == "connecting":
             return {
                 "state": "connecting",
                 "message": "Google sign-in is opening in your browser.",
             }
-        if _auth_state == "error":
+        if _auth_states.get(user_id) == "error":
             return {
                 "state": "error",
                 "message": "Google Drive could not be connected. Check the backend logs and try again.",
@@ -67,14 +83,14 @@ def drive_status() -> dict:
             "state": "setup_required",
             "message": "Add the Google OAuth client file as drive_client_secret.json in the project root.",
         }
-    if not TOKEN_FILE.exists():
+    if not token_file.exists():
         return {
             "state": "disconnected",
             "message": "Connect a Google account to search its Drive files.",
         }
 
     try:
-        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+        creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
     except Exception:
         logger.exception("Could not read the saved Google Drive authorization")
         return {
@@ -110,84 +126,78 @@ def drive_status() -> dict:
     }
 
 
-def _run_oauth_flow() -> None:
-    global _auth_state
+def _run_oauth_flow(user_id: str) -> None:
     try:
         flow = InstalledAppFlow.from_client_secrets_file(
             str(SECRETS_FILE),
             SCOPES,
         )
         creds = flow.run_local_server(host="127.0.0.1", port=0, open_browser=True)
-        TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
+        _save_token(user_id, creds)
     except Exception:
         logger.exception("Google Drive OAuth flow failed")
-        with _auth_lock:
-            _auth_state = "error"
+        _set_auth_state(user_id, "error")
         return
 
-    with _auth_lock:
-        _auth_state = "connected"
+    _set_auth_state(user_id, "connected")
 
 
-def connect_drive() -> dict:
-    global _auth_state
+def connect_drive(user_id: str) -> dict:
+    token_file = _token_file(user_id)
     if not DRIVE_ENABLED:
-        return drive_status()
+        return drive_status(user_id)
     if not SECRETS_FILE.exists():
-        return drive_status()
+        return drive_status(user_id)
 
     with _auth_lock:
-        if _auth_state == "connecting":
+        if _auth_states.get(user_id) == "connecting":
             return {
                 "state": "connecting",
                 "message": "Google sign-in is opening in your browser.",
             }
-        _auth_state = "connecting"
+        _auth_states[user_id] = "connecting"
 
     try:
         creds = (
-            Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
-            if TOKEN_FILE.exists()
+            Credentials.from_authorized_user_file(str(token_file), SCOPES)
+            if token_file.exists()
             else None
         )
         if creds and creds.valid:
-            with _auth_lock:
-                _auth_state = "connected"
-            return drive_status()
+            _set_auth_state(user_id, "connected")
+            return drive_status(user_id)
 
         if creds and creds.expired and creds.refresh_token:
             try:
                 creds.refresh(Request())
-                TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
-                with _auth_lock:
-                    _auth_state = "connected"
-                return drive_status()
+                _save_token(user_id, creds)
+                _set_auth_state(user_id, "connected")
+                return drive_status(user_id)
             except Exception:
                 logger.exception("Could not refresh Google Drive authorization; starting sign-in")
 
-        auth_thread = threading.Thread(target=_run_oauth_flow, daemon=True)
+        auth_thread = threading.Thread(target=_run_oauth_flow, args=(user_id,), daemon=True)
         auth_thread.start()
     except Exception:
         logger.exception("Could not start Google Drive connection")
-        with _auth_lock:
-            _auth_state = "error"
-        return drive_status()
+        _set_auth_state(user_id, "error")
+        return drive_status(user_id)
 
-    return drive_status()
+    return drive_status(user_id)
 
 
-def disconnect_drive() -> dict:
-    global _auth_state
+def disconnect_drive(user_id: str) -> dict:
+    token_file = _token_file(user_id)
     if not DRIVE_ENABLED:
-        return drive_status()
+        return drive_status(user_id)
 
     with _auth_lock:
-        if _auth_state == "connecting":
+        if _auth_states.get(user_id) == "connecting":
             raise RuntimeError("Wait for Google sign-in to finish before disconnecting.")
 
-    if TOKEN_FILE.exists():
+    if token_file.exists():
         try:
-            creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+            creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
         except Exception as error:
             logger.exception("Could not read the saved Google Drive authorization")
             raise RuntimeError("Sift could not read the saved Drive authorization.") from error
@@ -208,23 +218,23 @@ def disconnect_drive() -> dict:
                 ) from error
 
         try:
-            TOKEN_FILE.unlink()
+            token_file.unlink()
         except OSError as error:
             logger.exception("Could not remove the saved Google Drive authorization")
             raise RuntimeError(
                 "Drive access was revoked, but Sift could not remove its local authorization file."
             ) from error
 
-    with _auth_lock:
-        _auth_state = "disconnected"
-    return drive_status()
+    _set_auth_state(user_id, "disconnected")
+    return drive_status(user_id)
 
 
-def has_drive_authorization() -> bool:
-    if not DRIVE_ENABLED or not TOKEN_FILE.exists():
+def has_drive_authorization(user_id: str) -> bool:
+    token_file = _token_file(user_id)
+    if not DRIVE_ENABLED or not token_file.exists():
         return False
     try:
-        creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+        creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
     except Exception:
         logger.exception("Could not read the saved Google Drive authorization")
         return False
@@ -235,17 +245,18 @@ def has_drive_authorization() -> bool:
 # OAuth Authentication
 # --------------------------------------------------
 
-def _token() -> str:
+def _token(user_id: str) -> str:
+    token_file = _token_file(user_id)
 
     if not SECRETS_FILE.exists():
         raise FileNotFoundError(
             f"OAuth credentials not found: {SECRETS_FILE}"
         )
 
-    if not TOKEN_FILE.exists():
+    if not token_file.exists():
         raise RuntimeError("Google Drive is disconnected. Connect it from Sources.")
 
-    creds = Credentials.from_authorized_user_file(str(TOKEN_FILE), SCOPES)
+    creds = Credentials.from_authorized_user_file(str(token_file), SCOPES)
     if not creds.valid:
         if creds.expired and creds.refresh_token:
             creds.refresh(Request())
@@ -253,7 +264,7 @@ def _token() -> str:
             raise RuntimeError("Google Drive authorization expired. Reconnect from Sources.")
         if not creds.valid:
             raise RuntimeError("Google Drive authorization is no longer valid. Reconnect from Sources.")
-        TOKEN_FILE.write_text(creds.to_json(), encoding="utf-8")
+        _save_token(user_id, creds)
 
     return creds.token
 
@@ -289,10 +300,10 @@ def _build_query(terms: list[str], operator: str) -> str:
 # Google Drive MCP Communication
 # --------------------------------------------------
 
-async def _call(query: str, limit: int) -> list[dict]:
+async def _call(user_id: str, query: str, limit: int) -> list[dict]:
 
     headers = {
-        "Authorization": f"Bearer {_token()}"
+        "Authorization": f"Bearer {_token(user_id)}"
     }
 
     async with httpx2.AsyncClient(
@@ -379,6 +390,7 @@ def _normalize_results(files: list[dict]) -> list[dict]:
 # --------------------------------------------------
 
 async def drive_candidates(
+    user_id: str,
     query: str,
     limit: int = 20
 ) -> list[dict]:
@@ -392,6 +404,7 @@ async def drive_candidates(
 
         # First attempt: AND search
         files = await _call(
+            user_id,
             _build_query(terms, "and"),
             limit
         )
@@ -400,6 +413,7 @@ async def drive_candidates(
         if not files and len(terms) > 1:
 
             files = await _call(
+                user_id,
                 _build_query(terms, "or"),
                 limit
             )
@@ -419,6 +433,7 @@ async def drive_candidates(
 # --------------------------------------------------
 
 def drive_candidates_sync(
+    user_id: str,
     query: str,
     limit: int = 20
 ) -> list[dict]:
@@ -428,10 +443,10 @@ def drive_candidates_sync(
 
     except RuntimeError:
         return asyncio.run(
-            drive_candidates(query, limit)
+            drive_candidates(user_id, query, limit)
         )
 
     raise RuntimeError(
         "An event loop is already running. "
-        "Use 'await drive_candidates(query)' instead."
+        "Use 'await drive_candidates(user_id, query)' instead."
     )

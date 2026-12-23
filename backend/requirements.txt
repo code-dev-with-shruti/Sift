@@ -19,3 +19,5 @@ langgraph
 mcp
 google-auth
 google-auth-oauthlib
+pyjwt[crypto]
+httpx

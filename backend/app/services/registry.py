@@ -2,9 +2,9 @@
 
 from app.db.schemas import SessionLocal, FileRecord
 
-def upsert_file(path, filename, extension, size_bytes, mtime):
+def upsert_file(user_id, path, filename, extension, size_bytes, mtime):
     session = SessionLocal()
-    existing = session.query(FileRecord).filter_by(path=path).first()
+    existing = session.query(FileRecord).filter_by(user_id=user_id, path=path).first()
     if existing:
         if existing.mtime != mtime:
             existing.size_bytes = size_bytes
@@ -14,7 +14,7 @@ def upsert_file(path, filename, extension, size_bytes, mtime):
             existing.summary_generated = None
     else:
         session.add(FileRecord(
-            path=path, filename=filename, extension=extension,
+            user_id=user_id, path=path, filename=filename, extension=extension,
             size_bytes=size_bytes, mtime=mtime, status="pending"
         ))
     session.commit()

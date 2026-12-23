@@ -1,7 +1,7 @@
 # Walks folders, calls registry functions
 
+import argparse
 import os
-import sys
 from pathlib import Path
 from app.core.config import SCAN_ROOTS, EXCLUDE_DIRS, ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB
 from app.services.registry import upsert_file
@@ -12,8 +12,7 @@ def should_skip_dir(dirname: str) -> bool:
     return dirname in EXCLUDE_DIRS or dirname.startswith(".")
 
 
-def crawl_paths(roots: list[str]) -> int:
-    init_db()
+def crawl_paths(user_id: str, roots: list[str]) -> int:
     count = 0
     for root in roots:
         if not os.path.exists(root):
@@ -31,17 +30,18 @@ def crawl_paths(roots: list[str]) -> int:
                     continue
                 if stat.st_size > MAX_FILE_SIZE_MB * 1024 * 1024:
                     continue
-                upsert_file(full_path, fname, ext, stat.st_size, stat.st_mtime)
+                upsert_file(user_id, full_path, fname, ext, stat.st_size, stat.st_mtime)
                 count += 1
     return count
 
 
-def crawl():
-    count = crawl_paths(SCAN_ROOTS)
+def crawl(user_id: str):
+    init_db()
+    count = crawl_paths(user_id, SCAN_ROOTS)
     print(f"Crawl complete. {count} files processed.")
 
 
-def crawl_file(path: str):
+def crawl_file(user_id: str, path: str):
     init_db()
     path = os.path.abspath(path)
     if not os.path.isfile(path):
@@ -55,12 +55,16 @@ def crawl_file(path: str):
     if stat.st_size > MAX_FILE_SIZE_MB * 1024 * 1024:
         print("File is over the size limit")
         return
-    upsert_file(path, os.path.basename(path), ext, stat.st_size, stat.st_mtime)
+    upsert_file(user_id, path, os.path.basename(path), ext, stat.st_size, stat.st_mtime)
     print(f"Registered: {path}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[1] == "--file": # To check the test file so, would be registering a single file instead of crawling the whole directory
-        crawl_file(sys.argv[2])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--user-id", required=True, help="Supabase user ID that will own the files")
+    parser.add_argument("--file", help="register a single file instead of crawling every scan root")
+    args = parser.parse_args()
+    if args.file:
+        crawl_file(args.user_id, args.file)
     else:
-        crawl()
+        crawl(args.user_id)

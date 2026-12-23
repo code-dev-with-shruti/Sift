@@ -8,7 +8,7 @@ from app.services.query_scope import extract_folder_scope
 def retriever_node(state: AgentState) -> AgentState:
     query = state["user_message"]
     folder_scope = extract_folder_scope(query)
-    results = search(query, folder_name=folder_scope)
+    results = search(state["user_id"], query, folder_name=folder_scope)
     state["search_results"] = results
 
     if (
@@ -16,7 +16,7 @@ def retriever_node(state: AgentState) -> AgentState:
         and folder_scope.casefold() == "java"
         and re.search(r"\b(?:how many|number of|count)\b", query, re.IGNORECASE)
     ):
-        counts = count_java_files_in_folder(folder_scope)
+        counts = count_java_files_in_folder(state["user_id"], folder_scope)
         if counts["total"] == 0:
             state["final_answer"] = (
                 f"I couldn't find indexed Java source files in the {folder_scope} folder. "
@@ -52,7 +52,9 @@ def retriever_node(state: AgentState) -> AgentState:
     return state
 
 if __name__ == "__main__":
+    import sys
     test_state: AgentState = {
+        "user_id": sys.argv[1],  # Supabase user ID
         "session_id": "test_session",
         "user_message": "find my amazon files",
         "conversation_history": [],

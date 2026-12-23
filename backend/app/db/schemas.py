@@ -1,6 +1,7 @@
 # Table definitions (FileRecord, IndexJob, FileChunk) + engine + SessionLocal + init_db()
 
-from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey
+from pathlib import Path
+from sqlalchemy import create_engine, Column, Integer, String, Float, Text, DateTime, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from pgvector.sqlalchemy import Vector
 from app.core.config import DATABASE_URL
@@ -9,10 +10,15 @@ from sqlalchemy.dialects.postgresql import TSVECTOR
 
 Base = declarative_base()
 
+# user_id is the Supabase user ID. It is NULL only on rows created before accounts existed:
+# no user can see those until `python -m app.claim_data` assigns them.
+
 class FileRecord(Base):
     __tablename__ = "files"
+    __table_args__ = (UniqueConstraint("user_id", "path", name="uq_files_user_id_path"),)
     id = Column(Integer, primary_key=True)
-    path = Column(String, unique=True, nullable=False)
+    user_id = Column(String, nullable=True)
+    path = Column(String, nullable=False)
     filename = Column(String)
     extension = Column(String)
     size_bytes = Column(Integer)
@@ -37,6 +43,7 @@ class FileChunk(Base):
 class IndexJob(Base):
     __tablename__ = "index_jobs"
     id = Column(Integer, primary_key=True)
+    user_id = Column(String, nullable=True, index=True)
     started_at = Column(DateTime, default=datetime.datetime.utcnow)
     finished_at = Column(DateTime, nullable=True)
     status = Column(String, default="running")
@@ -45,14 +52,18 @@ class IndexJob(Base):
 
 class SourceFolder(Base):
     __tablename__ = "source_folders"
+    __table_args__ = (UniqueConstraint("user_id", "path", name="uq_source_folders_user_id_path"),)
     id = Column(Integer, primary_key=True)
-    path = Column(String, unique=True, nullable=False)
+    user_id = Column(String, nullable=True)
+    path = Column(String, nullable=False)
     added_at = Column(DateTime, default=datetime.datetime.utcnow)
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"
+    __table_args__ = (UniqueConstraint("user_id", "session_id", name="uq_chat_sessions_user_id_session_id"),)
     id = Column(Integer, primary_key=True)
-    session_id = Column(String, unique=True, index=True)
+    user_id = Column(String, nullable=True)
+    session_id = Column(String)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
     last_interaction_at = Column(DateTime, default=datetime.datetime.utcnow)
 
@@ -74,4 +85,12 @@ engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
 
 def init_db():
-    Base.metadata.create_all(engine)
+    """Bring the database up to the newest migration. Does nothing when it is already there."""
+    from alembic import command
+    from alembic.config import Config
+
+    config = Config()
+    config.set_main_option("script_location", (Path(__file__).resolve().parents[2] / "migrations").as_posix())
+    with engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")

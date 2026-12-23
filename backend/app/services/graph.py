@@ -40,9 +40,13 @@ agent = build_agent()
 
 
 if __name__ == "__main__":
+    import sys
+
+    user_id = sys.argv[1]  # Supabase user ID
+
     # Turn 1: a new search
     state1: AgentState = {
-        "session_id": "demo", "user_message": "amazon recruitment",
+        "user_id": user_id, "session_id": "demo", "user_message": "amazon recruitment",
         "conversation_history": [], "intent": None,
         "search_results": None, "final_answer": None,
     }
@@ -57,7 +61,7 @@ if __name__ == "__main__":
         {"role": "assistant", "content": out1["final_answer"]},
     ]
     state2: AgentState = {
-        "session_id": "demo", "user_message": "give me a detailed summary of the first one",
+        "user_id": user_id, "session_id": "demo", "user_message": "give me a detailed summary of the first one",
         "conversation_history": history, "intent": None,
         "search_results": out1["search_results"], "final_answer": None,
     }
@@ -68,7 +72,7 @@ if __name__ == "__main__":
 
     # Turn 3: small talk
     state3: AgentState = {
-        "session_id": "demo", "user_message": "hi, what can you do?",
+        "user_id": user_id, "session_id": "demo", "user_message": "hi, what can you do?",
         "conversation_history": [], "intent": None,
         "search_results": None, "final_answer": None,
     }

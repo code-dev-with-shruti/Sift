@@ -11,8 +11,13 @@ from app.services.indexer import process_pending_files
 
 logger = logging.getLogger(__name__)
 _index_lock = threading.Lock()
-_index_thread: threading.Thread | None = None
+_index_threads: dict[str, threading.Thread] = {}  # user ID -> that user's indexing worker
 _ACTIVE_STATES = {"scanning", "extracting", "embedding"}
+
+
+def _is_indexing(user_id: str) -> bool:
+    thread = _index_threads.get(user_id)
+    return thread is not None and thread.is_alive()
 
 
 class LocalSourceError(ValueError):
@@ -53,7 +58,7 @@ def _serialize_job(job: IndexJob | None) -> dict:
     }
 
 
-def add_source_folder(path: str) -> dict:
+def add_source_folder(user_id: str, path: str) -> dict:
     if not path or not path.strip():
         raise LocalSourceError("Choose a folder on this computer.")
     try:
@@ -67,9 +72,9 @@ def add_source_folder(path: str) -> dict:
     normalized_path = os.path.normcase(str(folder))
     session = SessionLocal()
     try:
-        source = session.query(SourceFolder).filter_by(path=normalized_path).first()
+        source = session.query(SourceFolder).filter_by(user_id=user_id, path=normalized_path).first()
         if source is None:
-            source = SourceFolder(path=normalized_path)
+            source = SourceFolder(user_id=user_id, path=normalized_path)
             session.add(source)
             session.commit()
             session.refresh(source)
@@ -78,7 +83,7 @@ def add_source_folder(path: str) -> dict:
         session.close()
 
 
-def select_source_folder() -> dict | None:
+def select_source_folder(user_id: str) -> dict | None:
     try:
         import tkinter as tk
         from tkinter import filedialog
@@ -112,7 +117,7 @@ def select_source_folder() -> dict | None:
 
     if not selected:
         return None
-    return add_source_folder(selected)
+    return add_source_folder(user_id, selected)
 
 
 def _is_within(path: str, root: str) -> bool:
@@ -124,22 +129,24 @@ def _is_within(path: str, root: str) -> bool:
         return False
 
 
-def remove_source_folder(source_id: int) -> None:
+def remove_source_folder(user_id: str, source_id: int) -> None:
     with _index_lock:
-        if _index_thread and _index_thread.is_alive():
+        if _is_indexing(user_id):
             raise RuntimeError("Wait for indexing to finish before removing a folder.")
 
         session = SessionLocal()
         try:
-            source = session.get(SourceFolder, source_id)
+            source = session.query(SourceFolder).filter_by(id=source_id, user_id=user_id).first()
             if source is None:
                 raise LocalSourceError("That folder is no longer in Sift.")
 
             other_roots = [
                 row.path
-                for row in session.query(SourceFolder).filter(SourceFolder.id != source_id).all()
+                for row in session.query(SourceFolder)
+                .filter(SourceFolder.user_id == user_id, SourceFolder.id != source_id)
+                .all()
             ]
-            for record in session.query(FileRecord).all():
+            for record in session.query(FileRecord).filter_by(user_id=user_id).all():
                 if _is_within(record.path, source.path) and not any(
                     _is_within(record.path, root) for root in other_roots
                 ):
@@ -174,13 +181,13 @@ def _update_job(
         session.close()
 
 
-def _run_index_job(job_id: int, roots: list[str]) -> None:
+def _run_index_job(user_id: str, job_id: int, roots: list[str]) -> None:
     try:
-        files_found = crawl_paths(roots)
+        files_found = crawl_paths(user_id, roots)
         _update_job(job_id, "extracting", files_processed=files_found)
-        process_pending_files()
+        process_pending_files(user_id)
         _update_job(job_id, "embedding")
-        embed_pending_chunks()
+        embed_pending_chunks(user_id)
         _update_job(job_id, "completed")
     except Exception as error:
         logger.exception("Local file indexing failed")
@@ -190,26 +197,25 @@ def _run_index_job(job_id: int, roots: list[str]) -> None:
             logger.exception("Could not record the local indexing failure")
 
 
-def _latest_job(session) -> IndexJob | None:
-    return session.query(IndexJob).order_by(IndexJob.id.desc()).first()
+def _latest_job(session, user_id: str) -> IndexJob | None:
+    return session.query(IndexJob).filter_by(user_id=user_id).order_by(IndexJob.id.desc()).first()
 
 
-def get_local_status() -> dict:
+def get_local_status(user_id: str) -> dict:
     with _index_lock:
         session = SessionLocal()
         try:
-            job = _latest_job(session)
-            thread_running = bool(_index_thread and _index_thread.is_alive())
-            if job and job.status in _ACTIVE_STATES and not thread_running:
+            job = _latest_job(session, user_id)
+            if job and job.status in _ACTIVE_STATES and not _is_indexing(user_id):
                 job.status = "interrupted"
                 job.finished_at = datetime.utcnow()
                 session.commit()
 
-            sources = session.query(SourceFolder).order_by(SourceFolder.added_at).all()
+            sources = session.query(SourceFolder).filter_by(user_id=user_id).order_by(SourceFolder.added_at).all()
             roots = [source.path for source in sources]
             selected_files = [
                 record
-                for record in session.query(FileRecord).all()
+                for record in session.query(FileRecord).filter_by(user_id=user_id).all()
                 if any(_is_within(record.path, root) for root in roots)
             ]
             return {
@@ -222,13 +228,12 @@ def get_local_status() -> dict:
             session.close()
 
 
-def start_indexing() -> dict:
-    global _index_thread
+def start_indexing(user_id: str) -> dict:
     with _index_lock:
         session = SessionLocal()
         try:
-            latest = _latest_job(session)
-            if _index_thread and _index_thread.is_alive():
+            latest = _latest_job(session, user_id)
+            if _is_indexing(user_id):
                 return _serialize_job(latest)
             if latest and latest.status in _ACTIVE_STATES:
                 latest.status = "interrupted"
@@ -236,32 +241,32 @@ def start_indexing() -> dict:
 
             roots = [
                 source.path
-                for source in session.query(SourceFolder).order_by(SourceFolder.added_at).all()
+                for source in session.query(SourceFolder).filter_by(user_id=user_id).order_by(SourceFolder.added_at).all()
             ]
             if not roots:
                 raise LocalSourceError("Add at least one folder before indexing.")
 
-            job = IndexJob(status="scanning", files_processed=0)
+            job = IndexJob(user_id=user_id, status="scanning", files_processed=0)
             session.add(job)
             session.commit()
             session.refresh(job)
 
-            _index_thread = threading.Thread(
+            thread = threading.Thread(
                 target=_run_index_job,
-                args=(job.id, roots),
+                args=(user_id, job.id, roots),
                 name="sift-local-indexer",
                 daemon=True,
             )
             try:
-                _index_thread.start()
+                thread.start()
             except Exception:
-                _index_thread = None
                 job.status = "failed"
                 job.finished_at = datetime.utcnow()
                 job.error_log = "Could not start the indexing worker."
                 session.commit()
                 logger.exception("Could not start the local indexing worker")
                 raise RuntimeError("Sift could not start indexing. Please try again.")
+            _index_threads[user_id] = thread
 
             return _serialize_job(job)
         finally:

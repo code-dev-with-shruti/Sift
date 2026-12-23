@@ -1,5 +1,6 @@
 from typing import TypedDict, Optional
 class AgentState(TypedDict):
+    user_id: str
     session_id: str
     user_message: str
     conversation_history: list[dict]

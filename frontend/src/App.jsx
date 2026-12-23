@@ -275,14 +275,17 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
       const results = out.intent === "new_search" && out.results?.length ? out.results : null;
       setTurns((t) => [...t, { role: "sift", text: out.answer, results, query: q }]);
       if (results) setSelectedKey(keyOf(results[0]));
-    } catch {
-      setOnline(false);
+    } catch (error) {
+      const signedOut = error.status === 401;
+      setOnline(signedOut);
       setTurns((t) => [
         ...t,
         {
           role: "sift",
           error: true,
-          text: "Sift can’t search right now. Please try again in a moment.",
+          text: signedOut
+            ? "Your sign-in is no longer valid. Sign out, then sign in again to keep searching."
+            : "Sift can’t search right now. Please try again in a moment.",
         },
       ]);
     } finally {
