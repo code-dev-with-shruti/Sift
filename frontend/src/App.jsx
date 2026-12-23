@@ -1,22 +1,27 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/schibsted-grotesk";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LogOut, Moon, PanelRight, Sun } from "lucide-react";
+import { Moon, PanelRight, Sun } from "lucide-react";
 import { chat, connectDrive, disconnectDrive, getDriveStatus, getLocalStatus, health } from "./api";
 import Sidebar from "./components/Sidebar";
-import Welcome from "./components/Welcome";
+import RestingMosaic from "./components/RestingMosaic";
+import Welcome, { Examples } from "./components/Welcome";
 import Composer from "./components/Composer";
 import Conversation from "./components/Conversation";
 import ContextPanel from "./components/ContextPanel";
 import Sources from "./components/Sources";
 import AuthPage from "./components/AuthPage";
+import ResetPassword from "./components/ResetPassword";
+import Logo from "./components/Logo";
 import SourceOnboarding from "./components/SourceOnboarding";
 import { keyOf } from "./lib/results";
-import { supabase, supabaseConfigurationError } from "./lib/supabase";
+import { linkExpired, openedRecoveryLink, supabase, supabaseConfigurationError } from "./lib/supabase";
 
 const SESSION_KEY = "sift-session";
 const RECENT_KEY = "sift-recent";
 const THEME_KEY = "sift-theme";
-const STATUS = ["Reading your files…", "Comparing meaning, not just words…", "Choosing the strongest matches…"];
+// Kept for the tab so that a reload doesn't skip the new password form.
+const RECOVERY_KEY = "sift-resetting-password";
+const STATUS = ["Searching your files…", "Reading the closest ones…", "Putting the best first…"];
 
 function userStorageKey(key, userId) {
   return `${key}:${userId}`;
@@ -48,12 +53,27 @@ function App() {
   const [authSession, setAuthSession] = useState(null);
   const [authLoading, setAuthLoading] = useState(Boolean(supabase));
   const [authError, setAuthError] = useState("");
+  const [resetting, setResetting] = useState(
+    () => openedRecoveryLink || sessionStorage.getItem(RECOVERY_KEY) === "true"
+  );
+  const [badLink, setBadLink] = useState(linkExpired);
+  const [theme, setTheme] = useState(getTheme);
   const [setupDismissedFor, setSetupDismissedFor] = useState(null);
   const [setupInitialView, setSetupInitialView] = useState("workspace");
   const [localFolderCount, setLocalFolderCount] = useState(null);
   const onLocalStatus = useCallback((status) => {
     setLocalFolderCount(status?.sources?.length ?? null);
   }, []);
+
+  useEffect(() => {
+    if (resetting) sessionStorage.setItem(RECOVERY_KEY, "true");
+    else sessionStorage.removeItem(RECOVERY_KEY);
+  }, [resetting]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+  }, [theme]);
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -116,13 +136,25 @@ function App() {
   if (authLoading) {
     return (
       <main className="auth-loading">
-        <span className="brand-mark" aria-hidden="true"><span /></span>
-        <p>Opening your Sift workspace…</p>
+        <Logo />
+        <p>Opening Sift…</p>
       </main>
     );
   }
   if (!authSession?.user) {
-    return <AuthPage authError={authError} />;
+    return (
+      <AuthPage
+        authError={authError}
+        linkExpired={badLink || resetting}
+        onLogin={() => {
+          setBadLink(false);
+          setResetting(false);
+        }}
+      />
+    );
+  }
+  if (resetting) {
+    return <ResetPassword email={authSession.user.email} onDone={() => setResetting(false)} />;
   }
 
   const user = authSession.user;
@@ -147,11 +179,13 @@ function App() {
       initialView={setupDismissedFor === user.id ? setupInitialView : "workspace"}
       localFolderCount={localFolderCount}
       onLocalStatus={onLocalStatus}
+      theme={theme}
+      onTheme={setTheme}
     />
   );
 }
 
-function Workspace({ user, onSignOut, accountError, initialView, localFolderCount, onLocalStatus }) {
+function Workspace({ theme, onTheme, user, onSignOut, accountError, initialView, localFolderCount, onLocalStatus }) {
   const [session, setSession] = useState(() => getSession(user.id));
   const [view, setView] = useState(initialView);
   const [turns, setTurns] = useState([]);
@@ -161,7 +195,6 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
   const [online, setOnline] = useState(true);
   const [recent, setRecent] = useState(() => loadRecent(user.id));
   const [drive, setDrive] = useState({ state: "checking", message: "Checking Google Drive status…" });
-  const [theme, setTheme] = useState(getTheme);
   const [selectedKey, setSelectedKey] = useState(null);
   const [ctxOpen, setCtxOpen] = useState(true);
   const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
@@ -189,11 +222,6 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
       active = false;
     };
   }, [onLocalStatus]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(THEME_KEY, theme);
-  }, [theme]);
 
   useEffect(() => {
     const dialog = signOutDialog.current;
@@ -366,9 +394,10 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
       />
 
       <main className={`workspace ${empty && view === "workspace" ? "is-empty" : ""}`}>
-        <header className="topbar">
+        {empty && view === "workspace" && <RestingMosaic active={!text} theme={theme} />}
+        <header className="topbar" data-keep-clear>
           <span className="crumb">
-            {view === "workspace" ? (activeTurn ? `“${activeTurn.query}”` : "Workspace") : view === "sources" ? "Sources" : "Settings"}
+            {view === "workspace" ? (activeTurn ? activeTurn.query : "New search") : view === "sources" ? "Sources" : "Settings"}
           </span>
           <div className="topbar-actions">
             {view === "workspace" && list.length > 0 && (
@@ -379,25 +408,25 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
                 aria-label="Toggle details panel"
                 title="Toggle details panel"
               >
-                <PanelRight size={16} strokeWidth={1.8} />
+                <PanelRight size={18} strokeWidth={1.75} />
               </button>
             )}
             <button
               className="icon-btn"
-              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+              onClick={() => onTheme(theme === "dark" ? "light" : "dark")}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             >
-              {theme === "dark" ? <Sun size={16} strokeWidth={1.8} /> : <Moon size={16} strokeWidth={1.8} />}
+              {theme === "dark" ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
             </button>
           </div>
         </header>
 
         {view === "workspace" ? (
           <>
-            <div className={`scroll ${empty ? "empty" : ""}`}>
+            <div className="scroll">
               {empty ? (
-                <Welcome onPick={send} />
+                <Welcome />
               ) : (
                 <Conversation
                   turns={turns}
@@ -408,7 +437,7 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
                   status={STATUS[step]}
                 />
               )}
-              {!empty && <div ref={end} />}
+              {!empty && <div className="conversation-end" ref={end} />}
             </div>
 
             <Composer
@@ -419,6 +448,7 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
               busy={busy}
               docked={!empty}
             />
+            {empty && <Examples onPick={send} />}
           </>
         ) : view === "sources" ? (
           <Sources
@@ -429,19 +459,29 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
             onLocalStatus={onLocalStatus}
           />
         ) : (
-          <section className="settings-view">
-            <p className="kicker">Make Sift feel like yours</p>
-            <h1>Appearance</h1>
-            <p>Use the theme button in the top-right corner to switch between light and dark.</p>
-            <div className="settings-account">
-              <div>
-                <h2>Account</h2>
-                <p>{user.email}</p>
-              </div>
-              <button className="btn" onClick={requestSignOut}>Sign out</button>
+          <div className="page-scroll">
+            <div className="page">
+              <h1>Settings</h1>
+              <section className="setting">
+                <h2 id="theme-label">Theme</h2>
+                <div className="choice" role="group" aria-labelledby="theme-label">
+                  {["light", "dark"].map((option) => (
+                    <button key={option} onClick={() => onTheme(option)} aria-pressed={theme === option}>
+                      {option === "light" ? "Light" : "Dark"}
+                    </button>
+                  ))}
+                </div>
+              </section>
+              <section className="setting">
+                <div>
+                  <h2>Account</h2>
+                  <p>{user.email}</p>
+                </div>
+                <button className="btn" onClick={requestSignOut}>Sign out</button>
+              </section>
+              {accountError && <p className="notice bad" role="alert">{accountError}</p>}
             </div>
-            {accountError && <p className="auth-error settings-account-error" role="alert">{accountError}</p>}
-          </section>
+          </div>
         )}
       </main>
 
@@ -464,14 +504,13 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
           cancelSignOut();
         }}
       >
-        <div className="signout-dialog-icon" aria-hidden="true"><LogOut size={18} /></div>
         <h2 id="signout-title">Sign out of Sift?</h2>
         <p id="signout-description">
           You’ll need to sign in again to use Sift. Your local folders and Google Drive connection
           will stay configured on this computer.
         </p>
-        {signOutError && <p className="signout-dialog-error" role="alert">{signOutError}</p>}
-        <div className="signout-dialog-actions">
+        {signOutError && <p className="notice bad" role="alert">{signOutError}</p>}
+        <div className="actions">
           <button
             type="button"
             className="btn"
@@ -483,7 +522,7 @@ function Workspace({ user, onSignOut, accountError, initialView, localFolderCoun
           </button>
           <button
             type="button"
-            className="btn signout-confirm"
+            className="btn primary"
             onClick={confirmSignOut}
             disabled={signOutBusy}
           >

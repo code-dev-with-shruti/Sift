@@ -30,6 +30,11 @@ export const isPossibleVersion = (r, counts) => {
   return Boolean(f) && counts[f] > 1;
 };
 
+// The last two folders are enough to recognise a file; the details panel has the whole path.
+export function folderOf(path = "") {
+  return path.split(/[\\/]/).filter(Boolean).slice(0, -1).slice(-2).join(" / ");
+}
+
 export function excerpt(r, max = 160) {
   const t = (r.summary || r.snippet || "").replace(/\s+/g, " ").trim();
   return t.length > max ? t.slice(0, max - 1) + "…" : t;

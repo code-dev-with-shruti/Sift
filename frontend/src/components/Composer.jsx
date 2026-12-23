@@ -1,39 +1,28 @@
-import { forwardRef, useEffect, useState } from "react";
-import { ArrowUp } from "lucide-react";
-
-const HINTS = [
-  "Describe a file…",
-  "Try “SIFT_LATEST_MD”",
-  "Ask about the second result…",
-  "Search Drive and this computer together",
-];
+import { forwardRef } from "react";
+import { ArrowUp, Search } from "lucide-react";
 
 const Composer = forwardRef(function Composer({ value, onChange, onSubmit, busy, docked }, ref) {
-  const [hint, setHint] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setHint((h) => (h + 1) % HINTS.length), 3800);
-    return () => clearInterval(t);
-  }, []);
-
   return (
     <form
-      className={`composer ${docked ? "docked" : "centered"}`}
+      data-keep-clear
+      className={`composer ${docked ? "docked" : ""}`}
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
     >
+      <Search size={18} strokeWidth={1.75} aria-hidden="true" />
       <input
         ref={ref}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={HINTS[hint]}
+        placeholder={docked ? "Search again, or ask about one of these files" : "A topic, a phrase, anything you remember"}
         aria-label="Describe the file you are looking for"
         autoComplete="off"
       />
+      {!value && <kbd title="Press / to start typing">/</kbd>}
       <button className="send" disabled={busy || !value.trim()} aria-label="Send">
-        <ArrowUp size={16} strokeWidth={2.2} />
+        <ArrowUp size={17} strokeWidth={2.2} />
       </button>
     </form>
   );

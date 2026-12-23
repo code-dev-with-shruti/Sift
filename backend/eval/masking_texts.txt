@@ -1,0 +1,233 @@
+# Labelled texts for eval/masking.py. Every person and number is invented.
+# Each line is one text. [[KIND|value]] marks a private value; the marks are removed before the text is masked.
+# Rules in app/services/guardrails.py may be improved using the first part only. The held-out part is only for the final score.
+
+== development ==
+Aadhaar number: [[AADHAAR|3571 1520 9029]]
+Aadhaar No. [[AADHAAR|204985630726]]
+My Aadhar card no is [[AADHAAR|8390 9746 0421]]
+Government of India Unique Identification Authority UIDAI [[AADHAAR|7677-2705-7052]]
+Name: Asha Rao DOB: [[DATE_OF_BIRTH|19/02/2006]] Female [[AADHAAR|4637 2742 6416]]
+आधार संख्या: [[AADHAAR|८३९६ ४२४७ ६७१४]]
+Aadhaar: [[AADHAAR|4925 7830 5997]] (scanned copy)
+Please link aadhaar [[AADHAAR|366451254597]] with your bank account [[BANK_ACCOUNT|5356079483772090]]
+aadhaar_[[AADHAAR|263808307604]].pdf
+VID and Aadhaar enclosed. Aadhaar [[AADHAAR|7356 7219 1636]], mobile [[PHONE|9711527799]]
+PAN: [[PAN|KLCPF0225H]]
+Permanent Account Number [[PAN|PPRPC3523C]]
+Income Tax Department [[PAN|LARPF0948U]] Asha Rao
+pan card [[PAN|kbyph1867s]] submitted
+PAN No. [[PAN|571052400]] Inland Revenue Department Nepal
+Applicant PAN [[PAN|SVSPK3514N]], Aadhaar [[AADHAAR|788423610688]]
+Nepal PAN/VAT number: [[PAN|504119388]]
+Invoice from Himal Traders, VAT No [[PAN|632735768]]
+GSTIN [[GSTIN|33MAAPV1026L1Z7]] Tax invoice
+Supplier GST number: [[GSTIN|37FBDPK1011Z1Z5]]
+Passport No: [[PASSPORT|R8600104]]
+Indian passport [[PASSPORT|N5597234]] expires 2031
+Passport number [[PASSPORT|PA6187507]], Government of Nepal
+Nepali passport no. [[PASSPORT|08946205]]
+Passport_[[PASSPORT|P3788219]].pdf
+Visa application. Passport: [[PASSPORT|PA3333056]]. Phone: [[PHONE|+977 9869610999]]
+Voter ID: [[VOTER_ID|JTX1337438]]
+Election Commission of India [[VOTER_ID|WVR5540154]]
+EPIC No. [[VOTER_ID|DER4876951]], Ward 12
+Driving licence [[DRIVING_LICENCE|KA35 20248680080]]
+DL No: [[DRIVING_LICENCE|OD-58-2020-9990701]]
+Driving License No. [[DRIVING_LICENCE|13-03-93288586]], Bagmati Province
+Licence number [[DRIVING_LICENCE|37-19-49213483]] category A, B
+Citizenship certificate no: [[CITIZENSHIP|21-05-70-28000]]
+Citizenship No. [[CITIZENSHIP|17/04/50/52921]], Kathmandu
+Nepali Nagarikta number [[CITIZENSHIP|44-03-50-39561]]
+नागरिकता नं: [[CITIZENSHIP|३९-०५-७५-७२६९३]]
+नागरिकता प्रमाणपत्र नं. [[CITIZENSHIP|४०-०१-७०-८६८३५]]
+Citizenship Number: [[CITIZENSHIP|31347/721]]
+Father's citizenship no. [[CITIZENSHIP|57-03-67-44693]], mother's citizenship no. [[CITIZENSHIP|69-03-60-17336]]
+Applicant holds citizenship [[CITIZENSHIP|73659/280]] issued from Lalitpur
+citizenship_[[CITIZENSHIP|12-02-77-50059]].jpg
+National Identity Number: [[NATIONAL_ID|447-166-225-1]]
+NID: [[NATIONAL_ID|4115878441]]
+National ID card number [[NATIONAL_ID|3967288064]]
+राष्ट्रिय परिचयपत्र नम्बर [[NATIONAL_ID|4931989348]]
+Rastriya Parichaya Patra, NIN [[NATIONAL_ID|293-362-580-8]]
+Mobile: [[PHONE|9613069207]]
+Call me at [[PHONE|+91 60000 32985]]
+Contact: [[PHONE|9846852944]]
+WhatsApp [[PHONE|+977 9867183378]]
+Phone [[PHONE|+977-9864566535]] or [[PHONE|9853952977]]
+Office telephone: [[PHONE|01-4975681]]
+Ritu Shrestha | [[EMAIL|n.gurung@mail.example.in]] | [[PHONE|+977 9859082673]] | Kathmandu
+Email: [[EMAIL|ritu99@example.org]]
+Write to [[EMAIL|ritu99@mail.example.in]] for the invoice
+Resume: Asha Rao, [[EMAIL|n.gurung@example.org]], [[PHONE|+91 98776 94525]]
+From: [[EMAIL|bikash_t@example.org]] To: [[EMAIL|asha.rao@example.com]] Subject: Offer letter
+Card number [[CARD|4073 9670 1203 3373]], expiry 09/29
+Visa [[CARD|5223265154400260]] charged Rs 4,500
+Pay with [[CARD|4465 4013 5131 9421]] today
+Account number: [[BANK_ACCOUNT|23539242779132]]
+A/c no. [[BANK_ACCOUNT|74705857498]] IFSC [[BANK_ACCOUNT|ICIC0564492]]
+Bank: SBI, account [[BANK_ACCOUNT|600546197521]], branch Bhubaneswar
+IFSC code: [[BANK_ACCOUNT|ICIC0185675]]
+खाता नम्बर [[BANK_ACCOUNT|1981342466692]]
+Salary goes to bank acct [[BANK_ACCOUNT|1388141764010]]
+UPI: [[UPI_ID|ritu99@okaxis]]
+Send Rs 500 to [[UPI_ID|bikash.t@okaxis]]
+Date of birth: [[DATE_OF_BIRTH|19/06/1972]]
+DOB [[DATE_OF_BIRTH|1989-07-04]]
+Born on [[DATE_OF_BIRTH|6 October 1980]] in Pokhara
+जन्म मिति: [[DATE_OF_BIRTH|1999-12-28]]
+Student record: Bikash Thapa, date of birth [[DATE_OF_BIRTH|7 March 1993]], roll 14
+GROQ_API_KEY=[[SECRET|gsk_4jk70tqw9jfmbz5b1y6js1v9]]
+key is [[SECRET|ghp_07jjsjnseap07z2t3b03pxzr]] do not share
+password: [[SECRET|Mango9005@]]
+DB_PASSWORD=[[SECRET|Mango0901#]]
+postgresql://postgres:[[SECRET|Mango7147!]]@localhost
+wifi pwd = [[SECRET|tiger9790@]]
+{"api_key": "[[SECRET|gsk_mxwn33kn80axyjcawsj90t08]]"}
+KYC form. Aadhaar [[AADHAAR|8218 1390 0319]]. PAN [[PAN|JBBPN4464J]]. Mobile [[PHONE|8133296464]]. Email [[EMAIL|n.gurung@example.com]].
+KYC Nepal: citizenship [[CITIZENSHIP|14-04-77-00471]], PAN [[PAN|592177854]], mobile [[PHONE|9842835983]]
+Offer letter for Asha Rao, PAN [[PAN|GETPV0967W]], joining 12 January 2026
+Rent agreement between Asha Rao (Aadhaar [[AADHAAR|3119 5725 1579]]) and Bikash Thapa (Aadhaar [[AADHAAR|4285 6206 6987]])
+Hotel check-in: passport [[PASSPORT|K9440861]], phone [[PHONE|+91 79085 69915]]
+Loan application, date of birth [[DATE_OF_BIRTH|09/03/2001]], account no [[BANK_ACCOUNT|70210163667]]
+Exam admit card. Mobile [[PHONE|9291253004]]. Date of birth [[DATE_OF_BIRTH|22/01/1983]]
+Bank passbook account no: [[BANK_ACCOUNT|593976305113]] IFSC: [[BANK_ACCOUNT|HDFC0589400]] mobile [[PHONE|7081552789]]
+Insurance nominee born [[DATE_OF_BIRTH|5 March 1988]], contact [[PHONE|9850255307]]
+Electricity bill, registered mobile [[PHONE|7594136338]]
+Order number 4820193847 shipped
+Invoice 100234567 dated 12/03/2025
+Tracking ID 734512908812 out for delivery
+public class BinarySearch { int mid = low + (high - low) / 2; }
+int[] values = {1204, 5530, 8821, 9034};
+Built Sift with FastAPI and React in 2025
+Server at 192.168.10.20 port 8000, version 3.11.2
+Meeting on 12 March 2025 at 10:30
+Total Rs 1,25,000 paid in 12 instalments
+Chapter 12-04 covers sorting, pages 101-145
+ISBN 978-3-16-148410-0
+Commit 218ce7c fixed the search, see issue 1042
+Reconciliation variance 125000 against budget 118500
+String token = getToken();
+Roll number 2105123, semester 6, CGPA 8.71
+Order 5520 has 1234 5678 units in stock
+Population of Nepal was 29164578 in 2021
+HIV and AIDS awareness session, 45 students attended
+Ticket BLR-DEL 6E2134 seat 14C on 03/04/2025
+Resolution 1920 1080 at 60 Hz
+Research paper on glacier melting, volume 14, pages 220 to 241
+Phone screen size is 6.1 inches
+The PAN format has ten characters
+Bring your passport and two photos
+Citizenship classes start in June
+Set a strong password before you log in
+Budget 2025-26 allocates 48000 crore
+Timestamp 1735041392 recorded by the sensor
+Barcode 8901030865278 on the packet
+Bikash scored 91 in maths and 88 in physics
+GPS 27.7172, 85.3240 near Thamel
+Sprint 14 closed 32 of 40 tasks
+Employee ID 10482 joined on 01/07/2024
+Figma file FINAL_DESIGN_99 exported at 1440 1024
+# The first held-out part. It scored 33 of 38 caught, and was then used to improve the rules.
+I, Asha Rao, aadhaar card holder ([[AADHAAR|7136 0687 8854]]), declare that the above is true
+AADHAAR [[AADHAAR|9761-0272-6975]]
+Uid no [[AADHAAR|460021366957]] verified by operator
+Copy of adhar [[AADHAAR|4123 0049 0331]] attached
+Tax deducted against PAN [[PAN|MNXPL8343V]] for FY 2024-25
+Your PAN is [[PAN|sjjpg8920d]]
+IRD Nepal, permanent account no. [[PAN|414880786]]
+Travel document: passport [[PASSPORT|L4863341]], issued Bengaluru
+Rahdani / passport [[PASSPORT|PA5432669]]
+voter card [[VOTER_ID|EBU4831166]] of my mother
+License to drive no. [[DRIVING_LICENCE|KA-38-2013-8399603]]
+Nepal driving licence D.L.No. [[DRIVING_LICENCE|26-02-62456589]]
+District Administration Office Kaski, Citizenship Certificate No.: [[CITIZENSHIP|73-02-67-57956]]
+ना.प्र.नं. [[CITIZENSHIP|७३-०५-५४-०७९७१]]
+Ctznship no [[CITIZENSHIP|11-05-62-47336]]
+Citizenship details: Bikash Thapa, issued Chitwan, number [[CITIZENSHIP|10672/716]]
+NID number of applicant is [[NATIONAL_ID|740-611-453-8]]
+National identity card [[NATIONAL_ID|2413817095]] of Ritu
+Ring Bikash on [[PHONE|9858203402]] after 5 pm
+Emergency contact (father) [[PHONE|+91 97663 02177]]
+Mail the CV at [[EMAIL|asha.rao@example.org]]
+Debit card [[CARD|5213064270049164]]
+Card ending is not enough, use [[CARD|4886 8613 0436 7531]]
+Savings account [[BANK_ACCOUNT|7870104265421250]] with Nabil Bank
+Transfer to [[BANK_ACCOUNT|8843848806975]] ([[BANK_ACCOUNT|ICIC0083187]])
+gpay [[UPI_ID|ritu99@ybl]]
+D.O.B. [[DATE_OF_BIRTH|08/12/1984]]
+Birth date [[DATE_OF_BIRTH|1981-12-17]], blood group O+
+Bikash was born [[DATE_OF_BIRTH|3 October 2003]]
+export GROQ_API_KEY="[[SECRET|gsk_ke3k53v5xkuvaedbcrzy2q9x]]"
+login asha, password [[SECRET|tiger1778@]]
+router password is [[SECRET|Kite6783!]]
+token: [[SECRET|ghp_x5dyd509zv6pqyucv8qhzdgx]]
+Form 16: PAN of employee [[PAN|HZFPE6568A]], PAN of employer [[PAN|UMEPD8523G]]
+Scholarship form: phone [[PHONE|+977-9863599564]], citizenship no [[CITIZENSHIP|09/03/51/73245]]
+Purchase order 7781204 for 250 chairs
+Reference 604512887301 for your booking
+Java heap set to 4096 MB, 128 threads
+Class of 2024 placement report, 312 offers
+Room 204, Block 7, 3rd floor
+Serial number SN-88213-44 under warranty
+Sum of 1200 3400 5600 is 10200
+Release 2025.12.23 build 4412
+for (int i = 0; i < 1000000; i++) count++;
+Marks 78 82 91 64 out of 100
+Date of exam 14/02/2026, hall ticket 55120
+National highway 48 is 2807 km long
+Bank holiday list 2026
+My account manager is on leave until 12 Jan
+Password reset page needs a new icon
+
+== held-out ==
+Aadhaar card copy of tenant Bikash Thapa, number [[AADHAAR|8429 5201 5110]], address proof
+Verify UIDAI record [[AADHAAR|727900041683]] before onboarding
+Adhar no-[[AADHAAR|3088-6587-0407]]
+eKYC done with Aadhaar ending soon: [[AADHAAR|6418 0521 9558]]
+Asha's PAN card says [[PAN|JAAPB1090J]]
+PAN/Aadhaar linking: [[PAN|WRZPD1483V]] with [[AADHAAR|902815858422]]
+Vendor form, PAN (Nepal) [[PAN|451503385]], Lalitpur
+Bill of supply, GSTIN/UIN: [[GSTIN|18EZBPR8395T1Z4]]
+The passport ([[PASSPORT|L6984817]]) was issued in 2019
+Passport details - number [[PASSPORT|PA5108550]], expiry 2033-04-11
+Lost passport no [[PASSPORT|05246741]], please help
+My voter id card number is [[VOTER_ID|UCU0269840]]
+Voter list: [[VOTER_ID|YMT0633050]] Asha Rao, booth 41
+Two wheeler licence [[DRIVING_LICENCE|OD36 20186759290]] valid till 2040
+Bikash's driving license [[DRIVING_LICENCE|61-19-53554456]] has expired
+Citizenship card of Ritu Shrestha: [[CITIZENSHIP|41-05-52-20922]]
+Nepali citizenship number is [[CITIZENSHIP|18/03/66/52185]]
+Copy of citizenship ([[CITIZENSHIP|40370/689]]) enclosed with form
+नेपाली नागरिकता नम्बर [[CITIZENSHIP|३८-०२-५५-९२११६]]
+Citizenship issued in Kaski district under number [[CITIZENSHIP|77-01-50-23849]]
+NID card [[NATIONAL_ID|715-386-846-3]] collected
+Her national ID is [[NATIONAL_ID|1993529720]]
+Parent mobile number [[PHONE|7153318792]], alternate [[PHONE|+91 97936 90291]]
+Reach the Kathmandu office on [[PHONE|+977 9868015200]]
+SMS from [[PHONE|9868500442]]: your parcel is here
+Landline phone [[PHONE|01-4448859]], fax not available
+Reply to [[EMAIL|ritu99@example.org]] or [[EMAIL|bikash_t@mail.example.in]]
+CC: [[EMAIL|bikash_t@example.com]]
+Paid by credit card [[CARD|4700 2501 8305 2543]]
+Mastercard [[CARD|5272366147807460]]
+Beneficiary account number [[BANK_ACCOUNT|5656248593832661]], IFSC [[BANK_ACCOUNT|HDFC0204081]]
+Deposit the rent in account [[BANK_ACCOUNT|604014365854]]
+Refund to UPI id [[UPI_ID|asha@ybl]]
+DOB - [[DATE_OF_BIRTH|01/09/1994]]
+Date of Birth (AD): [[DATE_OF_BIRTH|1971-03-03]]
+Child born on [[DATE_OF_BIRTH|15 June 2004]] at Patan Hospital
+Admin password = [[SECRET|Kite2022!]]
+The password for the staging site is [[SECRET|Mango9582!]]
+username: asha password: [[SECRET|Kite3203!]]
+Use token [[SECRET|ghp_ydzbzs5uzyrbng6u1e4ksmrn]] for the deploy
+client_secret: [[SECRET|Kite1407#]]
+Invoice no. 20250417 raised for Rs 86,400
+Bus 27 leaves at 06:45 from platform 3
+Dataset has 150000 rows and 24 columns
+Model accuracy went from 0.812 to 0.874 after 30 epochs
+Article 370 and Section 144 were discussed
+Colour code 336699 on a 1280 by 800 frame
+Quarterly sales 455000 512300 498750 530110
+Flight at 23:55 on 2026-01-09, gate 12
+Contact the help desk if the token has expired

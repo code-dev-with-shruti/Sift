@@ -19,6 +19,15 @@ export const supabaseConfigurationError = !supabaseUrl || !supabaseAnonKey
     ? "VITE_SUPABASE_URL must be a valid HTTPS Supabase project URL."
     : "";
 
+// An email link brings its outcome back in the URL hash. createClient() clears a valid hash, so
+// this has to be read first.
+const linkParams = new URLSearchParams(window.location.hash.slice(1));
+export const openedRecoveryLink = linkParams.get("type") === "recovery";
+export const linkExpired = linkParams.has("error_code") || linkParams.has("error");
+if (linkExpired) {
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+}
+
 export const supabase = supabaseConfigurationError
   ? null
   : createClient(supabaseUrl, supabaseAnonKey, {

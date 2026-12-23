@@ -77,10 +77,41 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 - **You choose the local search space.** Sift indexes only folders you select. Extracted content is stored in the PostgreSQL database configured by `DATABASE_URL`; use a database on your computer to keep that index local.
 - **You choose the answer provider.** Matching excerpts may be sent to the configured LLM provider for summaries or answers. A detailed file summary can send more of the selected file. Review your provider and configuration before indexing sensitive material.
+- **Private details are masked before anything is sent to the LLM.** See [Guardrails for private information](#guardrails-for-private-information) for what is covered and what is not.
 - **Drive stays a separate source.** MCP sends search queries to Google's Drive search service and returns matching metadata/snippets; Sift does not download Drive documents into the local index.
 - **The current delivery is a local preview.** The app runs with a local backend and database. It opens files, folder pickers and Google sign-in on the computer the backend runs on, so it is not ready to be hosted for remote users.
 - **Each account sees only its own data.** The backend verifies the Supabase access token on every route except `/health`, and stores files, folders, chats and Drive access per user. This separates Sift accounts from each other; it does not hide data from someone who can already read the database or this computer's disk.
 - **Designed for a developer-run setup today.** Start the API, database, and Vite frontend locally. A packaged Windows installer is not included in this preview.
+
+## Guardrails for private information
+
+Every call to the LLM goes through one checkpoint, `GuardedLLM` in `backend/app/services/llm.py`. It replaces private details with labels before the text leaves the computer, and checks the answer the same way before it is saved or shown:
+
+```
+Asha Rao, Aadhaar 0000 1111 2222, PAN ABCPE1234F
+Asha Rao, Aadhaar [AADHAAR], PAN [PAN]
+```
+
+If masking fails, nothing is sent. The backend prints how many details it masked, never the details themselves. Your files, the index and search are not changed.
+
+**What is masked:** Aadhaar, Indian and Nepali PAN, passport and driving licence numbers, GSTIN, voter ID, Nepali citizenship and national ID numbers (also in Devanagari digits), phone numbers, email addresses, dates of birth, bank accounts, IFSC, cards, UPI IDs, passwords and API keys. [Microsoft Presidio](https://github.com/microsoft/presidio) does the matching, with extra rules for what it does not cover in `backend/app/services/guardrails.py`.
+
+**What is not masked:** names, postal addresses, and confidential text that has no fixed pattern. Badly scanned or unlabelled numbers can be missed. `OCR_PROVIDER=huggingface` and `EMBEDDING_PROVIDER=openai` send file content to those services without passing this checkpoint; both are off by default.
+
+**How it is measured.** `backend/eval/masking_texts.txt` holds 225 short invented texts with every private value marked. The rules were improved on the development part only.
+
+| Part | Texts | Private values caught (recall) | Masked parts that were private (precision) |
+| --- | --- | --- | --- |
+| Development | 175 | 152 of 152 | 152 of 152 |
+| Held-out | 50 | 45 of 45 | 45 of 45 |
+
+The first held-out part scored 33 of 38. Its misses led to better rules, so it moved to the development part and new held-out texts were written. The texts are short and clean, so expect lower numbers on real documents. To score again, run this from `backend`:
+
+```powershell
+..\.venv\Scripts\python.exe -m eval.masking --details
+```
+
+A separate test runs whole chats over files with private details and checks everything the LLM would receive.
 
 ## Run the local preview
 
@@ -147,6 +178,8 @@ Copy-Item frontend\.env.example frontend\.env.local
 ```
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from your Supabase project's API settings. Allow `http://localhost:5173` in Supabase Auth's site and redirect URL settings. Use only the publishable/anon key in the frontend—never a Supabase `service_role` key.
+
+**Forgot password?** emails a link back to that same address, so it needs no extra redirect URL. Supabase's built-in email service is meant for testing: it delivers only to members of your Supabase project's team and is limited to 2 emails an hour. To send confirmation and reset emails to anyone else, set up [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) in the Supabase dashboard.
 
 Start the frontend:
 
