@@ -7,6 +7,7 @@ from eval.corpus import build_corpus
 from eval.metrics import ndcg_at_k, percentile, recall_at_k, reciprocal_rank
 from eval.queries import HOLDOUT, QUERIES
 from eval.search import score
+from eval.tune import CachedReranker, choose
 
 
 class MetricTests(unittest.TestCase):
@@ -51,6 +52,24 @@ class DatasetTests(unittest.TestCase):
         result = score(outcomes, QUERIES)
         self.assertEqual(result["recall@1"], 1)
         self.assertEqual(result["no_answer_rejected"], result["no_answer_total"])
+
+
+class TuneTests(unittest.TestCase):
+    def test_the_most_correct_pair_wins_and_ties_go_to_the_faster_one(self):
+        self.assertEqual(choose({(60, 0): (20, 7), (60, -5): (27, 5), (20, -5): (27, 5)}), (20, -5))
+
+    def test_cached_reranker_scores_each_pair_once_and_in_order(self):
+        seen = []
+
+        class Model:
+            def predict(self, pairs):
+                seen.extend(pairs)
+                return [len(text) for _, text in pairs]
+
+        reranker = CachedReranker(Model())
+        self.assertEqual(reranker.predict([["q", "aa"], ["q", "b"]]), [2, 1])
+        self.assertEqual(reranker.predict([["q", "b"], ["q", "ccc"]]), [1, 3])
+        self.assertEqual(len(seen), 3)
 
 
 if __name__ == "__main__":

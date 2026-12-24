@@ -18,6 +18,14 @@ It works in a separate database named after yours with `_eval` added, for exampl
 
 To run only some modes: `--modes vector keyword`. The choices are `vector`, `keyword`, `hybrid`, `rerank` and `sift`.
 
+## Tune the settings
+
+```powershell
+..\.venv\Scripts\python.exe -m eval.tune
+```
+
+This tries every combination of score cutoff (`SEARCH_MIN_SCORE`) and number of reranked candidates (`SEARCH_CANDIDATES_K`), and prints how many development queries each one gets right. The held-out queries only check the chosen pair. It changes no settings. The sample is small, about 60 files, so a real library needs more candidates than the lowest number that works here.
+
 ## What is compared
 
 | Mode | What it does |
