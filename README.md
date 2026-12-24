@@ -6,10 +6,6 @@ Forgot what a file is called or where you saved it? Tell Sift what the file is a
 
 [![CI](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml)
 
-[![Watch the Sift product video](docs/video/cover.png)](docs/video/sift-product-video.mp4)
-
-**[Watch the product video](docs/video/sift-product-video.mp4)** (62 seconds, with sound). The files and results in it are samples.
-
 ![Sift's search page, asking "What are you looking for?"](docs/screenshots/workspace.png)
 
 ## The problem Sift solves
