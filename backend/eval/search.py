@@ -95,8 +95,8 @@ def index_corpus(corpus_dir: Path, file_count: int, embed: bool) -> float:
     return seconds
 
 
-def run_mode(mode: str, query: str) -> list[int]:
-    """Ids of the files found for a query, best first. Uses the same functions as the app."""
+def run_mode(mode: str, query: str) -> list[dict]:
+    """The files found for a query, best first, each with its score. Uses the same functions as the app."""
     from app.core.config import SEARCH_CANDIDATES_K
     from app.services import search
     from app.services.embedder import get_embedding_provider
@@ -110,7 +110,7 @@ def run_mode(mode: str, query: str) -> list[int]:
             if mode == "rerank":
                 patches.enter_context(patch.object(
                     search, "select_relevant_candidates", side_effect=lambda ranked, min_score: ranked))
-            return [r["file_id"] for r in search.search(EVAL_USER, query, include_drive=False)]
+            return search.search(EVAL_USER, query, include_drive=False)
 
     folder = extract_folder_scope(query)
     lists = []
@@ -120,7 +120,10 @@ def run_mode(mode: str, query: str) -> list[int]:
     if mode != "vector":
         lists.append(search.keyword_search(EVAL_USER, query, SEARCH_CANDIDATES_K, folder))
     chunks = lists[0] if len(lists) == 1 else search.reciprocal_rank_fusion(lists)
-    return list(dict.fromkeys(chunk["file_id"] for chunk in chunks))
+    best_chunks = {}
+    for chunk in chunks:
+        best_chunks.setdefault(chunk["file_id"], chunk)
+    return list(best_chunks.values())
 
 
 def run_queries(mode: str, corpus_dir: Path, files: list[str]) -> dict[str, dict]:
@@ -137,11 +140,12 @@ def run_queries(mode: str, corpus_dir: Path, files: list[str]) -> dict[str, dict
     for query in QUERIES:
         start = time.perf_counter()
         with contextlib.redirect_stdout(io.StringIO()):  # the app prints a line per search
-            file_ids = run_mode(mode, query.text)
+            found = run_mode(mode, query.text)[:10]
         elapsed_ms = (time.perf_counter() - start) * 1000
         outcomes[query.id] = {
             "ms": round(elapsed_ms, 1),
-            "top10": [relative_path[file_id] for file_id in file_ids[:10]],
+            "top10": [relative_path[item["file_id"]] for item in found],
+            "scores": [round(float(item["score"]), 3) for item in found],
         }
     return outcomes
 
@@ -162,6 +166,7 @@ def score(outcomes: dict[str, dict], queries: list[Query]) -> dict:
         "no_answer_rejected": sum(not outcomes[q.id]["top10"] for q in no_answer),
         "no_answer_total": len(no_answer),
         "answerable_total": len(answerable),
+        "files_returned": sum(len(outcomes[q.id]["top10"]) for q in queries) / len(queries),
         "p50_ms": percentile(times, 50),
         "p95_ms": percentile(times, 95),
     }
@@ -169,17 +174,18 @@ def score(outcomes: dict[str, dict], queries: list[Query]) -> dict:
 
 def results_table(scores: dict[str, dict]) -> str:
     lines = [
-        "| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | p50 / p95 |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for mode, label in MODES.items():
         s = scores.get(mode)
         if s is None:
-            lines.append(f"| {label} | not measured yet | | | | | |")
+            lines.append(f"| {label} | not measured yet | | | | | | |")
             continue
         lines.append(
             f"| {label} | {s['recall@1']:.1%} | {s['recall@5']:.1%} | {s['mrr@10']:.3f} "
             f"| {s['ndcg@10']:.3f} | {s['no_answer_rejected']} of {s['no_answer_total']} "
+            f"| {s['files_returned']:.1f} "
             f"| {s['p50_ms']:.0f} / {s['p95_ms']:.0f} ms |"
         )
     return "\n".join(lines)
@@ -196,6 +202,7 @@ def readme_section(report: dict) -> str:
         f"Only the {held_out['answerable_total'] + held_out['no_answer_total']} held-out queries, "
         "which are not used for tuning:",
         results_table(report["holdout"]),
+        "\"Files returned\" is the average number of files a query brings back, 10 at most.",
         f"Measured on {report['date']} with {setup['files']} files on {setup['machine']}."
         f"{setup['indexing']}",
     ])
