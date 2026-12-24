@@ -1,6 +1,6 @@
 # Guardrails for private information
 
-Every call to the LLM goes through one checkpoint, `GuardedLLM` in `backend/app/services/llm.py`. It replaces private details with labels before the text leaves the computer, and checks the answer the same way before it is saved or shown:
+Every call to the AI model goes through one checkpoint, `GuardedLLM` in `backend/app/services/llm.py`. It replaces private details with labels before the text leaves the computer, and checks the answer the same way before it is saved or shown:
 
 ```
 Asha Rao, Aadhaar 0000 1111 2222, PAN ABCPE1234F
@@ -30,7 +30,7 @@ The first held-out part scored 33 of 38. Its misses led to better rules, so it m
 
 The files that stay private are tested on 80 invented files, such as badly scanned ID cards and a guide to getting a passport. None of the 41 private files would be sent, and none of the 39 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
 
-A separate test runs whole chats over files with private details and checks everything the LLM would receive.
+A separate test runs whole chats over files with private details and checks everything the AI model would receive.
 
 ## Accounts and stored data
 

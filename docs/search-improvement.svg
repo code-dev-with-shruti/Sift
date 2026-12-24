@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Segoe UI', Arial, sans-serif" role="img" aria-label="Horizontal bar charts. Right file in the first five results: 21 of 40 before tuning, 38 of 40 now. Typical search time: 2.5 seconds before tuning, 1.6 seconds now. Right file shown first: 26 of 40 with keyword search alone, 36 of 40 with Sift.">
+<rect width="1000" height="560" fill="#ffffff"/>
+<text x="40" y="52" font-size="28" font-weight="600" fill="#1b1b19" text-anchor="start">How Sift’s search improved</text>
+<text x="40" y="104" font-size="20" font-weight="600" fill="#1b1b19" text-anchor="start">Right file in the first five results</text>
+<text x="40" y="128" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="start">Out of 40 test questions. Longer is better.</text>
+<text x="254" y="165" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="end">Before tuning</text>
+<path d="M270 146h290.0a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-290.0z" fill="#8f8f88"/>
+<text x="576.0" y="165" font-size="17" font-weight="400" fill="#1b1b19" text-anchor="start">21 of 40</text>
+<text x="254" y="199" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="end">Now</text>
+<path d="M270 180h528.0a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-528.0z" fill="#1b1b19"/>
+<text x="814.0" y="199" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="start">38 of 40</text>
+<path d="M270 140v72" stroke="#4f4f4a" stroke-width="1.2"/>
+<text x="40" y="264" font-size="20" font-weight="600" fill="#1b1b19" text-anchor="start">Typical search time</text>
+<text x="40" y="288" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="start">Shorter is better.</text>
+<text x="254" y="325" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="end">Before tuning</text>
+<path d="M270 306h556.0a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-556.0z" fill="#8f8f88"/>
+<text x="842.0" y="325" font-size="17" font-weight="400" fill="#1b1b19" text-anchor="start">2.5 seconds</text>
+<text x="254" y="359" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="end">Now</text>
+<path d="M270 340h354.4a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-354.4z" fill="#1b1b19"/>
+<text x="640.4" y="359" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="start">1.6 seconds</text>
+<path d="M270 300v72" stroke="#4f4f4a" stroke-width="1.2"/>
+<text x="40" y="424" font-size="20" font-weight="600" fill="#1b1b19" text-anchor="start">Right file shown first</text>
+<text x="40" y="448" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="start">Out of 40 test questions. Longer is better.</text>
+<text x="254" y="485" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="end">Keyword search alone</text>
+<path d="M270 466h360.0a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-360.0z" fill="#8f8f88"/>
+<text x="646.0" y="485" font-size="17" font-weight="400" fill="#1b1b19" text-anchor="start">26 of 40</text>
+<text x="254" y="519" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="end">Sift now</text>
+<path d="M270 500h500.0a4 4 0 0 1 4 4v18a4 4 0 0 1 -4 4h-500.0z" fill="#1b1b19"/>
+<text x="786.0" y="519" font-size="17" font-weight="600" fill="#1b1b19" text-anchor="start">36 of 40</text>
+<path d="M270 460v72" stroke="#4f4f4a" stroke-width="1.2"/>
+</svg>

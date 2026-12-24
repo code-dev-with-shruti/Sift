@@ -2,8 +2,8 @@
   "date": "2026-12-24",
   "setup": {
     "files": 59,
-    "machine": "Windows, 8 CPU threads",
-    "indexing": " Indexing took 3.4 s.",
+    "machine": "Windows, 8 processor threads",
+    "indexing": " Indexing took 3.4 seconds.",
     "embedding_model": "all-MiniLM-L6-v2",
     "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
     "min_score": -10.0

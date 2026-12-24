@@ -1,58 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1426 560" role="img" aria-label="Sift architecture" font-family="'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Segoe UI', Arial, sans-serif">
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1b19"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1b19"/></marker></defs>
-<rect width="1426" height="560" fill="#ffffff"/>
-<text x="40" y="52" font-size="28" font-weight="600" fill="#1b1b19" text-anchor="start">Sift architecture</text>
-<rect x="40" y="96" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="133.0" y="138.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Your folders</text>
-<text x="133.0" y="161.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">You choose which</text>
-<text x="133.0" y="181.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">ones Sift reads</text>
-<rect x="272" y="96" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="365.0" y="138.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Index</text>
-<text x="365.0" y="161.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Extract text, split it,</text>
-<text x="365.0" y="181.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">embed with MiniLM</text>
-<rect x="504" y="96" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="597.0" y="138.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">PostgreSQL</text>
-<text x="597.0" y="161.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Text, keywords and</text>
-<text x="597.0" y="181.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">pgvector vectors</text>
-<rect x="736" y="96" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="829.0" y="138.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Google Drive</text>
-<text x="829.0" y="161.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Optional, read-only,</text>
-<text x="829.0" y="181.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">through MCP</text>
-<rect x="40" y="286" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="133.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">You ask</text>
-<text x="133.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">React app,</text>
-<text x="133.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Supabase sign-in</text>
-<rect x="272" y="286" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="365.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Agent</text>
-<text x="365.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">FastAPI + LangGraph</text>
-<text x="365.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">picks the next step</text>
-<rect x="504" y="286" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="597.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Search</text>
-<text x="597.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">By meaning, keyword</text>
-<text x="597.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">and file name</text>
-<rect x="736" y="286" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6"/>
-<text x="829.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Rerank</text>
-<text x="829.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Best matches first,</text>
-<text x="829.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">weak ones dropped</text>
-<rect x="968" y="286" width="186" height="112" rx="7" fill="#ffe270" stroke="#1b1b19" stroke-width="1.6"/>
-<text x="1061.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">Guardrails</text>
-<text x="1061.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Confidential files held</text>
-<text x="1061.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">back, IDs masked</text>
-<rect x="1200" y="286" width="186" height="112" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="1293.0" y="328.0" font-size="19" font-weight="600" fill="#1b1b19" text-anchor="middle">AI summary</text>
-<text x="1293.0" y="351.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">Groq sees only</text>
-<text x="1293.0" y="371.0" font-size="15" font-weight="400" fill="#4f4f4a" text-anchor="middle">masked text</text>
-<path d="M226 152.0H269" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M458 152.0H501" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M226 342.0H269" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M458 342.0H501" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M690 342.0H733" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M922 342.0H965" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M1157 342.0H1197" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)" marker-start="url(#b)"/>
-<path d="M597.0 208V283" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M829.0 208V283" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<path d="M1061.0 398V460H133.0V401" fill="none" stroke="#1b1b19" stroke-width="1.9" stroke-linejoin="round" marker-end="url(#a)"/>
-<text x="597.0" y="450" font-size="16" font-weight="500" fill="#1b1b19" text-anchor="middle">Matching files, the excerpt that matched, and a short summary</text>
-<path d="M40 522h34" stroke="#a9a9a2" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text x="84" y="527" font-size="14" font-weight="400" fill="#4f4f4a" text-anchor="start">Online service. Everything else runs on your computer, apart from checking your sign-in.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1212 790" role="img" aria-label="Sift architecture" font-family="'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Segoe UI', Arial, sans-serif">
+<defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1b19"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d46"/></marker></defs>
+<rect width="1212" height="790" fill="#ffffff"/>
+<text x="50" y="56" font-size="30" font-weight="600" fill="#1b1b19" text-anchor="start">How Sift works</text>
+<text x="50" y="112" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Once, before you search</text>
+<text x="932" y="112" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Searched live</text>
+<text x="50" y="310" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Every time you ask</text>
+<rect x="50" y="130" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="165.0" y="172" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Your folders</text>
+<text x="165.0" y="198" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">You choose which</text>
+<text x="165.0" y="221" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">ones Sift reads</text>
+<rect x="344" y="130" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="459.0" y="172" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Index</text>
+<text x="459.0" y="198" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Extract text and split</text>
+<text x="459.0" y="221" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">it into small pieces</text>
+<rect x="638" y="130" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="753.0" y="172" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">PostgreSQL</text>
+<text x="753.0" y="198" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Stores text, keywords</text>
+<text x="753.0" y="221" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">and meaning vectors</text>
+<rect x="932" y="130" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1047.0" y="172" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Google Drive</text>
+<text x="1047.0" y="198" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Optional, through the</text>
+<text x="1047.0" y="221" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Model Context Protocol</text>
+<rect x="50" y="340" width="230" height="116" rx="7" fill="#cdebd3" stroke="#2f7d46" stroke-width="1.8"/>
+<text x="165.0" y="382" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">You ask</text>
+<text x="165.0" y="408" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Type what you</text>
+<text x="165.0" y="431" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">remember</text>
+<circle cx="50" cy="340" r="16" fill="#1b1b19"/>
+<text x="50" y="346" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="344" y="340" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="459.0" y="382" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Agent</text>
+<text x="459.0" y="408" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Decides what to do</text>
+<text x="459.0" y="431" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">(FastAPI, LangGraph)</text>
+<circle cx="344" cy="340" r="16" fill="#1b1b19"/>
+<text x="344" y="346" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">2</text>
+<rect x="638" y="340" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="753.0" y="382" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Search</text>
+<text x="753.0" y="408" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">By meaning, keyword</text>
+<text x="753.0" y="431" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">and file name</text>
+<circle cx="638" cy="340" r="16" fill="#1b1b19"/>
+<text x="638" y="346" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="932" y="340" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>
+<text x="1047.0" y="382" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Rerank</text>
+<text x="1047.0" y="408" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Best matches first,</text>
+<text x="1047.0" y="431" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">weak ones dropped</text>
+<circle cx="932" cy="340" r="16" fill="#1b1b19"/>
+<text x="932" y="346" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">4</text>
+<rect x="932" y="540" width="230" height="116" rx="7" fill="#ffe270" stroke="#1b1b19" stroke-width="1.8"/>
+<text x="1047.0" y="582" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Guardrails</text>
+<text x="1047.0" y="608" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Hide private details,</text>
+<text x="1047.0" y="631" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">hold back private files</text>
+<circle cx="932" cy="540" r="16" fill="#1b1b19"/>
+<text x="932" y="546" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">5</text>
+<rect x="582" y="540" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="697.0" y="582" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">AI model</text>
+<text x="697.0" y="608" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Writes the summary</text>
+<text x="697.0" y="631" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">(Groq)</text>
+<circle cx="582" cy="540" r="16" fill="#1b1b19"/>
+<text x="582" y="546" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">6</text>
+<rect x="50" y="540" width="230" height="116" rx="7" fill="#cdebd3" stroke="#2f7d46" stroke-width="1.8"/>
+<text x="165.0" y="582" font-size="22" font-weight="600" fill="#1b1b19" text-anchor="middle">Your answer</text>
+<text x="165.0" y="608" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">Files, matching text</text>
+<text x="165.0" y="631" font-size="17" font-weight="400" fill="#4f4f4a" text-anchor="middle">and a short summary</text>
+<circle cx="50" cy="540" r="16" fill="#1b1b19"/>
+<text x="50" y="546" font-size="17" font-weight="600" fill="#ffffff" text-anchor="middle">7</text>
+<path d="M285 188.0H339" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M579 188.0H633" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M285 398.0H339" fill="none" stroke="#2f7d46" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#g)"/>
+<path d="M579 398.0H633" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M873 398.0H927" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M753.0 251V335" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M1047.0 251V335" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M1047.0 461V535" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M927 582H817" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<path d="M817 618H927" fill="none" stroke="#1b1b19" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#k)"/>
+<text x="767.0" y="298" font-size="16" font-weight="400" fill="#4f4f4a" text-anchor="start">saved text</text>
+<text x="1033.0" y="298" font-size="16" font-weight="400" fill="#4f4f4a" text-anchor="end">matching files</text>
+<text x="872.0" y="570" font-size="16" font-weight="400" fill="#4f4f4a" text-anchor="middle">masked text</text>
+<text x="872.0" y="642" font-size="16" font-weight="400" fill="#4f4f4a" text-anchor="middle">summary</text>
+<path d="M1047.0 661V704H165.0V661" fill="none" stroke="#2f7d46" stroke-width="2.6" stroke-linejoin="round" marker-end="url(#g)"/>
+<text x="606.0" y="694" font-size="16" font-weight="500" fill="#2f7d46" text-anchor="middle">checked again, then shown to you</text>
+<path d="M50 758h34" stroke="#a9a9a2" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="94" y="763" font-size="16" font-weight="400" fill="#4f4f4a" text-anchor="start">Online service. Everything else runs on your computer, apart from checking your sign-in.</text>
 </svg>

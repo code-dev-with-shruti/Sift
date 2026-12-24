@@ -19,22 +19,30 @@ Sift searches inside supported files in the folders you choose and brings the mo
 ## What Sift does
 
 - **Finds files three ways at once:** by meaning, by keyword and by file name. A reranking model then puts the best match first.
-- **Searches local folders and Google Drive together.** Drive connects through MCP and is optional.
+- **Searches local folders and Google Drive together.** Drive connects through the Model Context Protocol and is optional.
 - **Summarizes what it finds.** You can follow up with "give me a detailed summary of the second one".
 - **Protects private information** before anything reaches the AI model.
 - **Keeps accounts separate.** Each person sees only their own files, chats and Drive.
 
 ## Architecture
 
-![Sift's architecture. Chosen folders are indexed into PostgreSQL. A question goes from the React app to a LangGraph agent, then to search, reranking and the guardrails. Only masked text reaches the AI model, and the files, excerpts and summaries return to the app.](docs/architecture.png)
+![How Sift works. Once, your folders are indexed into PostgreSQL. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/architecture.png)
 
-- **Top row, when you index:** Sift extracts text from your files, splits it into pieces the embedding model can read in full, and stores text, keywords and vectors together in PostgreSQL.
-- **Bottom row, when you ask:** a LangGraph agent decides whether your message is a new search, a follow-up or small talk. A search combines three methods, reranks the matches and drops the weak ones.
-- **The yellow box:** the only way to reach the AI model, from any part of the app.
+Follow the numbers, starting from the green box:
+
+1. **You ask** in the React app, in your own words.
+2. **The agent** decides whether it is a new search, a follow-up or small talk.
+3. **Search** looks through the indexed files by meaning, keyword and file name.
+4. **Rerank** puts the best matches first, together with any from Google Drive, and drops the weak ones.
+5. **Guardrails** mask private details and hold back private files.
+6. **The AI model** writes a short summary from the masked text, which the guardrails check again.
+7. **Your answer** shows the files, the text that matched and the summary.
+
+The top row happens once, when you index a folder: Sift extracts the text, splits it into pieces the search model can read in full, and stores it all in PostgreSQL.
 
 **Why it is built this way:** one database holds everything, so there is no separate vector store to run. The search models are small enough for a laptop, so files are searched without sending them anywhere. A single checkpoint for the AI model means a new feature can't skip the guardrails by accident.
 
-## From MVP to now
+## From the first version to now
 
 | Area | First version | Now |
 | --- | --- | --- |
@@ -92,9 +100,9 @@ Supported local formats:
 | PPTX | Slide text and tables |
 | Java (`.java`) | Source code as searchable text |
 | TXT, Markdown (`.md`) | Plain text |
-| PNG, JPG/JPEG, WEBP | OCR text, depending on the configured OCR provider |
+| PNG, JPG/JPEG, WEBP | Text read from the image (optical character recognition), depending on the configured provider |
 
-Files can be up to 50 MB each. For PowerPoint, Sift reads slide text and tables. Text in images is read with OCR, using the provider you configure.
+Files can be up to 50 MB each. For PowerPoint, Sift reads slide text and tables. Text in images is read with optical character recognition, using the provider you configure.
 
 ## Your sources, your choice
 
@@ -106,9 +114,9 @@ Sift does not automatically scan the whole computer. You choose the folders, sta
 
 ### Google Drive
 
-Google Drive is optional: local-folder search works without it. When enabled, Sift connects to Google's Drive search through **MCP (Model Context Protocol)**, so local and Drive sources can participate in the same search experience.
+Google Drive is optional: local-folder search works without it. When enabled, Sift connects to Google's Drive search through the **Model Context Protocol**, so local and Drive sources can participate in the same search experience.
 
-For a Drive query, Sift uses MCP's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
+For a Drive query, Sift uses the protocol's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
 
 Connect the Google account you want Sift to search. Google authorization is separate from Sift sign-in; Sources shows the connected Google email and whether it matches the email used for Sift. Sift requests read-only Drive access, not Gmail inbox access. Disconnecting revokes Sift's Drive authorization and removes its local token.
 
@@ -116,15 +124,11 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 Sift is tested with 50 questions over 59 sample files, including 10 questions about files that don't exist.
 
-| Measure | Result |
-| --- | --- |
-| Right file in the top five | 38 of 40 (95%) |
-| Right file first | 36 of 40 (90%) |
-| Correctly found nothing | 7 of 10 |
-| Files returned per search | 2.1 on average |
-| Typical search time | 1.6 s |
+![Horizontal bar charts. Right file in the first five results: 21 of 40 before tuning, 38 of 40 now. Typical search time: 2.5 seconds before tuning, 1.6 seconds now. Right file shown first: 26 of 40 with keyword search alone, 36 of 40 with Sift.](docs/search-improvement.png)
 
-Measured on 24 December 2026 on a Windows computer with 8 CPU threads, before AI summaries are added. [Search evaluation](backend/eval/README.md) compares five search methods, explains the data, and shows how to run it yourself with one command.
+"Before tuning" is the same search with its original settings. The test showed that they hid correct files, so they were changed. Sift now returns about two files per search on average, and correctly answers "nothing found" for 7 of the 10 files that don't exist.
+
+Measured on 24 December 2026 on a Windows computer with 8 processor threads, before AI summaries are added. [Search evaluation](backend/eval/README.md) compares five search methods, explains the data, and shows how to run it yourself with one command.
 
 ## Privacy
 
@@ -161,7 +165,7 @@ Asha Rao, Aadhaar [AADHAAR], PAN [PAN]
 - Windows, Python 3.11 or newer, and PostgreSQL for the FastAPI backend; Node.js/npm for the React frontend's Vite tooling
 - The PostgreSQL `vector` extension
 - A Supabase project with Email authentication
-- A Groq API key for the default LLM configuration
+- A Groq API key for the default AI model configuration
 - Optional: a Google OAuth Desktop client to enable Google Drive search
 
 ### 1. Create the database
@@ -248,8 +252,8 @@ Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop c
 - Sentence Transformers for local embeddings (`all-MiniLM-L6-v2`) and reranking (`ms-marco-MiniLM-L-6-v2`) by default
 - Microsoft Presidio, plus Sift's own rules, for masking private details
 - Supabase for email and password sign-in
-- Groq for LLM-generated summaries by default; providers are configurable
-- Google Drive MCP integration to search Drive alongside local results
+- Groq for AI-generated summaries by default; providers are configurable
+- Google Drive integration, through the Model Context Protocol, to search Drive alongside local results
 
 ## Checks
 

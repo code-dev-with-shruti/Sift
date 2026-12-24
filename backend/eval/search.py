@@ -174,19 +174,21 @@ def score(outcomes: dict[str, dict], queries: list[Query]) -> dict:
 
 def results_table(scores: dict[str, dict]) -> str:
     lines = [
-        "| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Search mode | Recall in the first result | Recall in the first five results | Mean reciprocal rank "
+        "| Normalized discounted cumulative gain | No-answer queries rejected | Files returned "
+        "| Median search time (milliseconds) | 95th percentile search time (milliseconds) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for mode, label in MODES.items():
         s = scores.get(mode)
         if s is None:
-            lines.append(f"| {label} | not measured yet | | | | | | |")
+            lines.append(f"| {label} | not measured yet | | | | | | | |")
             continue
         lines.append(
             f"| {label} | {s['recall@1']:.1%} | {s['recall@5']:.1%} | {s['mrr@10']:.3f} "
             f"| {s['ndcg@10']:.3f} | {s['no_answer_rejected']} of {s['no_answer_total']} "
             f"| {s['files_returned']:.1f} "
-            f"| {s['p50_ms']:.0f} / {s['p95_ms']:.0f} ms |"
+            f"| {s['p50_ms']:.0f} | {s['p95_ms']:.0f} |"
         )
     return "\n".join(lines)
 
@@ -252,8 +254,8 @@ def main() -> None:
         "date": date.today().isoformat(),
         "setup": {
             "files": len(files),
-            "machine": f"{platform.system()}, {os.cpu_count()} CPU threads",
-            "indexing": f" Indexing took {seconds:.1f} s." if embed else "",
+            "machine": f"{platform.system()}, {os.cpu_count()} processor threads",
+            "indexing": f" Indexing took {seconds:.1f} seconds." if embed else "",
             "embedding_model": EMBEDDING_MODEL_NAME if embed else None,
             "rerank_model": RERANK_MODEL_NAME if {"rerank", "sift"} & set(modes) else None,
             "min_score": SEARCH_MIN_SCORE,
