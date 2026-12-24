@@ -16,27 +16,40 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 > **For example:** Select your `Desktop` folder, then ask, “Find the Java file that calculates a student's average marks.” Sift can search Java source files inside `Desktop\Java\Assignments\...` and show a useful match—even if you never knew the file was called `GradeCalculator.java`.
 
-## What's built
+## What Sift does
 
-- **Search by meaning, by keyword and by file name.** The three are combined, then a reranking model puts the best matches first. Weak matches are dropped, so Sift can say it found nothing.
-- **Local folders and Google Drive in one search.** Drive is connected through MCP and is optional.
-- **Short summaries and follow-ups.** When several files match, each local one gets a short AI summary. You can also ask for "a detailed summary of the second one".
-- **Guardrails around the AI model.** Private details are masked, and confidential files are never sent. Both are [tested on invented documents](#guardrails-for-private-information).
-- **Separate accounts.** The backend checks every request, and each account sees only its own files, chats and Drive.
-- **An index that stays current.** Indexing again picks up changed files and forgets deleted ones.
-- **Automated checks.** Every pull request runs the backend tests on Windows, the database tests on real PostgreSQL, and the frontend lint and build.
-
-**Not built yet:** Sift finds and summarizes files, but it doesn't answer questions about what a file says. That is planned.
+- **Finds files three ways at once:** by meaning, by keyword and by file name. A reranking model then puts the best match first.
+- **Searches local folders and Google Drive together.** Drive connects through MCP and is optional.
+- **Summarizes what it finds.** You can follow up with "give me a detailed summary of the second one".
+- **Protects private information** before anything reaches the AI model.
+- **Keeps accounts separate.** Each person sees only their own files, chats and Drive.
 
 ## Architecture
 
-![Sift's architecture. Files are extracted, split, embedded and stored in PostgreSQL on your computer. A LangGraph planner sends each message to search or to a follow-up, and every AI call passes through the guardrails before it reaches Groq.](docs/architecture.png)
+![Sift's architecture. Chosen folders are indexed into PostgreSQL. A question goes from the React app to a LangGraph agent, then to search, reranking and the guardrails. Only masked text reaches the AI model, and the files, excerpts and summaries return to the app.](docs/architecture.png)
 
-- **Indexing** (top row) runs when you choose **Index folders**.
-- **Searching** (second row) runs for each message. The planner is one LangGraph workflow that sends the message down a single path.
-- **The guardrails** (yellow) are the only way to reach the AI model.
+- **Top row, when you index:** Sift extracts text from your files, splits it into pieces the embedding model can read in full, and stores text, keywords and vectors together in PostgreSQL.
+- **Bottom row, when you ask:** a LangGraph agent decides whether your message is a new search, a follow-up or small talk. A search combines three methods, reranks the matches and drops the weak ones.
+- **The yellow box:** the only way to reach the AI model, from any part of the app.
 
-The diagram is also available as [an editable SVG](docs/architecture.svg).
+**Why it is built this way:** one database holds everything, so there is no separate vector store to run. The search models are small enough for a laptop, so files are searched without sending them anywhere. A single checkpoint for the AI model means a new feature can't skip the guardrails by accident.
+
+## From MVP to now
+
+| Area | First version | Now |
+| --- | --- | --- |
+| Search | By meaning, then reranked | By meaning, keyword and file name, then reranked |
+| Long files | Only the start of each large piece was searchable by meaning | Pieces sized to the model, so all of the text is searchable |
+| No match | Always showed a file | Can answer "nothing found" |
+| Deleted files | Stayed in the results | Removed at the next indexing |
+| Search quality | Not measured | Right file in the top five for 38 of 40 test questions |
+| Private details | Sent to the AI model as they were | Masked, and confidential files are never sent |
+| Accounts | Sign-in checked only in the browser | Checked by the backend on every request, with separate data per user |
+| Google Drive | One connection shared by everyone | One connection per account |
+| Database updates | Tables created once, with no upgrade path | Versioned migrations that run on startup |
+| Installation | Unpinned packages | Pinned packages that install the same way every time |
+| Automated tests | 18, run by hand | 94, run automatically on every pull request |
+| Interface | First design | Redesigned, with password reset |
 
 ## How it works
 
@@ -81,9 +94,7 @@ Supported local formats:
 | TXT, Markdown (`.md`) | Plain text |
 | PNG, JPG/JPEG, WEBP | OCR text, depending on the configured OCR provider |
 
-Sift prepares files it can reliably extract and search, up to 50 MB each. Java source (`.java`) is searchable; compiled bytecode (`.class`) is outside the text-search workflow. For PowerPoint, Sift reads slide text and tables, while image-only slide text remains part of the original deck. OCR for supported image files uses the configured OCR provider and its system requirements.
-
-Sift is designed to retrieve the right file and show the relevant excerpt—not to make unverified claims about project health or task completion. It does not run a full codebase audit or infer whether a programming problem is solved.
+Files can be up to 50 MB each. For PowerPoint, Sift reads slide text and tables. Text in images is read with OCR, using the provider you configure.
 
 ## Your sources, your choice
 
@@ -103,98 +114,47 @@ Connect the Google account you want Sift to search. Google authorization is sepa
 
 ## Search quality
 
-Sift is measured on 50 labelled queries over 59 made-up student files: 40 that have a correct file, and 10 for files that don't exist. The same queries run through each search mode, so the table shows what each stage adds.
+Sift is tested with 50 questions over 59 sample files, including 10 questions about files that don't exist.
 
-<!-- eval-results:start -->
-All 40 queries with an answer, plus 10 with none:
+| Measure | Result |
+| --- | --- |
+| Right file in the top five | 38 of 40 (95%) |
+| Right file first | 36 of 40 (90%) |
+| Correctly found nothing | 7 of 10 |
+| Files returned per search | 2.1 on average |
+| Typical search time | 1.6 s |
 
-| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Vector only | 87.5% | 95.0% | 0.921 | 0.940 | 0 of 10 | 9.7 | 11 / 14 ms |
-| Keyword only | 65.0% | 82.5% | 0.726 | 0.762 | 2 of 10 | 5.8 | 1 / 1 ms |
-| Hybrid (vector + keyword) | 85.0% | 95.0% | 0.899 | 0.923 | 0 of 10 | 9.7 | 13 / 15 ms |
-| Hybrid + file names + reranking | 92.5% | 97.5% | 0.942 | 0.950 | 0 of 10 | 9.7 | 1622 / 2336 ms |
-| Sift as shipped (adds the score cutoff) | 90.0% | 95.0% | 0.917 | 0.925 | 7 of 10 | 2.1 | 1630 / 1944 ms |
+Measured on 24 December 2026 on a Windows computer with 8 CPU threads, before AI summaries are added. [Search evaluation](backend/eval/README.md) compares five search methods, explains the data, and shows how to run it yourself with one command.
 
-Only the 15 held-out queries, which are not used for tuning:
+## Privacy
 
-| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Vector only | 100.0% | 100.0% | 1.000 | 1.000 | 0 of 3 | 9.7 | 11 / 12 ms |
-| Keyword only | 75.0% | 91.7% | 0.833 | 0.855 | 0 of 3 | 5.7 | 1 / 1 ms |
-| Hybrid (vector + keyword) | 91.7% | 91.7% | 0.927 | 0.943 | 0 of 3 | 9.7 | 13 / 22 ms |
-| Hybrid + file names + reranking | 91.7% | 91.7% | 0.917 | 0.917 | 0 of 3 | 9.7 | 1678 / 2022 ms |
-| Sift as shipped (adds the score cutoff) | 91.7% | 91.7% | 0.917 | 0.917 | 1 of 3 | 1.8 | 1615 / 1757 ms |
-
-"Files returned" is the average number of files a query brings back, 10 at most.
-
-Measured on 2026-12-24 with 59 files on Windows, 8 CPU threads. Indexing took 3.4 s.
-<!-- eval-results:end -->
-
-Recall@5 is the share of queries whose correct file is in the first five results. MRR@10 and nDCG@10 also reward putting it nearer the top. "Rejected" counts queries for files that don't exist where Sift correctly returned nothing.
-
-**What the numbers show**
-
-- **Search by meaning does most of the finding.** On its own it already puts the right file in the top five for 38 of 40 queries, far ahead of keyword search. On this small set, the full pipeline finds no more files than that.
-- **Reranking and the cutoff make the list trustworthy.** Without them, every search returns about ten files, even when the right answer is "nothing". With them, Sift returns two on average, and nothing for 7 of the 10 files that don't exist.
-- **That costs time.** Reranking takes about 1.6 seconds of each search on this computer. The other steps take about 15 ms.
-- **Measuring found a real bug.** The first cutoff (0) hid correct answers: only 21 of 40 right files reached the top five. A sweep of cutoffs on the 35 development queries (`eval.tune`) led to -10, which brought that to 38 of 40. Reranking 30 chunks instead of 60 cut a typical search from 2.5 to 1.6 seconds.
-
-With only 40 answerable queries, a difference of one or two files between modes may be chance.
-
-To reproduce this, set up the backend as described below, then run this from the `backend` directory:
-
-```powershell
-..\.venv\Scripts\python.exe -m eval.search --update-readme
-```
-
-It uses its own database and needs no API key. How the queries were chosen, and what this test can't tell you, is in [`backend/eval/README.md`](backend/eval/README.md).
-
-## Privacy and deployment model
-
-- **You choose the local search space.** Sift indexes only folders you select. Extracted content is stored in the PostgreSQL database configured by `DATABASE_URL`; use a database on your computer to keep that index local.
-- **You choose the answer provider.** Matching excerpts may be sent to the configured LLM provider for summaries or answers. A detailed file summary can send more of the selected file. Review your provider and configuration before indexing sensitive material.
-- **Private details are masked before anything is sent to the LLM.** See [Guardrails for private information](#guardrails-for-private-information) for what is covered and what is not.
-- **Drive stays a separate source.** MCP sends search queries to Google's Drive search service and returns matching metadata/snippets; Sift does not download Drive documents into the local index.
-- **The current delivery is a local preview.** The app runs with a local backend and database. It opens files, folder pickers and Google sign-in on the computer the backend runs on, so it is not ready to be hosted for remote users.
-- **Each account sees only its own data.** The backend verifies the Supabase access token on every route except `/health`, and stores files, folders, chats and Drive access per user. This separates Sift accounts from each other; it does not hide data from someone who can already read the database or this computer's disk.
-- **Designed for a developer-run setup today.** Start the API, database, and Vite frontend locally. A packaged Windows installer is not included in this preview.
+- **Local by design.** The backend, the database and the search models run on your own computer. Sift indexes only the folders you select.
+- **One guarded path to the AI model.** Masked excerpts may be sent to the AI provider you configure, Groq by default, to write summaries. A detailed file summary can send more of that file. See [Guardrails](#guardrails-for-private-information).
+- **Each account sees only its own data.** The backend verifies the Supabase access token on every route except `/health`, and stores files, folders, chats and Drive access per user.
+- **Drive stays in Drive.** Sift sends your search to Google's Drive search service and receives matching details and snippets. It never downloads your Drive documents into the local index.
 
 ## Guardrails for private information
 
-Every call to the LLM goes through one checkpoint, `GuardedLLM` in `backend/app/services/llm.py`. It replaces private details with labels before the text leaves the computer, and checks the answer the same way before it is saved or shown:
+Every call to the AI model goes through one checkpoint. It replaces private details with labels before any text leaves the computer, and checks the answer the same way:
 
 ```
 Asha Rao, Aadhaar 0000 1111 2222, PAN ABCPE1234F
 Asha Rao, Aadhaar [AADHAAR], PAN [PAN]
 ```
 
-If masking fails, nothing is sent. The backend prints how many details it masked, never the details themselves. Your files, the index and search are not changed.
+- **Masked:** Indian and Nepali ID numbers, phone numbers, emails, dates of birth, bank and card details, passwords and API keys. Matching uses [Microsoft Presidio](https://github.com/microsoft/presidio) plus Sift's own rules.
+- **Never sent:** the text of confidential files and identity documents. You can still find and open them, and Sift shows "Kept private: not sent to AI".
+- **Safe by default:** if a check fails, nothing is sent.
 
-**What is masked:** Aadhaar, Indian and Nepali PAN, passport and driving licence numbers, GSTIN, voter ID, Nepali citizenship and national ID numbers (also in Devanagari digits), phone numbers, email addresses, dates of birth, bank accounts, IFSC, cards, UPI IDs, passwords and API keys. [Microsoft Presidio](https://github.com/microsoft/presidio) does the matching, with extra rules for what it does not cover in `backend/app/services/guardrails.py`.
+| Test on invented documents | Result |
+| --- | --- |
+| Private details masked, on 50 held-out texts | 45 of 45 |
+| Private files kept back | 41 of 41 |
+| Ordinary files wrongly kept back | 0 of 39 |
 
-**What is never sent:** the text of files that are private as a whole. These are files marked confidential, identity documents such as an Aadhaar card, passport or citizenship certificate, short files with a person's ID number such as an enrolment receipt, and longer ones that also have a date of birth or a second kind of ID number. Search still finds them and they still open, but in place of a summary Sift shows "Kept private: not sent to AI". The rules are in `backend/app/services/confidential.py`. If a file cannot be checked, it is kept private.
+[Guardrails in detail](docs/guardrails.md) lists exactly what is and isn't covered, and how it is tested.
 
-**What is not masked:** names and postal addresses in other files, all file names, and confidential text that is not marked as such. Badly scanned or unlabelled numbers can be missed. `OCR_PROVIDER=huggingface` and `EMBEDDING_PROVIDER=openai` send file content to those services without passing this checkpoint; both are off by default.
-
-**How it is measured.** `backend/eval/masking_texts.txt` holds 225 short invented texts with every private value marked. The rules were improved on the development part only.
-
-| Part | Texts | Private values caught (recall) | Masked parts that were private (precision) |
-| --- | --- | --- | --- |
-| Development | 175 | 152 of 152 | 152 of 152 |
-| Held-out | 50 | 45 of 45 | 45 of 45 |
-
-The first held-out part scored 33 of 38. Its misses led to better rules, so it moved to the development part and new held-out texts were written. The texts are short and clean, so expect lower numbers on real documents. To score again, run this from `backend`:
-
-```powershell
-..\.venv\Scripts\python.exe -m eval.masking --details
-```
-
-The files that stay private are tested on 80 invented files, such as badly scanned ID cards and a guide to getting a passport. None of the 41 private files would be sent, and none of the 39 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
-
-A separate test runs whole chats over files with private details and checks everything the LLM would receive.
-
-## Run the local preview
+## Run Sift
 
 ### Requirements
 

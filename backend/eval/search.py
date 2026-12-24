@@ -28,7 +28,7 @@ from eval.metrics import ndcg_at_k, percentile, recall_at_k, reciprocal_rank
 from eval.queries import HOLDOUT, QUERIES, Query
 
 RESULTS_FILE = Path(__file__).parent / "results.json"
-README_FILE = Path(__file__).parents[2] / "README.md"
+README_FILE = Path(__file__).parent / "README.md"
 README_START = "<!-- eval-results:start -->"
 README_END = "<!-- eval-results:end -->"
 
@@ -213,7 +213,7 @@ def update_readme(report: dict) -> None:
     before, start, rest = readme.partition(README_START)
     _, end, after = rest.partition(README_END)
     if not start or not end:
-        raise SystemExit(f"README.md needs {README_START} and {README_END} around the results.")
+        raise SystemExit(f"eval/README.md needs {README_START} and {README_END} around the results.")
     README_FILE.write_text(
         f"{before}{start}\n{readme_section(report)}\n{end}{after}", encoding="utf-8", newline="\n"
     )
@@ -224,7 +224,7 @@ def main() -> None:
     parser.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES), metavar="MODE",
                         help=f"only run these: {', '.join(MODES)}")
     parser.add_argument("--update-readme", action="store_true",
-                        help="also write the results tables into the project README")
+                        help="also write the results tables into eval/README.md")
     args = parser.parse_args()
 
     database = use_eval_database()
