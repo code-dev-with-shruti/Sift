@@ -2,7 +2,7 @@
 <defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1b1b19"/></marker><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f7d46"/></marker></defs>
 <rect width="1212" height="790" fill="#ffffff"/>
 <text x="50" y="56" font-size="30" font-weight="600" fill="#1b1b19" text-anchor="start">How Sift works</text>
-<text x="50" y="112" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Once, before you search</text>
+<text x="50" y="112" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">First, and again when your files change</text>
 <text x="932" y="112" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Searched live</text>
 <text x="50" y="310" font-size="18" font-weight="600" fill="#1b1b19" text-anchor="start">Every time you ask</text>
 <rect x="50" y="130" width="230" height="116" rx="7" fill="#ffffff" stroke="#a9a9a2" stroke-width="1.8"/>

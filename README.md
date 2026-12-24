@@ -26,9 +26,9 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 ## Architecture
 
-![How Sift works. Once, your folders are indexed into PostgreSQL. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/how-sift-works.png)
+![How Sift works. Your folders are indexed into PostgreSQL first, and again when files change. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/sift-architecture.png)
 
-**Why it is built this way:** one database holds everything, so there is no separate vector store to run. The search models are small enough for a laptop, so files are searched without sending them anywhere. A single checkpoint for the AI model means a new feature can't skip the guardrails by accident.
+**Why it is built this way:** one database holds everything, so there is no separate vector store to run. The search models are small enough for a laptop, so searching your folders happens on your computer. Only masked text goes to the AI model, for summaries. A single checkpoint for the AI model means a new feature can't skip the guardrails by accident.
 
 ## From the first version to now
 
@@ -39,7 +39,7 @@ Sift searches inside supported files in the folders you choose and brings the mo
 | No match | Always showed a file | Can answer "nothing found" |
 | Deleted files | Stayed in the results | Removed at the next indexing |
 | Search quality | Not measured | Right file in the top five for 38 of 40 test questions |
-| Private details | Sent to the AI model as they were | Masked, and confidential files are never sent |
+| Private details | Sent to the AI model as they were | Masked, and files Sift recognises as confidential are never sent |
 | Accounts | Sign-in checked only in the browser | Checked by the backend on every request, with separate data per user |
 | Google Drive | One connection shared by everyone | One connection per account |
 | Database updates | Tables created once, with no upgrade path | Versioned migrations that run on startup |
@@ -47,10 +47,10 @@ Sift searches inside supported files in the folders you choose and brings the mo
 | Automated tests | 18, run by hand | 94, run automatically on every pull request |
 | Interface | First design | Redesigned, with password reset |
 
-## How it works
+## How to use it
 
-1. **Choose a search space.** Add a folder such as Desktop, Documents, or a project directory. Sift searches only the folders you select.
-2. **Index once.** Sift walks through the selected folder and its subfolders, extracts searchable content from supported files, and prepares them for search.
+1. **Choose your folders.** Add a folder such as Desktop, Documents, or a project directory. Sift searches only the folders you select.
+2. **Index the folder, and again when your files change.** Sift goes through the folder and its subfolders and prepares the supported files for search. Later runs process only new and changed files, and remove deleted ones.
 3. **Describe what you remember.** Search in everyday language, by topic, phrase, or code behavior. You do not need to provide a filename.
 4. **Open the result.** Review the best match and its excerpt, then open a local file or reveal it in Explorer.
 
@@ -74,7 +74,7 @@ The same applies to other selected folders and their nested directories. Sift sk
 - “Look for the presentation that mentions a venue and schedule.”
 - “Find the PDF with the registration deadline.”
 - “Search for the notes where I wrote about the project requirements.”
-- “Find that file in the Java folder.”
+- “Find the bank account program in the Java folder.”
 
 Folder-specific wording, such as “in the Java folder,” narrows the search to that folder. Sift searches content as well as filenames, so a remembered detail can lead to a file even when its name is unfamiliar.
 
@@ -88,9 +88,9 @@ Supported local formats:
 | PPTX | Slide text and tables |
 | Java (`.java`) | Source code as searchable text |
 | TXT, Markdown (`.md`) | Plain text |
-| PNG, JPG/JPEG, WEBP | Text read from the image (optical character recognition), depending on the configured provider |
+| PNG, JPG/JPEG, WEBP | Text read from the image (optical character recognition) |
 
-Files can be up to 50 MB each. For PowerPoint, Sift reads slide text and tables. Text in images is read with optical character recognition, using the provider you configure.
+Files can be up to 50 MB each.
 
 ## Your sources, your choice
 
@@ -114,7 +114,7 @@ Sift is tested with 50 questions over 59 sample files, including 10 questions ab
 
 ![Horizontal bar charts. Right file in the first five results: 21 of 40 before tuning, 38 of 40 now. Typical search time: 2.5 seconds before tuning, 1.6 seconds now. Right file shown first: 26 of 40 with keyword search alone, 36 of 40 with Sift.](docs/search-improvement.png)
 
-"Before tuning" is the same search with its original settings. The test showed that they hid correct files, so they were changed. Sift now returns about two files per search on average, and correctly answers "nothing found" for 7 of the 10 files that don't exist.
+"Before tuning" does not mean the first version of Sift. It is the same search as now, before two of its settings were changed because this test showed they hid correct files and slowed the search down. Sift now returns about two files per search on average, and correctly answers "nothing found" for 7 of the 10 files that don't exist.
 
 Measured on 24 December 2026 on a Windows computer with 8 processor threads, before AI summaries are added. [Search evaluation](backend/eval/README.md) compares five search methods, explains the data, and shows how to run it yourself with one command.
 
@@ -135,14 +135,14 @@ Asha Rao, Aadhaar [AADHAAR], PAN [PAN]
 ```
 
 - **Masked:** Indian and Nepali ID numbers, phone numbers, emails, dates of birth, bank and card details, passwords and API keys. Matching uses [Microsoft Presidio](https://github.com/microsoft/presidio) plus Sift's own rules.
-- **Never sent:** the text of confidential files and identity documents. You can still find and open them, and Sift shows "Kept private: not sent to AI".
+- **Never sent:** the text of files Sift recognises as confidential or as identity documents. You can still find and open them, and Sift shows "Kept private: not sent to AI".
 - **Safe by default:** if a check fails, nothing is sent.
 
 | Test on invented documents | Result |
 | --- | --- |
-| Private details masked, on 50 held-out texts | 45 of 45 |
-| Private files kept back | 41 of 41 |
-| Ordinary files wrongly kept back | 0 of 39 |
+| Private details masked, in 50 texts not used to write the rules | 45 of 45 details |
+| Private files kept back | 41 of 41 files |
+| Ordinary files wrongly kept back | 0 of 39 files |
 
 [Guardrails in detail](docs/guardrails.md) lists exactly what is and isn't covered, and how it is tested.
 
@@ -154,6 +154,7 @@ Asha Rao, Aadhaar [AADHAAR], PAN [PAN]
 - The PostgreSQL `vector` extension
 - A Supabase project with Email authentication
 - A Groq API key for the default AI model configuration
+- To search text in images: [Tesseract](https://github.com/tesseract-ocr/tesseract#installing-tesseract), installed in its default folder, `C:\Program Files\Tesseract-OCR`
 - Optional: a Google OAuth Desktop client to enable Google Drive search
 
 ### 1. Create the database
