@@ -222,6 +222,15 @@ class ConfidentialLeakTests(DatabaseTestCase):
             file.chunks[0].content = "STRICTLY CONFIDENTIAL menu"
         self.assertTrue(search.is_kept_private(ALICE, file_id))
 
+    def test_files_passed_by_the_older_rules_are_checked_again(self):
+        with self.engine.begin() as connection:
+            connection.execute(text("UPDATE alembic_version SET version_num = '0007'"))
+            connection.execute(text("UPDATE files SET kept_private = (filename = 'plan.txt')"))
+        schemas.init_db()
+        with schemas.SessionLocal() as db:
+            checked = {file.filename: file.kept_private for file in db.query(FileRecord)}
+        self.assertEqual(checked, {"plan.txt": True, "menu.txt": None})
+
     def test_a_file_that_cannot_be_checked_is_kept_private(self):
         with patch.object(search, "must_stay_private", side_effect=RuntimeError("broken")), \
                 contextlib.redirect_stdout(io.StringIO()):

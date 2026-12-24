@@ -4,6 +4,10 @@
 
 Sift helps students and professionals find files by describing what they remember inside them. Search for an idea, a piece of code, or a detail from a document—without knowing its exact name or where it was saved.
 
+[![CI](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml)
+
+![Sift's search page, asking "What are you looking for?"](docs/screenshots/workspace.png)
+
 ## The problem Sift solves
 
 You remember *what the file was about*, but not its name. It might be a Java assignment buried several folders below Desktop, a presentation from last semester, or a PDF with the information you need. Opening folders and guessing filenames takes time.
@@ -12,7 +16,27 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 > **For example:** Select your `Desktop` folder, then ask, “Find the Java file that calculates a student's average marks.” Sift can search Java source files inside `Desktop\Java\Assignments\...` and show a useful match—even if you never knew the file was called `GradeCalculator.java`.
 
-![Sift's workspace, where you describe the file you remember](docs/screenshots/workspace.png)
+## What's built
+
+- **Search by meaning, by keyword and by file name.** The three are combined, then a reranking model puts the best matches first. Weak matches are dropped, so Sift can say it found nothing.
+- **Local folders and Google Drive in one search.** Drive is connected through MCP and is optional.
+- **Short summaries and follow-ups.** When several files match, each local one gets a short AI summary. You can also ask for "a detailed summary of the second one".
+- **Guardrails around the AI model.** Private details are masked, and confidential files are never sent. Both are [tested on invented documents](#guardrails-for-private-information).
+- **Separate accounts.** The backend checks every request, and each account sees only its own files, chats and Drive.
+- **An index that stays current.** Indexing again picks up changed files and forgets deleted ones.
+- **Automated checks.** Every pull request runs the backend tests on Windows, the database tests on real PostgreSQL, and the frontend lint and build.
+
+**Not built yet:** Sift finds and summarizes files, but it doesn't answer questions about what a file says. That is planned.
+
+## Architecture
+
+![Sift's architecture. Files are extracted, split, embedded and stored in PostgreSQL on your computer. A LangGraph planner sends each message to search or to a follow-up, and every AI call passes through the guardrails before it reaches Groq.](docs/architecture.png)
+
+- **Indexing** (top row) runs when you choose **Index folders**.
+- **Searching** (second row) runs for each message. The planner is one LangGraph workflow that sends the message down a single path.
+- **The guardrails** (yellow) are the only way to reach the AI model.
+
+The diagram is also available as [an editable SVG](docs/architecture.svg).
 
 ## How it works
 
@@ -67,7 +91,7 @@ Sift is designed to retrieve the right file and show the relevant excerpt—not 
 
 Sift does not automatically scan the whole computer. You choose the folders, start indexing, and can remove a folder from Sift later. Removing a folder from Sift does not delete it from disk.
 
-![The Sources page, with one folder indexed](docs/screenshots/sources.png)
+![The Sources page, with one folder indexed and Google Drive not connected](docs/screenshots/sources.png)
 
 ### Google Drive
 
@@ -76,35 +100,6 @@ Google Drive is optional: local-folder search works without it. When enabled, Si
 For a Drive query, Sift uses MCP's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
 
 Connect the Google account you want Sift to search. Google authorization is separate from Sift sign-in; Sources shows the connected Google email and whether it matches the email used for Sift. Sift requests read-only Drive access, not Gmail inbox access. Disconnecting revokes Sift's Drive authorization and removes its local token.
-
-## Architecture
-
-When you index a folder:
-
-```mermaid
-flowchart LR
-    folders["Folders you choose"] --> extract["Extract text<br/>PDF, Word, slides, code, images"]
-    extract --> embed["Split into chunks<br/>and embed them"]
-    embed --> db[("PostgreSQL + pgvector")]
-```
-
-When you search:
-
-```mermaid
-flowchart TB
-    ui["React app"] --> planner{"LangGraph planner"}
-    planner -->|small talk| general["General reply"]
-    planner -->|follow-up| action["Act on earlier results"]
-    planner -->|new search| find["Search PostgreSQL by meaning,<br/>keywords and file name"]
-    planner -->|new search| drive["Search Google Drive<br/>through MCP, optional"]
-    find --> rerank["Merge the rankings, rerank with a cross-encoder,<br/>drop weak matches"]
-    drive --> rerank
-    rerank --> guard["Guardrails: hold back confidential files,<br/>mask private details"]
-    guard --> llm["Groq writes short summaries"]
-    llm --> answer["Files, excerpts and summaries"]
-```
-
-Vector search finds files by meaning, and keyword search finds exact names, numbers and commands. The planner is one LangGraph workflow that sends each message down a single path.
 
 ## Search quality
 
@@ -167,7 +162,7 @@ If masking fails, nothing is sent. The backend prints how many details it masked
 
 **What is masked:** Aadhaar, Indian and Nepali PAN, passport and driving licence numbers, GSTIN, voter ID, Nepali citizenship and national ID numbers (also in Devanagari digits), phone numbers, email addresses, dates of birth, bank accounts, IFSC, cards, UPI IDs, passwords and API keys. [Microsoft Presidio](https://github.com/microsoft/presidio) does the matching, with extra rules for what it does not cover in `backend/app/services/guardrails.py`.
 
-**What is never sent:** the text of files that are private as a whole. These are files marked confidential, identity documents such as an Aadhaar card, passport or citizenship certificate, and files that list several kinds of a person's ID numbers. Search still finds them and they still open, but in place of a summary Sift shows "Kept private: not sent to AI". The rules are in `backend/app/services/confidential.py`. If a file cannot be checked, it is kept private.
+**What is never sent:** the text of files that are private as a whole. These are files marked confidential, identity documents such as an Aadhaar card, passport or citizenship certificate, short files with a person's ID number such as an enrolment receipt, and longer ones that also have a date of birth or a second kind of ID number. Search still finds them and they still open, but in place of a summary Sift shows "Kept private: not sent to AI". The rules are in `backend/app/services/confidential.py`. If a file cannot be checked, it is kept private.
 
 **What is not masked:** names and postal addresses in other files, all file names, and confidential text that is not marked as such. Badly scanned or unlabelled numbers can be missed. `OCR_PROVIDER=huggingface` and `EMBEDDING_PROVIDER=openai` send file content to those services without passing this checkpoint; both are off by default.
 
@@ -184,7 +179,7 @@ The first held-out part scored 33 of 38. Its misses led to better rules, so it m
 ..\.venv\Scripts\python.exe -m eval.masking --details
 ```
 
-The files that stay private are tested on 60 invented files, half private and half ordinary, such as a guide to getting a passport. None of the 30 private files would be sent, and none of the 30 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
+The files that stay private are tested on 80 invented files, such as badly scanned ID cards and a guide to getting a passport. None of the 41 private files would be sent, and none of the 39 ordinary files are kept back. The files and the rules have the same author, so real files will be harder. To check again, run `python -m eval.confidential` the same way.
 
 A separate test runs whole chats over files with private details and checks everything the LLM would receive.
 
@@ -279,7 +274,9 @@ Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop c
 - React frontend (`frontend/`), developed and served locally with Vite (Node.js/npm provide frontend tooling; the backend is Python/FastAPI)
 - FastAPI and LangGraph backend (`backend/`)
 - PostgreSQL with `pgvector`
-- Sentence Transformers for local embeddings and reranking by default
+- Sentence Transformers for local embeddings (`all-MiniLM-L6-v2`) and reranking (`ms-marco-MiniLM-L-6-v2`) by default
+- Microsoft Presidio, plus Sift's own rules, for masking private details
+- Supabase for email and password sign-in
 - Groq for LLM-generated summaries by default; providers are configurable
 - Google Drive MCP integration to search Drive alongside local results
 
