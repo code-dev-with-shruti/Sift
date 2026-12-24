@@ -28,18 +28,6 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 ![How Sift works. Once, your folders are indexed into PostgreSQL. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/how-sift-works.png)
 
-Follow the numbers, starting from the green box:
-
-1. **You ask** in the React app, in your own words.
-2. **The agent** decides whether it is a new search, a follow-up or small talk.
-3. **Search** looks through the indexed files by meaning, keyword and file name.
-4. **Rerank** puts the best matches first, together with any from Google Drive, and drops the weak ones.
-5. **Guardrails** mask private details and hold back private files.
-6. **The AI model** writes a short summary from the masked text, which the guardrails check again.
-7. **Your answer** shows the files, the text that matched and the summary.
-
-The top row happens once, when you index a folder: Sift extracts the text, splits it into pieces the search model can read in full, and stores it all in PostgreSQL.
-
 **Why it is built this way:** one database holds everything, so there is no separate vector store to run. The search models are small enough for a laptop, so files are searched without sending them anywhere. A single checkpoint for the AI model means a new feature can't skip the guardrails by accident.
 
 ## From the first version to now
