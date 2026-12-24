@@ -133,6 +133,15 @@ Measured on 2026-12-24 with 59 files on Windows, 8 CPU threads. Indexing took 3.
 
 Recall@5 is the share of queries whose correct file is in the first five results. MRR@10 and nDCG@10 also reward putting it nearer the top. "Rejected" counts queries for files that don't exist where Sift correctly returned nothing.
 
+**What the numbers show**
+
+- **Search by meaning does most of the finding.** On its own it already puts the right file in the top five for 38 of 40 queries, far ahead of keyword search. On this small set, the full pipeline finds no more files than that.
+- **Reranking and the cutoff make the list trustworthy.** Without them, every search returns about ten files, even when the right answer is "nothing". With them, Sift returns two on average, and nothing for 7 of the 10 files that don't exist.
+- **That costs time.** Reranking takes about 1.6 seconds of each search on this computer. The other steps take about 15 ms.
+- **Measuring found a real bug.** The first cutoff (0) hid correct answers: only 21 of 40 right files reached the top five. A sweep of cutoffs on the 35 development queries (`eval.tune`) led to -10, which brought that to 38 of 40. Reranking 30 chunks instead of 60 cut a typical search from 2.5 to 1.6 seconds.
+
+With only 40 answerable queries, a difference of one or two files between modes may be chance.
+
 To reproduce this, set up the backend as described below, then run this from the `backend` directory:
 
 ```powershell
