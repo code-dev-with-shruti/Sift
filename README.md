@@ -2,7 +2,7 @@
 
 **Find the file you remember—not the filename you forgot.**
 
-Sift helps you find files by describing what they remember inside them. Search for an idea, a piece of code, or a detail from a document—without knowing its exact name or where it was saved.
+Sift helps you find files by describing what you remember inside them. Search for an idea, a piece of code, or a detail from a document—without knowing its exact name or where it was saved.
 
 [![CI](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml)
 
