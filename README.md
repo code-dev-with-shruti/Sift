@@ -50,7 +50,7 @@ Sift searches inside supported files in the folders you choose and brings the mo
 ## How to use it
 
 1. **Choose your folders.** Add a folder such as Desktop, Documents, or a project directory. Sift searches only the folders you select.
-2. **Index the folder, and again when your files change.** Sift goes through the folder and its subfolders and prepares the supported files for search. Later runs process only new and changed files, and remove deleted ones.
+2. **Index the folder, and again when your files change.** Sift goes through the folder and its subfolders and prepares the supported files for search. Later runs process only new and changed files, and files you have deleted stop appearing in results.
 3. **Describe what you remember.** Search in everyday language, by topic, phrase, or code behavior. You do not need to provide a filename.
 4. **Open the result.** Review the best match and its excerpt, then open a local file or reveal it in Explorer.
 
