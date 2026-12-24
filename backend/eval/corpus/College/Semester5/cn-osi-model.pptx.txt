@@ -1,0 +1,13 @@
+Computer Networks: the OSI model
+Seven layers from physical to application
+---
+Transport layer
+TCP: connection oriented, three way handshake, retransmits lost segments
+UDP: no connection, no guarantee, used for streaming and DNS
+---
+Network layer
+IP addressing, routing, fragmentation
+Subnet example: 192.168.10.0/26 gives 62 usable hosts
+---
+Data link layer
+Framing, MAC addresses, CRC error detection

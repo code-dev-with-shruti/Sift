@@ -43,11 +43,14 @@ EMBEDDING_DIMENSION = 384  # must match the model above and the Vector() column 
 EMBEDDING_BATCH_SIZE = 32
 
 RERANK_MODEL_NAME = os.getenv("RERANK_MODEL_NAME", "cross-encoder/ms-marco-MiniLM-L-6-v2")
-SEARCH_CANDIDATES_K = 60 # how many candidates to retrieve before reranking with the cross-encoder
+# Chunks to rerank. Search time grows with this number. In eval.tune, 10 to 60 found the same files;
+# 30 leaves room for libraries much larger than the test one.
+SEARCH_CANDIDATES_K = 30
 SEARCH_TOP_K = 10  # how many files to return
-# Results the reranker scores below this are dropped, so a search can return nothing.
-# Lower it (for example to -3) if good matches go missing; raise it if poor ones appear.
-SEARCH_MIN_SCORE = float(os.getenv("SEARCH_MIN_SCORE", "0.0"))
+# Results the reranker scores below this are dropped, so a search can return nothing. The reranker
+# scores unrelated text close to -11, and right answers to vague descriptions often between -10 and 0.
+# Chosen with eval.tune. Raise it (for example to -7) if too many unrelated files appear.
+SEARCH_MIN_SCORE = float(os.getenv("SEARCH_MIN_SCORE", "-10.0"))
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "groq")  # groq | ollama | openai
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")

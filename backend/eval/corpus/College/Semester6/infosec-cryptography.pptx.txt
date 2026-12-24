@@ -1,0 +1,11 @@
+Information Security: cryptography basics
+---
+Symmetric encryption
+One shared key for both sides. AES is the standard, block size 128 bits.
+Problem: how do you share the key safely?
+---
+Asymmetric encryption
+Public key encrypts, private key decrypts. RSA relies on the difficulty of factoring large numbers.
+---
+Hashing and signatures
+SHA-256 is one way. Passwords should be salted and hashed with bcrypt, never encrypted.

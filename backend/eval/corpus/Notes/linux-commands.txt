@@ -1,0 +1,8 @@
+Linux commands I keep forgetting
+
+Which process is using a port: lsof -i :8000
+Disk usage of each folder: du -sh *
+Follow a log file: tail -f app.log
+Make a script executable: chmod +x run.sh
+Search text in all files: grep -rn "text" .
+Copy to a server: scp file user@host:/path

@@ -19,7 +19,7 @@ _CODE_INTENT = re.compile(
     re.IGNORECASE,
 )
 _JAVA_SOURCE_BOOST = 2.5
-_NAME_MATCH_BOOST = 3.0
+_NAME_MATCH_BOOST = 3.0  # on top of at least 0, so a named file beats a weak match on content
 SNIPPET_CHARS = 300
 
 
@@ -88,7 +88,7 @@ def keyword_search(
                     OR POSITION(:windows_folder_segment IN LOWER(f.path)) > 0
                     OR POSITION(:posix_folder_segment IN LOWER(f.path)) > 0
               )
-            ORDER BY score DESC
+            ORDER BY score DESC, f.path, fc.chunk_index
             LIMIT :limit
         """),
         {
@@ -197,7 +197,7 @@ def rerank(query: str, candidates: list[dict], top_k: int | None = None) -> list
             adjusted_score += _JAVA_SOURCE_BOOST
         # The reranker judges text, so it scores a file low when only the name matches.
         if is_name_match(terms, candidate["filename"]):
-            adjusted_score = max(adjusted_score, SEARCH_MIN_SCORE) + _NAME_MATCH_BOOST
+            adjusted_score = max(adjusted_score, 0.0) + _NAME_MATCH_BOOST
         candidate["rerank_score"] = adjusted_score
 
     reranked = sorted(candidates, key=lambda x: x["rerank_score"], reverse=True)

@@ -26,7 +26,7 @@ Sift searches inside supported files in the folders you choose and brings the mo
 - **An index that stays current.** Indexing again picks up changed files and forgets deleted ones.
 - **Automated checks.** Every pull request runs the backend tests on Windows, the database tests on real PostgreSQL, and the frontend lint and build.
 
-**Not built yet:** Sift finds and summarizes files, but it doesn't answer questions about what a file says. That is planned, along with published search-quality scores.
+**Not built yet:** Sift finds and summarizes files, but it doesn't answer questions about what a file says. That is planned.
 
 ## Architecture
 
@@ -100,6 +100,55 @@ Google Drive is optional: local-folder search works without it. When enabled, Si
 For a Drive query, Sift uses MCP's `search_files` tool. It starts with a focused all-terms search and broadens to an any-term search if needed. Returned Drive metadata and snippets are normalized and ranked alongside local matches, and the original file opens in Drive. This is a live search connection—not a second local copy of your Drive.
 
 Connect the Google account you want Sift to search. Google authorization is separate from Sift sign-in; Sources shows the connected Google email and whether it matches the email used for Sift. Sift requests read-only Drive access, not Gmail inbox access. Disconnecting revokes Sift's Drive authorization and removes its local token.
+
+## Search quality
+
+Sift is measured on 50 labelled queries over 59 made-up student files: 40 that have a correct file, and 10 for files that don't exist. The same queries run through each search mode, so the table shows what each stage adds.
+
+<!-- eval-results:start -->
+All 40 queries with an answer, plus 10 with none:
+
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vector only | 87.5% | 95.0% | 0.921 | 0.940 | 0 of 10 | 9.7 | 11 / 14 ms |
+| Keyword only | 65.0% | 82.5% | 0.726 | 0.762 | 2 of 10 | 5.8 | 1 / 1 ms |
+| Hybrid (vector + keyword) | 85.0% | 95.0% | 0.899 | 0.923 | 0 of 10 | 9.7 | 13 / 15 ms |
+| Hybrid + file names + reranking | 92.5% | 97.5% | 0.942 | 0.950 | 0 of 10 | 9.7 | 1622 / 2336 ms |
+| Sift as shipped (adds the score cutoff) | 90.0% | 95.0% | 0.917 | 0.925 | 7 of 10 | 2.1 | 1630 / 1944 ms |
+
+Only the 15 held-out queries, which are not used for tuning:
+
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vector only | 100.0% | 100.0% | 1.000 | 1.000 | 0 of 3 | 9.7 | 11 / 12 ms |
+| Keyword only | 75.0% | 91.7% | 0.833 | 0.855 | 0 of 3 | 5.7 | 1 / 1 ms |
+| Hybrid (vector + keyword) | 91.7% | 91.7% | 0.927 | 0.943 | 0 of 3 | 9.7 | 13 / 22 ms |
+| Hybrid + file names + reranking | 91.7% | 91.7% | 0.917 | 0.917 | 0 of 3 | 9.7 | 1678 / 2022 ms |
+| Sift as shipped (adds the score cutoff) | 91.7% | 91.7% | 0.917 | 0.917 | 1 of 3 | 1.8 | 1615 / 1757 ms |
+
+"Files returned" is the average number of files a query brings back, 10 at most.
+
+Measured on 2026-12-24 with 59 files on Windows, 8 CPU threads. Indexing took 3.4 s.
+<!-- eval-results:end -->
+
+Recall@5 is the share of queries whose correct file is in the first five results. MRR@10 and nDCG@10 also reward putting it nearer the top. "Rejected" counts queries for files that don't exist where Sift correctly returned nothing.
+
+**What the numbers show**
+
+- **Search by meaning does most of the finding.** On its own it already puts the right file in the top five for 38 of 40 queries, far ahead of keyword search. On this small set, the full pipeline finds no more files than that.
+- **Reranking and the cutoff make the list trustworthy.** Without them, every search returns about ten files, even when the right answer is "nothing". With them, Sift returns two on average, and nothing for 7 of the 10 files that don't exist.
+- **That costs time.** Reranking takes about 1.6 seconds of each search on this computer. The other steps take about 15 ms.
+- **Measuring found a real bug.** The first cutoff (0) hid correct answers: only 21 of 40 right files reached the top five. A sweep of cutoffs on the 35 development queries (`eval.tune`) led to -10, which brought that to 38 of 40. Reranking 30 chunks instead of 60 cut a typical search from 2.5 to 1.6 seconds.
+
+With only 40 answerable queries, a difference of one or two files between modes may be chance.
+
+To reproduce this, set up the backend as described below, then run this from the `backend` directory:
+
+```powershell
+..\.venv\Scripts\python.exe -m eval.search --update-readme
+```
+
+It uses its own database and needs no API key. How the queries were chosen, and what this test can't tell you, is in [`backend/eval/README.md`](backend/eval/README.md).
 
 ## Privacy and deployment model
 

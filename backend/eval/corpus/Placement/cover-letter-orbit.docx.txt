@@ -1,0 +1,8 @@
+Dear Hiring Team at Orbit Payments,
+
+I am applying for the Graduate Software Engineer role. During my internship I built a returns dashboard with React and a Java backend, and cut the time to approve a refund from two days to a few hours.
+Payments interest me because small mistakes matter: a retry must never charge a customer twice.
+I would enjoy working on reliable services and learning from your platform team.
+
+Regards,
+Aarohi

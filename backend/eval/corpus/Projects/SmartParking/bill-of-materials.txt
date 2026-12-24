@@ -1,0 +1,10 @@
+Smart parking parts list
+
+ESP32 dev board x 4      Rs 1,720
+HC-SR04 ultrasonic x 12  Rs 1,080
+5V 3A power adapter x 2  Rs 560
+Jumper wires, breadboard Rs 390
+Acrylic model base       Rs 850
+Total                    Rs 4,600
+
+Split between four members: Rs 1,150 each. Rohan has not paid yet.

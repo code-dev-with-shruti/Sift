@@ -59,8 +59,12 @@ class SearchRelevanceTests(unittest.TestCase):
         with patch.object(search, "get_reranker", return_value=reranker):
             results = search.rerank("give me the HIV_AIDS ppt", candidates)
 
-        relevant = search.select_relevant_candidates(results, search.SEARCH_MIN_SCORE)
+        relevant = search.select_relevant_candidates(results, min_score=0.0)
         self.assertEqual([result["filename"] for result in relevant], ["HIV_AIDS.pptx"])
+
+    def test_the_cutoff_keeps_weak_matches_and_drops_unrelated_files(self):
+        candidates = [{"rerank_score": -8.5}, {"rerank_score": -11.2}]
+        self.assertEqual(search.select_relevant_candidates(candidates, search.SEARCH_MIN_SCORE), candidates[:1])
 
     def test_a_query_can_name_a_file_in_many_ways(self):
         for query in (

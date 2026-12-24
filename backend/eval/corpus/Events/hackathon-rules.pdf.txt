@@ -1,0 +1,6 @@
+Code for Good hackathon: rulebook
+
+Teams of two to four. Every member must be a registered student.
+The build window is 24 hours. Code written before the start is not allowed, but open source libraries are fine.
+Judging: usefulness 40, technical depth 30, design 20, presentation 10.
+Submit a repository link and a three minute video before the deadline. Late submissions lose ten points per hour.
