@@ -4,6 +4,10 @@
 
 Sift helps students and professionals find files by describing what they remember inside them. Search for an idea, a piece of code, or a detail from a document—without knowing its exact name or where it was saved.
 
+[![CI](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/code-dev-with-shruti/Sift/actions/workflows/ci.yml)
+
+![Sift's search page, asking "What are you looking for?"](docs/screenshots/workspace.png)
+
 ## The problem Sift solves
 
 You remember *what the file was about*, but not its name. It might be a Java assignment buried several folders below Desktop, a presentation from last semester, or a PDF with the information you need. Opening folders and guessing filenames takes time.
@@ -11,6 +15,28 @@ You remember *what the file was about*, but not its name. It might be a Java ass
 Sift searches inside supported files in the folders you choose and brings the most relevant matches to the top.
 
 > **For example:** Select your `Desktop` folder, then ask, “Find the Java file that calculates a student's average marks.” Sift can search Java source files inside `Desktop\Java\Assignments\...` and show a useful match—even if you never knew the file was called `GradeCalculator.java`.
+
+## What's built
+
+- **Search by meaning, by keyword and by file name.** The three are combined, then a reranking model puts the best matches first. Weak matches are dropped, so Sift can say it found nothing.
+- **Local folders and Google Drive in one search.** Drive is connected through MCP and is optional.
+- **Short summaries and follow-ups.** When several files match, each local one gets a short AI summary. You can also ask for "a detailed summary of the second one".
+- **Guardrails around the AI model.** Private details are masked, and confidential files are never sent. Both are [tested on invented documents](#guardrails-for-private-information).
+- **Separate accounts.** The backend checks every request, and each account sees only its own files, chats and Drive.
+- **An index that stays current.** Indexing again picks up changed files and forgets deleted ones.
+- **Automated checks.** Every pull request runs the backend tests on Windows, the database tests on real PostgreSQL, and the frontend lint and build.
+
+**Not built yet:** Sift finds and summarizes files, but it doesn't answer questions about what a file says. That is planned, along with published search-quality scores.
+
+## Architecture
+
+![Sift's architecture. Files are extracted, split, embedded and stored in PostgreSQL on your computer. A LangGraph planner sends each message to search or to a follow-up, and every AI call passes through the guardrails before it reaches Groq.](docs/architecture.png)
+
+- **Indexing** (top row) runs when you choose **Index folders**.
+- **Searching** (second row) runs for each message. The planner is one LangGraph workflow that sends the message down a single path.
+- **The guardrails** (yellow) are the only way to reach the AI model.
+
+The diagram is also available as [an editable SVG](docs/architecture.svg).
 
 ## How it works
 
@@ -64,6 +90,8 @@ Sift is designed to retrieve the right file and show the relevant excerpt—not 
 ### Folders on this computer
 
 Sift does not automatically scan the whole computer. You choose the folders, start indexing, and can remove a folder from Sift later. Removing a folder from Sift does not delete it from disk.
+
+![The Sources page, with one folder indexed and Google Drive not connected](docs/screenshots/sources.png)
 
 ### Google Drive
 
@@ -208,7 +236,9 @@ Set `DRIVE_ENABLED=true` in `backend\.env` and place your Google OAuth Desktop c
 - React frontend (`frontend/`), developed and served locally with Vite (Node.js/npm provide frontend tooling; the backend is Python/FastAPI)
 - FastAPI and LangGraph backend (`backend/`)
 - PostgreSQL with `pgvector`
-- Sentence Transformers for local embeddings and reranking by default
+- Sentence Transformers for local embeddings (`all-MiniLM-L6-v2`) and reranking (`ms-marco-MiniLM-L-6-v2`) by default
+- Microsoft Presidio, plus Sift's own rules, for masking private details
+- Supabase for email and password sign-in
 - Groq for LLM-generated summaries by default; providers are configurable
 - Google Drive MCP integration to search Drive alongside local results
 
