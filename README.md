@@ -108,25 +108,27 @@ Sift is measured on 50 labelled queries over 59 made-up student files: 40 that h
 <!-- eval-results:start -->
 All 40 queries with an answer, plus 10 with none:
 
-| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | p50 / p95 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Vector only | not measured yet | | | | | |
-| Keyword only | 65.0% | 80.0% | 0.729 | 0.764 | 2 of 10 | 1 / 1 ms |
-| Hybrid (vector + keyword) | not measured yet | | | | | |
-| Hybrid + file names + reranking | not measured yet | | | | | |
-| Sift as shipped (adds the score cutoff) | not measured yet | | | | | |
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vector only | 87.5% | 95.0% | 0.921 | 0.940 | 0 of 10 | 9.7 | 11 / 14 ms |
+| Keyword only | 65.0% | 82.5% | 0.726 | 0.762 | 2 of 10 | 5.8 | 1 / 1 ms |
+| Hybrid (vector + keyword) | 85.0% | 95.0% | 0.899 | 0.923 | 0 of 10 | 9.7 | 13 / 15 ms |
+| Hybrid + file names + reranking | 92.5% | 97.5% | 0.942 | 0.950 | 0 of 10 | 9.7 | 1622 / 2336 ms |
+| Sift as shipped (adds the score cutoff) | 90.0% | 95.0% | 0.917 | 0.925 | 7 of 10 | 2.1 | 1630 / 1944 ms |
 
 Only the 15 held-out queries, which are not used for tuning:
 
-| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | p50 / p95 |
-| --- | --- | --- | --- | --- | --- | --- |
-| Vector only | not measured yet | | | | | |
-| Keyword only | 75.0% | 91.7% | 0.833 | 0.855 | 0 of 3 | 1 / 1 ms |
-| Hybrid (vector + keyword) | not measured yet | | | | | |
-| Hybrid + file names + reranking | not measured yet | | | | | |
-| Sift as shipped (adds the score cutoff) | not measured yet | | | | | |
+| Search mode | Recall@1 | Recall@5 | MRR@10 | nDCG@10 | No-answer queries rejected | Files returned | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vector only | 100.0% | 100.0% | 1.000 | 1.000 | 0 of 3 | 9.7 | 11 / 12 ms |
+| Keyword only | 75.0% | 91.7% | 0.833 | 0.855 | 0 of 3 | 5.7 | 1 / 1 ms |
+| Hybrid (vector + keyword) | 91.7% | 91.7% | 0.927 | 0.943 | 0 of 3 | 9.7 | 13 / 22 ms |
+| Hybrid + file names + reranking | 91.7% | 91.7% | 0.917 | 0.917 | 0 of 3 | 9.7 | 1678 / 2022 ms |
+| Sift as shipped (adds the score cutoff) | 91.7% | 91.7% | 0.917 | 0.917 | 1 of 3 | 1.8 | 1615 / 1757 ms |
 
-Measured on 2026-12-23 with 59 files on Linux, 4 CPU threads.
+"Files returned" is the average number of files a query brings back, 10 at most.
+
+Measured on 2026-12-24 with 59 files on Windows, 8 CPU threads. Indexing took 3.4 s.
 <!-- eval-results:end -->
 
 Recall@5 is the share of queries whose correct file is in the first five results. MRR@10 and nDCG@10 also reward putting it nearer the top. "Rejected" counts queries for files that don't exist where Sift correctly returned nothing.

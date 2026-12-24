@@ -1,27 +1,88 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "setup": {
     "files": 59,
-    "machine": "Linux, 4 CPU threads",
-    "indexing": "",
-    "embedding_model": null,
-    "rerank_model": null,
-    "min_score": 0.0
+    "machine": "Windows, 8 CPU threads",
+    "indexing": " Indexing took 3.4 s.",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "min_score": -10.0
   },
   "all": {
+    "vector": {
+      "recall@1": 0.875,
+      "recall@5": 0.95,
+      "mrr@10": 0.9208333333333332,
+      "ndcg@10": 0.9401300908732605,
+      "no_answer_rejected": 0,
+      "no_answer_total": 10,
+      "answerable_total": 40,
+      "files_returned": 9.72,
+      "p50_ms": 11.2,
+      "p95_ms": 13.6
+    },
     "keyword": {
       "recall@1": 0.65,
-      "recall@5": 0.8,
-      "mrr@10": 0.7285714285714285,
-      "ndcg@10": 0.7637397103208868,
+      "recall@5": 0.825,
+      "mrr@10": 0.726279761904762,
+      "ndcg@10": 0.7622511647428207,
       "no_answer_rejected": 2,
       "no_answer_total": 10,
       "answerable_total": 40,
-      "p50_ms": 0.9,
-      "p95_ms": 1.4
+      "files_returned": 5.76,
+      "p50_ms": 0.8,
+      "p95_ms": 1.3
+    },
+    "hybrid": {
+      "recall@1": 0.85,
+      "recall@5": 0.95,
+      "mrr@10": 0.8989583333333332,
+      "ndcg@10": 0.9233382892759167,
+      "no_answer_rejected": 0,
+      "no_answer_total": 10,
+      "answerable_total": 40,
+      "files_returned": 9.72,
+      "p50_ms": 13.1,
+      "p95_ms": 15.0
+    },
+    "rerank": {
+      "recall@1": 0.925,
+      "recall@5": 0.975,
+      "mrr@10": 0.9416666666666667,
+      "ndcg@10": 0.95,
+      "no_answer_rejected": 0,
+      "no_answer_total": 10,
+      "answerable_total": 40,
+      "files_returned": 9.72,
+      "p50_ms": 1621.9,
+      "p95_ms": 2336.3
+    },
+    "sift": {
+      "recall@1": 0.9,
+      "recall@5": 0.95,
+      "mrr@10": 0.9166666666666666,
+      "ndcg@10": 0.925,
+      "no_answer_rejected": 7,
+      "no_answer_total": 10,
+      "answerable_total": 40,
+      "files_returned": 2.14,
+      "p50_ms": 1630.0,
+      "p95_ms": 1943.9
     }
   },
   "holdout": {
+    "vector": {
+      "recall@1": 1.0,
+      "recall@5": 1.0,
+      "mrr@10": 1.0,
+      "ndcg@10": 1.0,
+      "no_answer_rejected": 0,
+      "no_answer_total": 3,
+      "answerable_total": 12,
+      "files_returned": 9.666666666666666,
+      "p50_ms": 11.1,
+      "p95_ms": 12.2
+    },
     "keyword": {
       "recall@1": 0.75,
       "recall@5": 0.9166666666666666,
@@ -30,8 +91,45 @@
       "no_answer_rejected": 0,
       "no_answer_total": 3,
       "answerable_total": 12,
-      "p50_ms": 0.9,
-      "p95_ms": 1.2
+      "files_returned": 5.733333333333333,
+      "p50_ms": 0.8,
+      "p95_ms": 1.4
+    },
+    "hybrid": {
+      "recall@1": 0.9166666666666666,
+      "recall@5": 0.9166666666666666,
+      "mrr@10": 0.9270833333333334,
+      "ndcg@10": 0.9429554063988107,
+      "no_answer_rejected": 0,
+      "no_answer_total": 3,
+      "answerable_total": 12,
+      "files_returned": 9.666666666666666,
+      "p50_ms": 13.3,
+      "p95_ms": 22.4
+    },
+    "rerank": {
+      "recall@1": 0.9166666666666666,
+      "recall@5": 0.9166666666666666,
+      "mrr@10": 0.9166666666666666,
+      "ndcg@10": 0.9166666666666666,
+      "no_answer_rejected": 0,
+      "no_answer_total": 3,
+      "answerable_total": 12,
+      "files_returned": 9.666666666666666,
+      "p50_ms": 1677.7,
+      "p95_ms": 2022.3
+    },
+    "sift": {
+      "recall@1": 0.9166666666666666,
+      "recall@5": 0.9166666666666666,
+      "mrr@10": 0.9166666666666666,
+      "ndcg@10": 0.9166666666666666,
+      "no_answer_rejected": 1,
+      "no_answer_total": 3,
+      "answerable_total": 12,
+      "files_returned": 1.8,
+      "p50_ms": 1614.8,
+      "p95_ms": 1757.0
     }
   },
   "queries": [
@@ -42,8 +140,35 @@
         "Java/Assignments/GradeCalculator.java"
       ],
       "results": {
+        "vector": {
+          "ms": 12.5,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Placement/resume-2026.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/aptitude-formulas.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/scholarship-form-checklist.txt",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            0.584,
+            0.389,
+            0.387,
+            0.356,
+            0.284,
+            0.264,
+            0.256,
+            0.239,
+            0.239,
+            0.235
+          ]
+        },
         "keyword": {
-          "ms": 1.5,
+          "ms": 0.9,
           "top10": [
             "Java/Assignments/GradeCalculator.java",
             "Placement/aptitude-formulas.txt",
@@ -55,6 +180,85 @@
             "Events/hackathon-rules.pdf",
             "Notes/git-cheatsheet.md",
             "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.034,
+            0.024,
+            0.024,
+            0.015,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 12.6,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Placement/aptitude-formulas.txt",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx",
+            "Events/hackathon-rules.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/SmartParking/README.md",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.034,
+            0.024,
+            0.012,
+            0.024,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.387
+          ]
+        },
+        "rerank": {
+          "ms": 4374.0,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/LibraryManager.java",
+            "Placement/aptitude-formulas.txt",
+            "Placement/resume-2026.docx",
+            "Projects/ExpenseSplitter/README.md",
+            "College/scholarship-form-checklist.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.129,
+            -8.934,
+            -8.962,
+            -10.769,
+            -11.02,
+            -11.079,
+            -11.159,
+            -11.203,
+            -11.215,
+            -11.285
+          ]
+        },
+        "sift": {
+          "ms": 1805.8,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            0.129,
+            -8.934,
+            -8.962
           ]
         }
       }
@@ -66,8 +270,35 @@
         "Java/Assignments/LibraryManager.java"
       ],
       "results": {
+        "vector": {
+          "ms": 10.3,
+          "top10": [
+            "Java/Assignments/LibraryManager.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "College/hostel-rules.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Events/hackathon-rules.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.477,
+            0.288,
+            0.288,
+            0.266,
+            0.256,
+            0.249,
+            0.244,
+            0.23,
+            0.228,
+            0.219
+          ]
+        },
         "keyword": {
-          "ms": 1.2,
+          "ms": 1.0,
           "top10": [
             "Events/hackathon-rules.pdf",
             "Java/Assignments/LibraryManager.java",
@@ -79,6 +310,93 @@
             "Notes/book-deep-work.md",
             "Notes/docker-basics.md",
             "Personal/Travel/goa-itinerary.docx"
+          ],
+          "scores": [
+            0.028,
+            0.023,
+            0.02,
+            0.012,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009
+          ]
+        },
+        "hybrid": {
+          "ms": 16.4,
+          "top10": [
+            "Java/Assignments/LibraryManager.java",
+            "Events/hackathon-rules.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/hostel-rules.docx",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester6/compiler-design-notes.md"
+          ],
+          "scores": [
+            0.023,
+            0.028,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.012
+          ]
+        },
+        "rerank": {
+          "ms": 1676.2,
+          "top10": [
+            "Java/Assignments/LibraryManager.java",
+            "Events/hackathon-rules.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "College/hostel-rules.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            -0.703,
+            -6.998,
+            -8.73,
+            -8.817,
+            -8.856,
+            -8.868,
+            -8.916,
+            -10.75,
+            -10.987,
+            -11.068
+          ]
+        },
+        "sift": {
+          "ms": 1701.5,
+          "top10": [
+            "Java/Assignments/LibraryManager.java",
+            "Events/hackathon-rules.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ReverseLinkedList.java"
+          ],
+          "scores": [
+            -0.703,
+            -6.998,
+            -8.73,
+            -8.817,
+            -8.856,
+            -8.868,
+            -8.916
           ]
         }
       }
@@ -90,6 +408,33 @@
         "Java/Assignments/AttendanceTracker.java"
       ],
       "results": {
+        "vector": {
+          "ms": 11.0,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/internship-report.docx",
+            "College/scholarship-form-checklist.txt",
+            "College/hostel-rules.docx",
+            "Placement/campus-drive-schedule.pptx",
+            "College/fee-receipt-sem6.pdf",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.402,
+            0.398,
+            0.394,
+            0.319,
+            0.297,
+            0.273,
+            0.247,
+            0.242,
+            0.238,
+            0.224
+          ]
+        },
         "keyword": {
           "ms": 1.1,
           "top10": [
@@ -103,6 +448,81 @@
             "Events/hackathon-rules.pdf",
             "Events/sponsorship-email-draft.txt",
             "Java/Assignments/GradeCalculator.java"
+          ],
+          "scores": [
+            0.042,
+            0.03,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 14.7,
+          "top10": [
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/hostel-rules.docx",
+            "Java/Practice/oops-notes.md",
+            "Java/Assignments/BankAccount.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Events/hackathon-rules.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "Java/Assignments/StudentRecord.java",
+            "Events/sponsorship-email-draft.txt"
+          ],
+          "scores": [
+            0.042,
+            0.012,
+            0.015,
+            0.03,
+            0.015,
+            0.012,
+            0.012,
+            0.015,
+            0.012,
+            0.012
+          ]
+        },
+        "rerank": {
+          "ms": 1599.4,
+          "top10": [
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Events/hackathon-rules.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Java/Practice/oops-notes.md",
+            "College/hostel-rules.docx",
+            "Placement/interview-experience-orbit.md",
+            "Events/sponsorship-email-draft.txt",
+            "Java/Assignments/BankAccount.java"
+          ],
+          "scores": [
+            -6.627,
+            -10.198,
+            -10.522,
+            -10.724,
+            -11.091,
+            -11.098,
+            -11.145,
+            -11.151,
+            -11.157,
+            -11.167
+          ]
+        },
+        "sift": {
+          "ms": 1778.1,
+          "top10": [
+            "Java/Assignments/AttendanceTracker.java"
+          ],
+          "scores": [
+            -6.627
           ]
         }
       }
@@ -114,8 +534,35 @@
         "Java/Assignments/BankAccount.java"
       ],
       "results": {
+        "vector": {
+          "ms": 12.1,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Practice/oops-notes.md",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/StudentRecord.java",
+            "Projects/ExpenseSplitter/README.md"
+          ],
+          "scores": [
+            0.579,
+            0.5,
+            0.452,
+            0.449,
+            0.368,
+            0.356,
+            0.353,
+            0.349,
+            0.343,
+            0.327
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 2.4,
           "top10": [
             "Java/Practice/oops-notes.md",
             "Java/Assignments/BankAccount.java",
@@ -127,6 +574,99 @@
             "College/Semester5/cn-osi-model.pptx",
             "College/Semester6/ml-assignment-2.docx",
             "Java/Assignments/AttendanceTracker.java"
+          ],
+          "scores": [
+            0.027,
+            0.026,
+            0.023,
+            0.02,
+            0.02,
+            0.014,
+            0.013,
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        "hybrid": {
+          "ms": 13.9,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/oops-notes.md",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/StudentRecord.java",
+            "Java/Practice/ReverseLinkedList.java"
+          ],
+          "scores": [
+            0.026,
+            0.02,
+            0.027,
+            0.023,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.013
+          ]
+        },
+        "rerank": {
+          "ms": 1560.9,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Assignments/MatrixOps.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Practice/GraphBfs.java"
+          ],
+          "scores": [
+            1.448,
+            -3.844,
+            -3.874,
+            -4.219,
+            -4.342,
+            -4.753,
+            -4.756,
+            -5.297,
+            -5.807,
+            -5.879
+          ]
+        },
+        "sift": {
+          "ms": 1887.9,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Assignments/MatrixOps.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Practice/GraphBfs.java"
+          ],
+          "scores": [
+            1.448,
+            -3.844,
+            -3.874,
+            -4.219,
+            -4.342,
+            -4.753,
+            -4.756,
+            -5.297,
+            -5.807,
+            -5.879
           ]
         }
       }
@@ -138,15 +678,108 @@
         "Java/Practice/ReverseLinkedList.java"
       ],
       "results": {
+        "vector": {
+          "ms": 10.2,
+          "top10": [
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/GraphBfs.java",
+            "Java/Assignments/MatrixOps.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/StudentRecord.java",
+            "College/Semester5/cn-osi-model.pptx",
+            "Notes/git-cheatsheet.md",
+            "Projects/ExpenseSplitter/README.md",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            0.51,
+            0.28,
+            0.195,
+            0.154,
+            0.15,
+            0.142,
+            0.129,
+            0.122,
+            0.116,
+            0.114
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 1.1,
           "top10": [
             "Java/Practice/ReverseLinkedList.java",
             "Notes/english-vocabulary.txt",
             "Placement/aptitude-formulas.txt",
             "Placement/internship-report.docx",
             "Projects/SmartParking/README.md"
+          ],
+          "scores": [
+            0.023,
+            0.015,
+            0.015,
+            0.015,
+            0.015
           ]
+        },
+        "hybrid": {
+          "ms": 11.1,
+          "top10": [
+            "Java/Practice/ReverseLinkedList.java",
+            "Placement/aptitude-formulas.txt",
+            "Projects/SmartParking/README.md",
+            "Java/Practice/GraphBfs.java",
+            "Notes/english-vocabulary.txt",
+            "Java/Assignments/MatrixOps.java",
+            "Java/Practice/BinarySearch.java",
+            "Placement/internship-report.docx",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/StudentRecord.java"
+          ],
+          "scores": [
+            0.023,
+            0.015,
+            0.015,
+            0.28,
+            0.015,
+            0.195,
+            0.154,
+            0.015,
+            0.15,
+            0.142
+          ]
+        },
+        "rerank": {
+          "ms": 1759.0,
+          "top10": [
+            "Java/Practice/ReverseLinkedList.java",
+            "Personal/recipes/masala-khichdi.md",
+            "Projects/SmartParking/README.md",
+            "Events/hackathon-rules.pdf",
+            "College/Semester6/compiler-design-notes.md",
+            "Java/Assignments/LibraryManager.java",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            -10.597,
+            -11.155,
+            -11.191,
+            -11.348,
+            -11.354,
+            -11.362,
+            -11.372,
+            -11.373,
+            -11.373,
+            -11.379
+          ]
+        },
+        "sift": {
+          "ms": 1642.9,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -157,20 +790,118 @@
         "Java/Practice/LRUCache.java"
       ],
       "results": {
+        "vector": {
+          "ms": 11.6,
+          "top10": [
+            "Java/Practice/LRUCache.java",
+            "Notes/docker-basics.md",
+            "Placement/system-design-basics.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Placement/internship-report.docx",
+            "Notes/git-cheatsheet.md",
+            "Notes/book-deep-work.md",
+            "Java/Practice/ProducerConsumer.java",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            0.341,
+            0.264,
+            0.22,
+            0.211,
+            0.207,
+            0.2,
+            0.191,
+            0.187,
+            0.184,
+            0.18
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 0.8,
           "top10": [
             "Java/Practice/ProducerConsumer.java",
             "Projects/SmartParking/ParkingLot.java",
             "Java/Assignments/BankAccount.java",
             "Placement/internship-report.docx",
-            "College/Semester5/dbms-unit3-normalization.pdf",
             "College/hostel-rules.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
             "Notes/docker-basics.md",
             "Placement/system-design-basics.md",
             "Projects/SmartParking/project-report.docx",
             "Projects/WeatherApp/notes.md"
+          ],
+          "scores": [
+            0.023,
+            0.017,
+            0.012,
+            0.012,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009
           ]
+        },
+        "hybrid": {
+          "ms": 14.8,
+          "top10": [
+            "Notes/docker-basics.md",
+            "Java/Practice/ProducerConsumer.java",
+            "Placement/internship-report.docx",
+            "Placement/system-design-basics.md",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/WeatherApp/notes.md",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/BankAccount.java",
+            "College/Semester5/os-scheduling-notes.docx"
+          ],
+          "scores": [
+            0.009,
+            0.023,
+            0.012,
+            0.009,
+            0.009,
+            0.017,
+            0.009,
+            0.341,
+            0.012,
+            0.211
+          ]
+        },
+        "rerank": {
+          "ms": 1976.5,
+          "top10": [
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Notes/docker-basics.md",
+            "Placement/system-design-basics.md",
+            "Java/Assignments/BankAccount.java",
+            "Placement/internship-report.docx",
+            "College/hostel-rules.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/WeatherApp/notes.md",
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            -10.76,
+            -11.163,
+            -11.221,
+            -11.268,
+            -11.374,
+            -11.386,
+            -11.397,
+            -11.401,
+            -11.403,
+            -11.448
+          ]
+        },
+        "sift": {
+          "ms": 1740.0,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -181,8 +912,35 @@
         "Java/Practice/ProducerConsumer.java"
       ],
       "results": {
+        "vector": {
+          "ms": 12.3,
+          "top10": [
+            "Java/Practice/ProducerConsumer.java",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/system-design-basics.md",
+            "Java/Assignments/BankAccount.java",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Java/Assignments/GradeCalculator.java"
+          ],
+          "scores": [
+            0.432,
+            0.276,
+            0.239,
+            0.211,
+            0.21,
+            0.208,
+            0.206,
+            0.19,
+            0.144,
+            0.14
+          ]
+        },
         "keyword": {
-          "ms": 1.5,
+          "ms": 0.9,
           "top10": [
             "Projects/SmartParking/project-report.docx",
             "Placement/internship-report.docx",
@@ -190,10 +948,87 @@
             "Personal/recipes/masala-khichdi.md",
             "College/Semester6/compiler-design-notes.md",
             "Personal/Finance/monthly-budget.txt",
-            "Projects/ExpenseSplitter/README.md",
             "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/ExpenseSplitter/README.md",
             "College/Semester5/os-scheduling-notes.docx",
             "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            0.047,
+            0.034,
+            0.022,
+            0.02,
+            0.017,
+            0.017,
+            0.017,
+            0.017,
+            0.012,
+            0.011
+          ]
+        },
+        "hybrid": {
+          "ms": 14.1,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Placement/system-design-basics.md",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Java/Practice/oops-notes.md"
+          ],
+          "scores": [
+            0.034,
+            0.012,
+            0.009,
+            0.029,
+            0.017,
+            0.017,
+            0.022,
+            0.009,
+            0.011,
+            0.011
+          ]
+        },
+        "rerank": {
+          "ms": 1561.6,
+          "top10": [
+            "Java/Practice/ProducerConsumer.java",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/system-design-basics.md",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            -8.747,
+            -9.338,
+            -10.018,
+            -10.093,
+            -10.489,
+            -10.762,
+            -11.056,
+            -11.149,
+            -11.155,
+            -11.201
+          ]
+        },
+        "sift": {
+          "ms": 1742.7,
+          "top10": [
+            "Java/Practice/ProducerConsumer.java",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            -8.747,
+            -9.338
           ]
         }
       }
@@ -205,8 +1040,35 @@
         "College/Semester5/dbms-unit3-normalization.pdf"
       ],
       "results": {
+        "vector": {
+          "ms": 10.0,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/system-design-basics.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/MatrixOps.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Notes/book-deep-work.md"
+          ],
+          "scores": [
+            0.341,
+            0.261,
+            0.258,
+            0.242,
+            0.227,
+            0.215,
+            0.21,
+            0.193,
+            0.168,
+            0.15
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 0.8,
           "top10": [
             "College/Semester5/dbms-unit3-normalization.pdf",
             "Placement/internship-report.docx",
@@ -218,6 +1080,87 @@
             "Notes/book-deep-work.md",
             "Notes/docker-basics.md",
             "Placement/interview-experience-orbit.md"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        "hybrid": {
+          "ms": 11.5,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Notes/book-deep-work.md",
+            "College/Semester6/compiler-design-notes.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Java/Practice/oops-notes.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/ExpenseSplitter/README.md"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.261
+          ]
+        },
+        "rerank": {
+          "ms": 1835.4,
+          "top10": [
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "Java/Practice/oops-notes.md",
+            "College/Semester6/compiler-design-notes.md",
+            "Notes/book-deep-work.md",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            -7.2,
+            -8.535,
+            -9.165,
+            -9.655,
+            -10.456,
+            -10.686,
+            -10.935,
+            -11.102,
+            -11.127,
+            -11.23
+          ]
+        },
+        "sift": {
+          "ms": 1825.4,
+          "top10": [
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/ExpenseSplitter/README.md"
+          ],
+          "scores": [
+            -7.2,
+            -8.535,
+            -9.165,
+            -9.655
           ]
         }
       }
@@ -229,8 +1172,35 @@
         "College/Semester5/os-scheduling-notes.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 9.9,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "Notes/book-deep-work.md",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/system-design-basics.md",
+            "Placement/cover-letter-orbit.docx",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/BinarySearch.java"
+          ],
+          "scores": [
+            0.435,
+            0.34,
+            0.277,
+            0.262,
+            0.251,
+            0.205,
+            0.203,
+            0.159,
+            0.154,
+            0.148
+          ]
+        },
         "keyword": {
-          "ms": 1.1,
+          "ms": 0.8,
           "top10": [
             "College/Semester5/os-scheduling-notes.docx",
             "Placement/internship-report.docx",
@@ -242,6 +1212,85 @@
             "Java/Assignments/LibraryManager.java",
             "Projects/SmartParking/ParkingLot.java",
             "College/hostel-rules.docx"
+          ],
+          "scores": [
+            0.043,
+            0.023,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.009,
+            0.009,
+            0.009,
+            0.008
+          ]
+        },
+        "hybrid": {
+          "ms": 12.5,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "Notes/book-deep-work.md",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            0.043,
+            0.015,
+            0.023,
+            0.01,
+            0.009,
+            0.262,
+            0.251,
+            0.015,
+            0.015,
+            0.203
+          ]
+        },
+        "rerank": {
+          "ms": 1766.8,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Notes/book-deep-work.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/system-design-basics.md",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Events/sponsorship-email-draft.txt",
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            3.036,
+            -9.497,
+            -9.875,
+            -10.319,
+            -11.252,
+            -11.279,
+            -11.355,
+            -11.38,
+            -11.4,
+            -11.414
+          ]
+        },
+        "sift": {
+          "ms": 1717.8,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            3.036,
+            -9.497,
+            -9.875
           ]
         }
       }
@@ -253,12 +1302,111 @@
         "College/Semester6/exam-timetable-may.pdf"
       ],
       "results": {
-        "keyword": {
-          "ms": 0.9,
+        "vector": {
+          "ms": 11.2,
           "top10": [
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/scholarship-form-checklist.txt",
+            "Placement/internship-report.docx",
+            "Events/farewell-speech.txt",
+            "College/hostel-rules.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/offer-letter-nimbus.pdf"
+          ],
+          "scores": [
+            0.544,
+            0.527,
+            0.324,
+            0.321,
+            0.309,
+            0.301,
+            0.27,
+            0.265,
+            0.248,
+            0.214
+          ]
+        },
+        "keyword": {
+          "ms": 0.7,
+          "top10": [
+            "College/scholarship-form-checklist.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 11.4,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/scholarship-form-checklist.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Events/farewell-speech.txt",
+            "College/hostel-rules.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/offer-letter-nimbus.pdf"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.02,
+            0.324,
+            0.309,
+            0.301,
+            0.27,
+            0.265,
+            0.248,
+            0.214
+          ]
+        },
+        "rerank": {
+          "ms": 1652.2,
+          "top10": [
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Events/techfest-plan.pptx",
+            "Personal/Travel/goa-itinerary.docx",
+            "College/fee-receipt-sem6.pdf",
+            "College/hostel-rules.docx"
+          ],
+          "scores": [
+            3.566,
+            -1.783,
+            -9.682,
+            -10.752,
+            -11.027,
+            -11.058,
+            -11.122,
+            -11.133,
+            -11.149,
+            -11.152
+          ]
+        },
+        "sift": {
+          "ms": 1781.0,
+          "top10": [
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
             "College/scholarship-form-checklist.txt"
+          ],
+          "scores": [
+            3.566,
+            -1.783,
+            -9.682
           ]
         }
       }
@@ -270,6 +1418,33 @@
         "College/Semester6/infosec-cryptography.pptx"
       ],
       "results": {
+        "vector": {
+          "ms": 9.7,
+          "top10": [
+            "College/Semester6/infosec-cryptography.pptx",
+            "Placement/campus-drive-schedule.pptx",
+            "Events/techfest-plan.pptx",
+            "Java/Practice/oops-notes.md",
+            "College/Semester5/cn-osi-model.pptx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Placement/interview-experience-orbit.md",
+            "Events/hackathon-rules.pdf"
+          ],
+          "scores": [
+            0.588,
+            0.257,
+            0.237,
+            0.234,
+            0.219,
+            0.199,
+            0.19,
+            0.183,
+            0.145,
+            0.139
+          ]
+        },
         "keyword": {
           "ms": 0.9,
           "top10": [
@@ -283,6 +1458,89 @@
             "Java/Practice/LRUCache.java",
             "Java/Practice/oops-notes.md",
             "College/Semester5/cn-osi-model.pptx"
+          ],
+          "scores": [
+            0.074,
+            0.042,
+            0.041,
+            0.04,
+            0.04,
+            0.037,
+            0.037,
+            0.034,
+            0.03,
+            0.022
+          ]
+        },
+        "hybrid": {
+          "ms": 11.2,
+          "top10": [
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Practice/oops-notes.md",
+            "Placement/campus-drive-schedule.pptx",
+            "Events/techfest-plan.pptx",
+            "College/Semester5/cn-osi-model.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            0.074,
+            0.03,
+            0.022,
+            0.022,
+            0.022,
+            0.041,
+            0.022,
+            0.037,
+            0.04,
+            0.034
+          ]
+        },
+        "rerank": {
+          "ms": 1631.2,
+          "top10": [
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/StudentRecord.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/oops-notes.md",
+            "Java/Assignments/BankAccount.java",
+            "Java/Assignments/LibraryManager.java",
+            "College/Semester5/cn-osi-model.pptx",
+            "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            4.328,
+            -8.049,
+            -9.025,
+            -9.754,
+            -9.996,
+            -10.017,
+            -10.017,
+            -10.171,
+            -10.258,
+            -10.655
+          ]
+        },
+        "sift": {
+          "ms": 1599.4,
+          "top10": [
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Assignments/StudentRecord.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            4.328,
+            -8.049,
+            -9.025,
+            -9.754,
+            -9.996
           ]
         }
       }
@@ -294,19 +1552,121 @@
         "College/scholarship-form-checklist.txt"
       ],
       "results": {
+        "vector": {
+          "ms": 10.4,
+          "top10": [
+            "College/scholarship-form-checklist.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/fee-receipt-sem6.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/resume-2026.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Java/Assignments/BankAccount.java",
+            "College/Semester6/infosec-cryptography.pptx",
+            "College/Semester6/exam-timetable-may.pdf"
+          ],
+          "scores": [
+            0.308,
+            0.229,
+            0.209,
+            0.162,
+            0.145,
+            0.143,
+            0.139,
+            0.127,
+            0.116,
+            0.104
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 0.8,
           "top10": [
             "Projects/SmartParking/project-report.docx",
-            "College/Semester6/compiler-design-notes.md",
             "College/hostel-rules.docx",
+            "College/Semester6/compiler-design-notes.md",
             "Events/techfest-plan.pptx",
+            "College/scholarship-form-checklist.txt",
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester5/os-scheduling-notes.docx",
             "College/Semester6/exam-timetable-may.pdf",
-            "College/scholarship-form-checklist.txt",
             "Events/sponsorship-email-draft.txt",
             "Notes/book-deep-work.md"
+          ],
+          "scores": [
+            0.023,
+            0.02,
+            0.02,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        "hybrid": {
+          "ms": 12.1,
+          "top10": [
+            "College/scholarship-form-checklist.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "Projects/ExpenseSplitter/README.md",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.02,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.023
+          ]
+        },
+        "rerank": {
+          "ms": 1633.5,
+          "top10": [
+            "College/scholarship-form-checklist.txt",
+            "Placement/internship-report.docx",
+            "Events/techfest-plan.pptx",
+            "College/hostel-rules.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "College/Semester6/compiler-design-notes.md",
+            "Events/sponsorship-email-draft.txt"
+          ],
+          "scores": [
+            -7.984,
+            -11.02,
+            -11.095,
+            -11.106,
+            -11.114,
+            -11.128,
+            -11.14,
+            -11.15,
+            -11.152,
+            -11.184
+          ]
+        },
+        "sift": {
+          "ms": 1862.6,
+          "top10": [
+            "College/scholarship-form-checklist.txt"
+          ],
+          "scores": [
+            -7.984
           ]
         }
       }
@@ -318,8 +1678,35 @@
         "College/hostel-rules.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 11.2,
+          "top10": [
+            "College/hostel-rules.docx",
+            "Placement/internship-report.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Personal/Finance/monthly-budget.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "Events/hackathon-rules.pdf"
+          ],
+          "scores": [
+            0.699,
+            0.324,
+            0.316,
+            0.293,
+            0.29,
+            0.272,
+            0.254,
+            0.243,
+            0.233,
+            0.228
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.7,
           "top10": [
             "College/Semester6/cloud-seminar-report.docx",
             "College/hostel-rules.docx",
@@ -331,6 +1718,83 @@
             "Personal/Travel/goa-itinerary.docx",
             "Placement/aptitude-formulas.txt",
             "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.046,
+            0.03,
+            0.021,
+            0.021,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 12.2,
+          "top10": [
+            "College/hostel-rules.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Events/farewell-speech.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/internship-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/hr-questions.md",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.03,
+            0.021,
+            0.015,
+            0.015,
+            0.021,
+            0.046,
+            0.015,
+            0.015,
+            0.015,
+            0.316
+          ]
+        },
+        "rerank": {
+          "ms": 1668.1,
+          "top10": [
+            "College/hostel-rules.docx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Events/farewell-speech.txt",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            3.986,
+            -5.127,
+            -10.421,
+            -10.453,
+            -10.872,
+            -10.959,
+            -11.005,
+            -11.061,
+            -11.075,
+            -11.129
+          ]
+        },
+        "sift": {
+          "ms": 1757.0,
+          "top10": [
+            "College/hostel-rules.docx",
+            "Personal/Travel/goa-itinerary.docx"
+          ],
+          "scores": [
+            3.986,
+            -5.127
           ]
         }
       }
@@ -342,8 +1806,35 @@
         "Placement/offer-letter-nimbus.pdf"
       ],
       "results": {
+        "vector": {
+          "ms": 10.7,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Placement/hr-questions.md",
+            "Placement/resume-2026.docx",
+            "Personal/Finance/monthly-budget.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/internship-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/dbms-lab-queries.txt"
+          ],
+          "scores": [
+            0.42,
+            0.288,
+            0.278,
+            0.271,
+            0.271,
+            0.207,
+            0.185,
+            0.165,
+            0.158,
+            0.143
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.7,
           "top10": [
             "Placement/internship-report.docx",
             "Placement/offer-letter-nimbus.pdf",
@@ -354,6 +1845,90 @@
             "Placement/hr-questions.md",
             "Placement/resume-2026.docx",
             "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            0.03,
+            0.019,
+            0.019,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 13.1,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf",
+            "College/fee-receipt-sem6.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/internship-report.docx",
+            "Placement/hr-questions.md",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "Personal/Finance/monthly-budget.txt"
+          ],
+          "scores": [
+            0.019,
+            0.015,
+            0.015,
+            0.03,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.019,
+            0.207
+          ]
+        },
+        "rerank": {
+          "ms": 1663.6,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/resume-2026.docx",
+            "Placement/internship-report.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/recipes/masala-khichdi.md",
+            "College/hostel-rules.docx"
+          ],
+          "scores": [
+            -1.191,
+            -5.841,
+            -6.691,
+            -7.111,
+            -8.328,
+            -9.587,
+            -10.862,
+            -10.867,
+            -11.048,
+            -11.172
+          ]
+        },
+        "sift": {
+          "ms": 1745.7,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/resume-2026.docx",
+            "Placement/internship-report.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            -1.191,
+            -5.841,
+            -6.691,
+            -7.111,
+            -8.328,
+            -9.587
           ]
         }
       }
@@ -365,8 +1940,35 @@
         "Placement/interview-experience-orbit.md"
       ],
       "results": {
+        "vector": {
+          "ms": 9.9,
+          "top10": [
+            "Placement/cover-letter-orbit.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "Personal/Finance/monthly-budget.txt",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Java/Assignments/BankAccount.java",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/scholarship-form-checklist.txt",
+            "College/Semester5/dbms-lab-queries.txt"
+          ],
+          "scores": [
+            0.407,
+            0.317,
+            0.289,
+            0.281,
+            0.269,
+            0.26,
+            0.224,
+            0.224,
+            0.2,
+            0.189
+          ]
+        },
         "keyword": {
-          "ms": 1.4,
+          "ms": 0.7,
           "top10": [
             "Placement/interview-experience-orbit.md",
             "Placement/hr-questions.md",
@@ -376,6 +1978,85 @@
             "Placement/campus-drive-schedule.pptx",
             "Projects/ExpenseSplitter/README.md",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.049,
+            0.034,
+            0.03,
+            0.019,
+            0.015,
+            0.015,
+            0.015,
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 12.0,
+          "top10": [
+            "Placement/cover-letter-orbit.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/hr-questions.md",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Personal/Finance/monthly-budget.txt",
+            "Java/Assignments/BankAccount.java"
+          ],
+          "scores": [
+            0.019,
+            0.049,
+            0.019,
+            0.015,
+            0.034,
+            0.015,
+            0.015,
+            0.317,
+            0.281,
+            0.224
+          ]
+        },
+        "rerank": {
+          "ms": 1969.7,
+          "top10": [
+            "Placement/interview-experience-orbit.md",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/README.md",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/campus-drive-schedule.pptx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "Java/Assignments/StudentRecord.java"
+          ],
+          "scores": [
+            -0.284,
+            -5.463,
+            -7.926,
+            -9.026,
+            -10.477,
+            -11.168,
+            -11.215,
+            -11.279,
+            -11.281,
+            -11.293
+          ]
+        },
+        "sift": {
+          "ms": 1615.9,
+          "top10": [
+            "Placement/interview-experience-orbit.md",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            -0.284,
+            -5.463,
+            -7.926,
+            -9.026
           ]
         }
       }
@@ -387,19 +2068,129 @@
         "Events/techfest-plan.pptx"
       ],
       "results": {
+        "vector": {
+          "ms": 10.9,
+          "top10": [
+            "Events/techfest-plan.pptx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/scholarship-form-checklist.txt",
+            "Events/farewell-speech.txt"
+          ],
+          "scores": [
+            0.487,
+            0.461,
+            0.437,
+            0.394,
+            0.381,
+            0.271,
+            0.268,
+            0.224,
+            0.207,
+            0.2
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.7,
           "top10": [
             "Events/techfest-plan.pptx",
             "Java/Assignments/AttendanceTracker.java",
+            "College/scholarship-form-checklist.txt",
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester6/cloud-seminar-report.docx",
             "College/Semester6/exam-timetable-may.pdf",
-            "College/scholarship-form-checklist.txt",
             "Events/hackathon-rules.pdf",
             "Events/sponsorship-email-draft.txt",
             "Placement/internship-report.docx",
             "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.049,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 11.2,
+          "top10": [
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Placement/internship-report.docx",
+            "Events/hackathon-rules.pdf",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.049,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.437
+          ]
+        },
+        "rerank": {
+          "ms": 1631.6,
+          "top10": [
+            "Events/techfest-plan.pptx",
+            "Events/sponsorship-email-draft.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/offer-letter-nimbus.pdf"
+          ],
+          "scores": [
+            4.725,
+            -3.968,
+            -9.209,
+            -9.565,
+            -9.789,
+            -10.671,
+            -10.957,
+            -11.017,
+            -11.031,
+            -11.043
+          ]
+        },
+        "sift": {
+          "ms": 1559.8,
+          "top10": [
+            "Events/techfest-plan.pptx",
+            "Events/sponsorship-email-draft.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            4.725,
+            -3.968,
+            -9.209,
+            -9.565,
+            -9.789
           ]
         }
       }
@@ -411,8 +2202,35 @@
         "Events/sponsorship-email-draft.txt"
       ],
       "results": {
+        "vector": {
+          "ms": 10.2,
+          "top10": [
+            "Events/sponsorship-email-draft.txt",
+            "Events/techfest-plan.pptx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/Finance/monthly-budget.txt",
+            "College/scholarship-form-checklist.txt",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/fee-receipt-sem6.pdf",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.474,
+            0.33,
+            0.223,
+            0.213,
+            0.173,
+            0.171,
+            0.162,
+            0.156,
+            0.148,
+            0.147
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.8,
           "top10": [
             "Events/sponsorship-email-draft.txt",
             "Placement/internship-report.docx",
@@ -420,6 +2238,77 @@
             "Events/techfest-plan.pptx",
             "Placement/hr-questions.md",
             "Placement/interview-experience-orbit.md"
+          ],
+          "scores": [
+            0.024,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 13.3,
+          "top10": [
+            "Events/sponsorship-email-draft.txt",
+            "Events/techfest-plan.pptx",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/hr-questions.md",
+            "Placement/cover-letter-orbit.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/Finance/monthly-budget.txt"
+          ],
+          "scores": [
+            0.024,
+            0.012,
+            0.015,
+            0.012,
+            0.012,
+            0.223,
+            0.012,
+            0.213,
+            0.173,
+            0.171
+          ]
+        },
+        "rerank": {
+          "ms": 1747.2,
+          "top10": [
+            "Events/sponsorship-email-draft.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Events/techfest-plan.pptx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/internship-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            -5.219,
+            -10.219,
+            -10.844,
+            -11.2,
+            -11.224,
+            -11.259,
+            -11.314,
+            -11.351,
+            -11.365,
+            -11.367
+          ]
+        },
+        "sift": {
+          "ms": 1606.5,
+          "top10": [
+            "Events/sponsorship-email-draft.txt"
+          ],
+          "scores": [
+            -5.219
           ]
         }
       }
@@ -431,8 +2320,35 @@
         "Personal/Finance/education-loan-summary.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 13.4,
+          "top10": [
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/cover-letter-orbit.docx",
+            "College/fee-receipt-sem6.pdf",
+            "College/scholarship-form-checklist.txt",
+            "Personal/Finance/monthly-budget.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/internship-report.docx",
+            "Java/Assignments/LibraryManager.java",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/offer-letter-nimbus.pdf"
+          ],
+          "scores": [
+            0.52,
+            0.372,
+            0.366,
+            0.339,
+            0.287,
+            0.262,
+            0.251,
+            0.251,
+            0.235,
+            0.23
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.8,
           "top10": [
             "College/Semester6/cloud-seminar-report.docx",
             "Placement/internship-report.docx",
@@ -444,6 +2360,81 @@
             "Personal/Travel/goa-itinerary.docx",
             "Personal/Travel/trek-packing-list.md",
             "Projects/ExpenseSplitter/README.md"
+          ],
+          "scores": [
+            0.023,
+            0.013,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        "hybrid": {
+          "ms": 14.3,
+          "top10": [
+            "Personal/Finance/education-loan-summary.docx",
+            "Events/farewell-speech.txt",
+            "Notes/git-cheatsheet.md",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/internship-report.docx",
+            "Events/hackathon-rules.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "College/fee-receipt-sem6.pdf"
+          ],
+          "scores": [
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.01,
+            0.013,
+            0.01,
+            0.023,
+            0.372,
+            0.366
+          ]
+        },
+        "rerank": {
+          "ms": 1606.2,
+          "top10": [
+            "Personal/Finance/education-loan-summary.docx",
+            "College/scholarship-form-checklist.txt",
+            "Placement/cover-letter-orbit.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Events/farewell-speech.txt",
+            "College/hostel-rules.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Personal/Travel/goa-itinerary.docx"
+          ],
+          "scores": [
+            -9.245,
+            -10.889,
+            -11.118,
+            -11.153,
+            -11.212,
+            -11.25,
+            -11.251,
+            -11.255,
+            -11.263,
+            -11.311
+          ]
+        },
+        "sift": {
+          "ms": 1574.3,
+          "top10": [
+            "Personal/Finance/education-loan-summary.docx"
+          ],
+          "scores": [
+            -9.245
           ]
         }
       }
@@ -455,8 +2446,35 @@
         "Personal/Travel/trek-packing-list.md"
       ],
       "results": {
+        "vector": {
+          "ms": 14.4,
+          "top10": [
+            "Personal/Travel/trek-packing-list.md",
+            "College/hostel-rules.docx",
+            "Events/farewell-speech.txt",
+            "Personal/gym-routine.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Events/hackathon-rules.pdf",
+            "Personal/recipes/masala-khichdi.md",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/aptitude-formulas.txt",
+            "Projects/SmartParking/ParkingLot.java"
+          ],
+          "scores": [
+            0.462,
+            0.211,
+            0.207,
+            0.206,
+            0.195,
+            0.174,
+            0.171,
+            0.158,
+            0.146,
+            0.129
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.6,
           "top10": [
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester6/cloud-seminar-report.docx",
@@ -464,6 +2482,77 @@
             "Personal/Travel/trek-packing-list.md",
             "Placement/hr-questions.md",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 13.6,
+          "top10": [
+            "Personal/Travel/trek-packing-list.md",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/hr-questions.md",
+            "College/hostel-rules.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Events/farewell-speech.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Personal/gym-routine.txt",
+            "Events/hackathon-rules.pdf"
+          ],
+          "scores": [
+            0.015,
+            0.015,
+            0.015,
+            0.015,
+            0.211,
+            0.015,
+            0.207,
+            0.015,
+            0.206,
+            0.174
+          ]
+        },
+        "rerank": {
+          "ms": 1621.9,
+          "top10": [
+            "Personal/Travel/trek-packing-list.md",
+            "College/hostel-rules.docx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Personal/recipes/masala-khichdi.md",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/gym-routine.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Java/Assignments/StudentRecord.java",
+            "Java/Assignments/MatrixOps.java"
+          ],
+          "scores": [
+            -4.272,
+            -10.835,
+            -10.96,
+            -10.993,
+            -11.104,
+            -11.215,
+            -11.225,
+            -11.242,
+            -11.242,
+            -11.243
+          ]
+        },
+        "sift": {
+          "ms": 1552.3,
+          "top10": [
+            "Personal/Travel/trek-packing-list.md"
+          ],
+          "scores": [
+            -4.272
           ]
         }
       }
@@ -475,15 +2564,115 @@
         "Notes/book-deep-work.md"
       ],
       "results": {
+        "vector": {
+          "ms": 12.1,
+          "top10": [
+            "Notes/book-deep-work.md",
+            "Notes/english-vocabulary.txt",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/hr-questions.md",
+            "Projects/SmartParking/README.md",
+            "Placement/system-design-basics.md",
+            "Java/Practice/ProducerConsumer.java",
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            0.676,
+            0.211,
+            0.179,
+            0.157,
+            0.155,
+            0.14,
+            0.125,
+            0.109,
+            0.106,
+            0.097
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.6,
           "top10": [
             "Notes/book-deep-work.md",
             "Events/farewell-speech.txt",
-            "College/Semester5/dbms-lab-queries.txt",
             "College/hostel-rules.docx",
+            "College/Semester5/dbms-lab-queries.txt",
             "Notes/git-cheatsheet.md",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.036,
+            0.027,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 12.7,
+          "top10": [
+            "Notes/book-deep-work.md",
+            "Events/farewell-speech.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Notes/git-cheatsheet.md",
+            "Notes/english-vocabulary.txt",
+            "Placement/internship-report.docx",
+            "College/hostel-rules.docx",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Placement/hr-questions.md"
+          ],
+          "scores": [
+            0.036,
+            0.027,
+            0.012,
+            0.012,
+            0.211,
+            0.179,
+            0.012,
+            0.157,
+            0.012,
+            0.14
+          ]
+        },
+        "rerank": {
+          "ms": 1590.2,
+          "top10": [
+            "Notes/book-deep-work.md",
+            "Events/farewell-speech.txt",
+            "Notes/git-cheatsheet.md",
+            "Projects/SmartParking/project-report.docx",
+            "College/hostel-rules.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/internship-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Personal/gym-routine.txt",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.005,
+            -9.965,
+            -11.016,
+            -11.061,
+            -11.116,
+            -11.191,
+            -11.257,
+            -11.262,
+            -11.278,
+            -11.286
+          ]
+        },
+        "sift": {
+          "ms": 1636.9,
+          "top10": [
+            "Notes/book-deep-work.md",
+            "Events/farewell-speech.txt"
+          ],
+          "scores": [
+            0.005,
+            -9.965
           ]
         }
       }
@@ -495,8 +2684,35 @@
         "Projects/ExpenseSplitter/README.md"
       ],
       "results": {
+        "vector": {
+          "ms": 10.1,
+          "top10": [
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/cover-letter-orbit.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/WeatherApp/notes.md",
+            "College/scholarship-form-checklist.txt",
+            "Personal/Finance/monthly-budget.txt",
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt"
+          ],
+          "scores": [
+            0.463,
+            0.402,
+            0.283,
+            0.218,
+            0.206,
+            0.196,
+            0.179,
+            0.175,
+            0.168,
+            0.16
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.7,
           "top10": [
             "Projects/ExpenseSplitter/README.md",
             "Notes/docker-basics.md",
@@ -508,6 +2724,83 @@
             "Placement/aptitude-formulas.txt",
             "Placement/cover-letter-orbit.docx",
             "Placement/hr-questions.md"
+          ],
+          "scores": [
+            0.024,
+            0.015,
+            0.015,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 12.9,
+          "top10": [
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Projects/WeatherApp/notes.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/system-design-basics.md",
+            "Projects/SmartParking/project-report.docx",
+            "Notes/docker-basics.md"
+          ],
+          "scores": [
+            0.024,
+            0.015,
+            0.012,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.012,
+            0.015
+          ]
+        },
+        "rerank": {
+          "ms": 1585.4,
+          "top10": [
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/WeatherApp/notes.md",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Notes/docker-basics.md",
+            "Personal/Finance/education-loan-summary.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Java/Assignments/LibraryManager.java",
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            -3.468,
+            -9.607,
+            -11.331,
+            -11.386,
+            -11.386,
+            -11.398,
+            -11.427,
+            -11.434,
+            -11.437,
+            -11.438
+          ]
+        },
+        "sift": {
+          "ms": 1641.4,
+          "top10": [
+            "Projects/ExpenseSplitter/README.md",
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            -3.468,
+            -9.607
           ]
         }
       }
@@ -519,8 +2812,35 @@
         "Projects/SmartParking/bill-of-materials.txt"
       ],
       "results": {
+        "vector": {
+          "ms": 13.6,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/fee-receipt-sem6.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Events/hackathon-rules.pdf",
+            "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.365,
+            0.281,
+            0.265,
+            0.256,
+            0.224,
+            0.212,
+            0.204,
+            0.2,
+            0.175,
+            0.173
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 1.1,
           "top10": [
             "Events/hackathon-rules.pdf",
             "Placement/internship-report.docx",
@@ -530,6 +2850,91 @@
             "Placement/hr-questions.md",
             "Projects/ExpenseSplitter/api-notes.txt",
             "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            0.024,
+            0.017,
+            0.015,
+            0.015,
+            0.012,
+            0.012,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 15.0,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Events/hackathon-rules.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/cover-letter-orbit.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/fee-receipt-sem6.pdf",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.017,
+            0.012,
+            0.024,
+            0.015,
+            0.012,
+            0.015,
+            0.012,
+            0.281,
+            0.265,
+            0.256
+          ]
+        },
+        "rerank": {
+          "ms": 1611.6,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/fee-receipt-sem6.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/hackathon-rules.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            -5.379,
+            -8.323,
+            -8.616,
+            -9.108,
+            -9.22,
+            -9.576,
+            -9.934,
+            -10.215,
+            -10.234,
+            -10.267
+          ]
+        },
+        "sift": {
+          "ms": 1763.4,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/fee-receipt-sem6.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            -5.379,
+            -8.323,
+            -8.616,
+            -9.108,
+            -9.22,
+            -9.576,
+            -9.934
           ]
         }
       }
@@ -541,10 +2946,103 @@
         "Java/Assignments/BankAccount.java"
       ],
       "results": {
+        "vector": {
+          "ms": 11.6,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Placement/cover-letter-orbit.docx",
+            "Personal/Finance/monthly-budget.txt",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/scholarship-form-checklist.txt",
+            "Java/Practice/LRUCache.java",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.55,
+            0.233,
+            0.209,
+            0.206,
+            0.206,
+            0.204,
+            0.197,
+            0.19,
+            0.186,
+            0.168
+          ]
+        },
         "keyword": {
           "ms": 0.8,
           "top10": [
             "Java/Assignments/BankAccount.java"
+          ],
+          "scores": [
+            0.087
+          ]
+        },
+        "hybrid": {
+          "ms": 13.5,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Placement/cover-letter-orbit.docx",
+            "Personal/Finance/monthly-budget.txt",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/scholarship-form-checklist.txt",
+            "Java/Practice/LRUCache.java",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.087,
+            0.233,
+            0.209,
+            0.206,
+            0.206,
+            0.204,
+            0.197,
+            0.19,
+            0.186,
+            0.168
+          ]
+        },
+        "rerank": {
+          "ms": 1579.0,
+          "top10": [
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/internship-report.docx",
+            "Java/Assignments/GradeCalculator.java",
+            "Placement/offer-letter-nimbus.pdf",
+            "College/fee-receipt-sem6.pdf",
+            "Java/Assignments/StudentRecord.java"
+          ],
+          "scores": [
+            4.915,
+            -10.704,
+            -11.329,
+            -11.355,
+            -11.4,
+            -11.401,
+            -11.428,
+            -11.436,
+            -11.44,
+            -11.441
+          ]
+        },
+        "sift": {
+          "ms": 1943.9,
+          "top10": [
+            "Java/Assignments/BankAccount.java"
+          ],
+          "scores": [
+            4.915
           ]
         }
       }
@@ -556,10 +3054,105 @@
         "Java/Practice/LRUCache.java"
       ],
       "results": {
+        "vector": {
+          "ms": 10.1,
+          "top10": [
+            "Java/Practice/LRUCache.java",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Java/Practice/BinarySearch.java",
+            "Notes/git-cheatsheet.md",
+            "Java/Practice/PalindromeCheck.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/GraphBfs.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.345,
+            0.225,
+            0.191,
+            0.164,
+            0.162,
+            0.159,
+            0.147,
+            0.145,
+            0.135,
+            0.132
+          ]
+        },
         "keyword": {
           "ms": 0.7,
           "top10": [
             "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            0.061
+          ]
+        },
+        "hybrid": {
+          "ms": 12.6,
+          "top10": [
+            "Java/Practice/LRUCache.java",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Java/Practice/BinarySearch.java",
+            "Notes/git-cheatsheet.md",
+            "Java/Practice/PalindromeCheck.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/GraphBfs.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.061,
+            0.225,
+            0.191,
+            0.164,
+            0.162,
+            0.159,
+            0.147,
+            0.145,
+            0.135,
+            0.132
+          ]
+        },
+        "rerank": {
+          "ms": 1519.2,
+          "top10": [
+            "Java/Practice/LRUCache.java",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Java/Practice/oops-notes.md",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Java/Assignments/BankAccount.java",
+            "Notes/git-cheatsheet.md",
+            "Projects/SmartParking/ParkingLot.java"
+          ],
+          "scores": [
+            2.719,
+            -9.231,
+            -10.966,
+            -11.129,
+            -11.164,
+            -11.32,
+            -11.347,
+            -11.352,
+            -11.365,
+            -11.383
+          ]
+        },
+        "sift": {
+          "ms": 1668.2,
+          "top10": [
+            "Java/Practice/LRUCache.java",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            2.719,
+            -9.231
           ]
         }
       }
@@ -571,10 +3164,103 @@
         "Personal/Finance/laptop-invoice.pdf"
       ],
       "results": {
+        "vector": {
+          "ms": 12.4,
+          "top10": [
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/internship-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/cover-letter-orbit.docx",
+            "College/scholarship-form-checklist.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/fee-receipt-sem6.pdf",
+            "Events/techfest-plan.pptx"
+          ],
+          "scores": [
+            0.537,
+            0.282,
+            0.278,
+            0.27,
+            0.243,
+            0.236,
+            0.225,
+            0.204,
+            0.198,
+            0.172
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.6,
           "top10": [
             "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.061
+          ]
+        },
+        "hybrid": {
+          "ms": 13.2,
+          "top10": [
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/internship-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Placement/cover-letter-orbit.docx",
+            "College/scholarship-form-checklist.txt",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/fee-receipt-sem6.pdf",
+            "Events/techfest-plan.pptx"
+          ],
+          "scores": [
+            0.061,
+            0.282,
+            0.278,
+            0.27,
+            0.243,
+            0.236,
+            0.225,
+            0.204,
+            0.198,
+            0.172
+          ]
+        },
+        "rerank": {
+          "ms": 1494.5,
+          "top10": [
+            "Personal/Finance/laptop-invoice.pdf",
+            "Personal/recipes/masala-khichdi.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Events/farewell-speech.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/BankAccount.java"
+          ],
+          "scores": [
+            7.87,
+            -11.243,
+            -11.244,
+            -11.31,
+            -11.339,
+            -11.351,
+            -11.367,
+            -11.372,
+            -11.391,
+            -11.392
+          ]
+        },
+        "sift": {
+          "ms": 1617.1,
+          "top10": [
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            7.87
           ]
         }
       }
@@ -586,11 +3272,105 @@
         "Notes/linux-commands.txt"
       ],
       "results": {
+        "vector": {
+          "ms": 11.5,
+          "top10": [
+            "Notes/linux-commands.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester5/cn-osi-model.pptx",
+            "Notes/docker-basics.md",
+            "Projects/SmartParking/README.md",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester6/ml-assignment-2.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/recipes/masala-khichdi.md"
+          ],
+          "scores": [
+            0.463,
+            0.185,
+            0.18,
+            0.167,
+            0.16,
+            0.14,
+            0.133,
+            0.118,
+            0.1,
+            0.094
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.6,
           "top10": [
             "Notes/linux-commands.txt",
             "Notes/docker-basics.md"
+          ],
+          "scores": [
+            0.061,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 12.4,
+          "top10": [
+            "Notes/linux-commands.txt",
+            "Notes/docker-basics.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester5/cn-osi-model.pptx",
+            "Projects/SmartParking/README.md",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester6/ml-assignment-2.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/recipes/masala-khichdi.md"
+          ],
+          "scores": [
+            0.061,
+            0.02,
+            0.185,
+            0.18,
+            0.16,
+            0.14,
+            0.133,
+            0.118,
+            0.1,
+            0.094
+          ]
+        },
+        "rerank": {
+          "ms": 1621.6,
+          "top10": [
+            "Notes/linux-commands.txt",
+            "Java/Practice/LRUCache.java",
+            "Personal/Finance/monthly-budget.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Notes/docker-basics.md",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/recipes/masala-khichdi.md"
+          ],
+          "scores": [
+            5.29,
+            -10.42,
+            -10.847,
+            -11.0,
+            -11.005,
+            -11.105,
+            -11.159,
+            -11.22,
+            -11.271,
+            -11.287
+          ]
+        },
+        "sift": {
+          "ms": 1608.0,
+          "top10": [
+            "Notes/linux-commands.txt"
+          ],
+          "scores": [
+            5.29
           ]
         }
       }
@@ -602,14 +3382,111 @@
         "Notes/git-cheatsheet.md"
       ],
       "results": {
+        "vector": {
+          "ms": 9.7,
+          "top10": [
+            "Notes/git-cheatsheet.md",
+            "Placement/interview-experience-orbit.md",
+            "Notes/book-deep-work.md",
+            "Placement/internship-report.docx",
+            "Events/farewell-speech.txt",
+            "Notes/docker-basics.md",
+            "Notes/linux-commands.txt",
+            "Personal/Travel/trek-packing-list.md",
+            "Java/Practice/BinarySearch.java",
+            "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.501,
+            0.187,
+            0.159,
+            0.143,
+            0.129,
+            0.128,
+            0.111,
+            0.104,
+            0.096,
+            0.094
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.7,
           "top10": [
             "Notes/git-cheatsheet.md",
             "Java/Practice/ReverseLinkedList.java",
             "Placement/internship-report.docx",
             "Personal/Travel/trek-packing-list.md",
             "Placement/resume-2026.docx"
+          ],
+          "scores": [
+            0.067,
+            0.017,
+            0.015,
+            0.012,
+            0.012
+          ]
+        },
+        "hybrid": {
+          "ms": 14.2,
+          "top10": [
+            "Notes/git-cheatsheet.md",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/internship-report.docx",
+            "Java/Practice/ReverseLinkedList.java",
+            "Placement/interview-experience-orbit.md",
+            "Notes/book-deep-work.md",
+            "Events/farewell-speech.txt",
+            "Notes/docker-basics.md",
+            "Placement/resume-2026.docx",
+            "Notes/linux-commands.txt"
+          ],
+          "scores": [
+            0.067,
+            0.012,
+            0.015,
+            0.017,
+            0.187,
+            0.159,
+            0.129,
+            0.128,
+            0.012,
+            0.111
+          ]
+        },
+        "rerank": {
+          "ms": 1535.2,
+          "top10": [
+            "Notes/git-cheatsheet.md",
+            "Java/Practice/ReverseLinkedList.java",
+            "Placement/resume-2026.docx",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Travel/trek-packing-list.md",
+            "Notes/linux-commands.txt",
+            "Placement/cover-letter-orbit.docx",
+            "Projects/ExpenseSplitter/README.md"
+          ],
+          "scores": [
+            8.274,
+            -10.957,
+            -11.228,
+            -11.363,
+            -11.427,
+            -11.452,
+            -11.464,
+            -11.47,
+            -11.471,
+            -11.477
+          ]
+        },
+        "sift": {
+          "ms": 1574.9,
+          "top10": [
+            "Notes/git-cheatsheet.md"
+          ],
+          "scores": [
+            8.274
           ]
         }
       }
@@ -621,6 +3498,33 @@
         "College/Semester5/dbms-unit3-normalization.pdf"
       ],
       "results": {
+        "vector": {
+          "ms": 11.8,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/infosec-cryptography.pptx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Java/Practice/LRUCache.java",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            0.362,
+            0.265,
+            0.181,
+            0.166,
+            0.159,
+            0.144,
+            0.142,
+            0.133,
+            0.131,
+            0.128
+          ]
+        },
         "keyword": {
           "ms": 0.8,
           "top10": [
@@ -629,6 +3533,78 @@
             "Java/Assignments/BankAccount.java",
             "Java/Practice/LRUCache.java",
             "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            0.069,
+            0.029,
+            0.02,
+            0.02,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 13.4,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/BankAccount.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/system-design-basics.md",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.069,
+            0.029,
+            0.02,
+            0.02,
+            0.181,
+            0.166,
+            0.159,
+            0.02,
+            0.144,
+            0.142
+          ]
+        },
+        "rerank": {
+          "ms": 1512.7,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Java/Practice/LRUCache.java",
+            "Java/Assignments/BankAccount.java",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/techfest-plan.pptx",
+            "Projects/SmartParking/README.md",
+            "Events/sponsorship-email-draft.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Personal/Finance/education-loan-summary.docx"
+          ],
+          "scores": [
+            3.702,
+            -8.112,
+            -10.084,
+            -10.836,
+            -11.199,
+            -11.219,
+            -11.255,
+            -11.314,
+            -11.321,
+            -11.336
+          ]
+        },
+        "sift": {
+          "ms": 1396.2,
+          "top10": [
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/infosec-cryptography.pptx"
+          ],
+          "scores": [
+            3.702,
+            -8.112
           ]
         }
       }
@@ -640,10 +3616,107 @@
         "Projects/SmartParking/bill-of-materials.txt"
       ],
       "results": {
+        "vector": {
+          "ms": 11.3,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "Events/farewell-speech.txt",
+            "Events/techfest-plan.pptx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Events/sponsorship-email-draft.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/resume-2026.docx",
+            "Java/Practice/GraphBfs.java",
+            "College/fee-receipt-sem6.pdf"
+          ],
+          "scores": [
+            0.296,
+            0.214,
+            0.208,
+            0.189,
+            0.174,
+            0.158,
+            0.158,
+            0.142,
+            0.134,
+            0.132
+          ]
+        },
         "keyword": {
-          "ms": 0.7,
+          "ms": 1.1,
           "top10": [
             "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            0.061
+          ]
+        },
+        "hybrid": {
+          "ms": 11.2,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Placement/campus-drive-schedule.pptx",
+            "Events/farewell-speech.txt",
+            "Events/techfest-plan.pptx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Events/sponsorship-email-draft.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/resume-2026.docx",
+            "Java/Practice/GraphBfs.java",
+            "College/fee-receipt-sem6.pdf"
+          ],
+          "scores": [
+            0.061,
+            0.214,
+            0.208,
+            0.189,
+            0.174,
+            0.158,
+            0.158,
+            0.142,
+            0.134,
+            0.132
+          ]
+        },
+        "rerank": {
+          "ms": 1726.2,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Java/Practice/GraphBfs.java",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/README.md",
+            "Java/Practice/PalindromeCheck.java",
+            "Events/techfest-plan.pptx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester6/infosec-cryptography.pptx"
+          ],
+          "scores": [
+            6.162,
+            -9.598,
+            -9.632,
+            -10.12,
+            -10.544,
+            -10.727,
+            -10.765,
+            -10.879,
+            -10.952,
+            -11.014
+          ]
+        },
+        "sift": {
+          "ms": 1457.4,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Java/Practice/GraphBfs.java",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            6.162,
+            -9.598,
+            -9.632
           ]
         }
       }
@@ -655,10 +3728,103 @@
         "Placement/campus-drive-schedule.pptx"
       ],
       "results": {
+        "vector": {
+          "ms": 9.8,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/resume-2026.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/Semester6/compiler-design-notes.md",
+            "Placement/system-design-basics.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/MatrixOps.java",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.411,
+            0.306,
+            0.284,
+            0.225,
+            0.223,
+            0.219,
+            0.216,
+            0.203,
+            0.186,
+            0.184
+          ]
+        },
         "keyword": {
-          "ms": 0.7,
+          "ms": 1.4,
           "top10": [
             "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.061
+          ]
+        },
+        "hybrid": {
+          "ms": 12.0,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/resume-2026.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/Semester6/compiler-design-notes.md",
+            "Placement/system-design-basics.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/MatrixOps.java",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.061,
+            0.306,
+            0.284,
+            0.225,
+            0.223,
+            0.219,
+            0.216,
+            0.203,
+            0.186,
+            0.184
+          ]
+        },
+        "rerank": {
+          "ms": 1602.2,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/internship-report.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Projects/ExpenseSplitter/README.md",
+            "College/Semester6/compiler-design-notes.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/SmartParking/README.md"
+          ],
+          "scores": [
+            4.373,
+            -10.735,
+            -11.173,
+            -11.233,
+            -11.289,
+            -11.318,
+            -11.332,
+            -11.34,
+            -11.35,
+            -11.352
+          ]
+        },
+        "sift": {
+          "ms": 1499.3,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            4.373
           ]
         }
       }
@@ -670,10 +3836,103 @@
         "College/Semester5/cn-osi-model.pptx"
       ],
       "results": {
+        "vector": {
+          "ms": 12.3,
+          "top10": [
+            "College/Semester5/cn-osi-model.pptx",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/GraphBfs.java",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            0.218,
+            0.182,
+            0.143,
+            0.137,
+            0.131,
+            0.126,
+            0.125,
+            0.117,
+            0.113,
+            0.103
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 1.1,
           "top10": [
             "College/Semester5/cn-osi-model.pptx"
+          ],
+          "scores": [
+            0.061
+          ]
+        },
+        "hybrid": {
+          "ms": 11.7,
+          "top10": [
+            "College/Semester5/cn-osi-model.pptx",
+            "Java/Assignments/BankAccount.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/GraphBfs.java",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Assignments/AttendanceTracker.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            0.061,
+            0.182,
+            0.143,
+            0.137,
+            0.131,
+            0.126,
+            0.125,
+            0.117,
+            0.113,
+            0.103
+          ]
+        },
+        "rerank": {
+          "ms": 1506.0,
+          "top10": [
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/ml-assignment-2.docx",
+            "College/hostel-rules.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Events/farewell-speech.txt",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/offer-letter-nimbus.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            4.519,
+            -10.303,
+            -10.882,
+            -11.277,
+            -11.287,
+            -11.334,
+            -11.351,
+            -11.352,
+            -11.361,
+            -11.37
+          ]
+        },
+        "sift": {
+          "ms": 1630.0,
+          "top10": [
+            "College/Semester5/cn-osi-model.pptx"
+          ],
+          "scores": [
+            4.519
           ]
         }
       }
@@ -685,13 +3944,109 @@
         "College/Semester6/ml-assignment-2.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 12.0,
+          "top10": [
+            "College/Semester6/ml-assignment-2.docx",
+            "Placement/internship-report.docx",
+            "Projects/WeatherApp/notes.md",
+            "Java/Assignments/BankAccount.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/interview-experience-orbit.md",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.257,
+            0.237,
+            0.201,
+            0.185,
+            0.185,
+            0.181,
+            0.177,
+            0.172,
+            0.164,
+            0.161
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 1.0,
           "top10": [
             "College/Semester6/ml-assignment-2.docx",
             "College/Semester5/dbms-unit3-normalization.pdf",
             "Placement/internship-report.docx",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.061,
+            0.02,
+            0.02,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 12.3,
+          "top10": [
+            "College/Semester6/ml-assignment-2.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx",
+            "Projects/WeatherApp/notes.md",
+            "Java/Assignments/BankAccount.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Placement/interview-experience-orbit.md",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.061,
+            0.02,
+            0.02,
+            0.237,
+            0.201,
+            0.185,
+            0.185,
+            0.181,
+            0.172,
+            0.161
+          ]
+        },
+        "rerank": {
+          "ms": 1500.3,
+          "top10": [
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Java/Assignments/BankAccount.java",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/SmartParking/bill-of-materials.txt"
+          ],
+          "scores": [
+            6.81,
+            -10.838,
+            -10.869,
+            -11.181,
+            -11.199,
+            -11.259,
+            -11.275,
+            -11.303,
+            -11.322,
+            -11.326
+          ]
+        },
+        "sift": {
+          "ms": 1748.6,
+          "top10": [
+            "College/Semester6/ml-assignment-2.docx"
+          ],
+          "scores": [
+            6.81
           ]
         }
       }
@@ -703,11 +4058,103 @@
         "Placement/resume-2026.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 9.3,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/resume-2026.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/aptitude-formulas.txt",
+            "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            0.418,
+            0.294,
+            0.212,
+            0.19,
+            0.184,
+            0.163,
+            0.163,
+            0.016,
+            0.012
+          ]
+        },
         "keyword": {
-          "ms": 1.1,
+          "ms": 1.2,
           "top10": [
             "Placement/campus-drive-schedule.pptx",
             "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.046,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 12.0,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/hr-questions.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/resume-2026.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/aptitude-formulas.txt",
+            "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            0.046,
+            0.02,
+            0.212,
+            0.19,
+            0.184,
+            0.163,
+            0.163,
+            0.016,
+            0.012
+          ]
+        },
+        "rerank": {
+          "ms": 606.4,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Placement/resume-2026.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/aptitude-formulas.txt",
+            "Placement/system-design-basics.md",
+            "Placement/hr-questions.md"
+          ],
+          "scores": [
+            -3.066,
+            -6.364,
+            -7.864,
+            -11.116,
+            -11.313,
+            -11.368,
+            -11.429,
+            -11.432,
+            -11.434
+          ]
+        },
+        "sift": {
+          "ms": 706.3,
+          "top10": [
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Placement/resume-2026.docx"
+          ],
+          "scores": [
+            -3.066,
+            -6.364,
+            -7.864
           ]
         }
       }
@@ -719,9 +4166,70 @@
         "Projects/SmartParking/README.md"
       ],
       "results": {
+        "vector": {
+          "ms": 11.9,
+          "top10": [
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.231,
+            0.207,
+            0.194,
+            0.111,
+            0.081
+          ]
+        },
         "keyword": {
           "ms": 1.0,
-          "top10": []
+          "top10": [],
+          "scores": []
+        },
+        "hybrid": {
+          "ms": 11.5,
+          "top10": [
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.231,
+            0.207,
+            0.194,
+            0.111,
+            0.081
+          ]
+        },
+        "rerank": {
+          "ms": 442.6,
+          "top10": [
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            1.813,
+            -10.454,
+            -11.233,
+            -11.319,
+            -11.448
+          ]
+        },
+        "sift": {
+          "ms": 451.6,
+          "top10": [
+            "Projects/SmartParking/README.md"
+          ],
+          "scores": [
+            1.813
+          ]
         }
       }
     },
@@ -732,10 +4240,73 @@
         "College/Semester5/exam-timetable-nov.pdf"
       ],
       "results": {
+        "vector": {
+          "ms": 11.2,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            0.635,
+            0.086,
+            0.067,
+            0.045,
+            0.017
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 1.3,
           "top10": [
             "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 12.7,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            0.015,
+            0.086,
+            0.067,
+            0.045,
+            0.017
+          ]
+        },
+        "rerank": {
+          "ms": 156.2,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester5/cn-osi-model.pptx",
+            "College/Semester5/dbms-lab-queries.txt"
+          ],
+          "scores": [
+            6.238,
+            -11.309,
+            -11.356,
+            -11.404,
+            -11.423
+          ]
+        },
+        "sift": {
+          "ms": 186.8,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            6.238
           ]
         }
       }
@@ -747,9 +4318,92 @@
         "Java/Practice/GraphBfs.java"
       ],
       "results": {
+        "vector": {
+          "ms": 9.5,
+          "top10": [
+            "Java/Practice/GraphBfs.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Practice/oops-notes.md",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            0.326,
+            0.242,
+            0.23,
+            0.154,
+            0.093,
+            0.086,
+            -0.027
+          ]
+        },
         "keyword": {
-          "ms": 1.1,
-          "top10": []
+          "ms": 0.8,
+          "top10": [],
+          "scores": []
+        },
+        "hybrid": {
+          "ms": 13.2,
+          "top10": [
+            "Java/Practice/GraphBfs.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Practice/oops-notes.md",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            0.326,
+            0.242,
+            0.23,
+            0.154,
+            0.093,
+            0.086,
+            -0.027
+          ]
+        },
+        "rerank": {
+          "ms": 255.5,
+          "top10": [
+            "Java/Practice/GraphBfs.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/LRUCache.java",
+            "Java/Practice/oops-notes.md"
+          ],
+          "scores": [
+            -6.988,
+            -8.689,
+            -8.824,
+            -8.829,
+            -8.88,
+            -8.887,
+            -11.42
+          ]
+        },
+        "sift": {
+          "ms": 322.1,
+          "top10": [
+            "Java/Practice/GraphBfs.java",
+            "Java/Practice/PalindromeCheck.java",
+            "Java/Practice/BinarySearch.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            -6.988,
+            -8.689,
+            -8.824,
+            -8.829,
+            -8.88,
+            -8.887
+          ]
         }
       }
     },
@@ -760,8 +4414,35 @@
         "Projects/SmartParking/project-report.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 12.8,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Personal/Finance/monthly-budget.txt",
+            "Placement/internship-report.docx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Placement/aptitude-formulas.txt",
+            "Placement/interview-experience-orbit.md"
+          ],
+          "scores": [
+            0.621,
+            0.392,
+            0.298,
+            0.271,
+            0.262,
+            0.223,
+            0.213,
+            0.169,
+            0.164,
+            0.157
+          ]
+        },
         "keyword": {
-          "ms": 0.9,
+          "ms": 0.7,
           "top10": [
             "Projects/SmartParking/project-report.docx",
             "Projects/SmartParking/README.md",
@@ -773,6 +4454,83 @@
             "College/Semester6/compiler-design-notes.md",
             "College/Semester6/ml-assignment-2.docx",
             "Personal/Travel/goa-itinerary.docx"
+          ],
+          "scores": [
+            0.039,
+            0.023,
+            0.02,
+            0.02,
+            0.013,
+            0.013,
+            0.013,
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        "hybrid": {
+          "ms": 11.7,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester6/ml-assignment-2.docx",
+            "Placement/resume-2026.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Placement/internship-report.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.039,
+            0.023,
+            0.013,
+            0.01,
+            0.01,
+            0.02,
+            0.02,
+            0.01,
+            0.013,
+            0.01
+          ]
+        },
+        "rerank": {
+          "ms": 1808.7,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/ParkingLot.java",
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester6/ml-assignment-2.docx",
+            "Personal/Travel/goa-itinerary.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Projects/ExpenseSplitter/README.md",
+            "College/Semester6/compiler-design-notes.md"
+          ],
+          "scores": [
+            -3.804,
+            -7.294,
+            -11.122,
+            -11.141,
+            -11.222,
+            -11.284,
+            -11.355,
+            -11.359,
+            -11.368,
+            -11.374
+          ]
+        },
+        "sift": {
+          "ms": 1669.7,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/README.md"
+          ],
+          "scores": [
+            -3.804,
+            -7.294
           ]
         }
       }
@@ -784,19 +4542,123 @@
         "Projects/SmartParking/project-report.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 12.2,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Personal/Finance/monthly-budget.txt",
+            "Projects/WeatherApp/notes.md",
+            "Projects/SmartParking/README.md",
+            "College/Semester6/ml-assignment-2.docx",
+            "Placement/aptitude-formulas.txt",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Events/techfest-plan.pptx",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.54,
+            0.402,
+            0.353,
+            0.329,
+            0.295,
+            0.288,
+            0.267,
+            0.253,
+            0.245,
+            0.222
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 0.8,
           "top10": [
             "Projects/SmartParking/project-report.docx",
             "Projects/SmartParking/ParkingLot.java",
             "College/Semester6/cloud-seminar-report.docx",
             "College/Semester6/ml-assignment-2.docx",
-            "Projects/SmartParking/README.md",
             "Projects/SmartParking/meeting-notes-march.md",
+            "Projects/SmartParking/README.md",
             "Java/Assignments/AttendanceTracker.java",
             "Placement/internship-report.docx",
             "Placement/resume-2026.docx",
-            "Projects/ExpenseSplitter/README.md"
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            0.026,
+            0.02,
+            0.011,
+            0.011,
+            0.011,
+            0.011,
+            0.009,
+            0.009,
+            0.009,
+            0.009
+          ]
+        },
+        "hybrid": {
+          "ms": 13.3,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/SmartParking/README.md",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Placement/resume-2026.docx",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/internship-report.docx",
+            "Personal/Finance/monthly-budget.txt"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.011,
+            0.011,
+            0.011,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.353
+          ]
+        },
+        "rerank": {
+          "ms": 1721.1,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Projects/SmartParking/README.md",
+            "College/Semester6/ml-assignment-2.docx",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/resume-2026.docx",
+            "Notes/linux-commands.txt"
+          ],
+          "scores": [
+            -0.424,
+            -8.949,
+            -11.094,
+            -11.333,
+            -11.389,
+            -11.404,
+            -11.426,
+            -11.44,
+            -11.458,
+            -11.465
+          ]
+        },
+        "sift": {
+          "ms": 1614.8,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Projects/SmartParking/ParkingLot.java"
+          ],
+          "scores": [
+            -0.424,
+            -8.949
           ]
         }
       }
@@ -808,8 +4670,35 @@
         "Placement/internship-report.docx"
       ],
       "results": {
+        "vector": {
+          "ms": 10.5,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Practice/ProducerConsumer.java",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.544,
+            0.243,
+            0.231,
+            0.218,
+            0.21,
+            0.206,
+            0.194,
+            0.173,
+            0.168,
+            0.165
+          ]
+        },
         "keyword": {
-          "ms": 1.0,
+          "ms": 0.8,
           "top10": [
             "Placement/internship-report.docx",
             "Java/Practice/BinarySearch.java",
@@ -819,6 +4708,79 @@
             "Notes/docker-basics.md",
             "Notes/git-cheatsheet.md",
             "Placement/system-design-basics.md"
+          ],
+          "scores": [
+            0.068,
+            0.012,
+            0.012,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009
+          ]
+        },
+        "hybrid": {
+          "ms": 13.6,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Java/Practice/ProducerConsumer.java",
+            "Projects/SmartParking/project-report.docx",
+            "Events/techfest-plan.pptx",
+            "Notes/git-cheatsheet.md",
+            "Java/Assignments/LibraryManager.java",
+            "Java/Practice/BinarySearch.java",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf"
+          ],
+          "scores": [
+            0.068,
+            0.009,
+            0.012,
+            0.009,
+            0.009,
+            0.243,
+            0.012,
+            0.218,
+            0.21,
+            0.206
+          ]
+        },
+        "rerank": {
+          "ms": 1604.0,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Java/Practice/ProducerConsumer.java",
+            "Java/Practice/BinarySearch.java",
+            "Notes/git-cheatsheet.md",
+            "Placement/system-design-basics.md",
+            "Projects/SmartParking/project-report.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            7.963,
+            -10.695,
+            -10.721,
+            -10.966,
+            -10.987,
+            -11.033,
+            -11.215,
+            -11.366,
+            -11.38,
+            -11.392
+          ]
+        },
+        "sift": {
+          "ms": 1681.4,
+          "top10": [
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            7.963
           ]
         }
       }
@@ -830,18 +4792,119 @@
         "Placement/internship-report.docx"
       ],
       "results": {
-        "keyword": {
-          "ms": 0.9,
+        "vector": {
+          "ms": 11.6,
           "top10": [
             "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Events/farewell-speech.txt",
+            "Projects/WeatherApp/notes.md",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/interview-experience-orbit.md",
+            "Events/sponsorship-email-draft.txt",
+            "Java/Practice/LRUCache.java"
+          ],
+          "scores": [
+            0.351,
+            0.17,
+            0.143,
+            0.134,
+            0.115,
+            0.11,
+            0.101,
+            0.1,
+            0.097,
+            0.09
+          ]
+        },
+        "keyword": {
+          "ms": 1.0,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/scholarship-form-checklist.txt",
             "College/Semester5/dbms-lab-queries.txt",
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester6/cloud-seminar-report.docx",
             "College/Semester6/infosec-cryptography.pptx",
-            "College/scholarship-form-checklist.txt",
             "Placement/interview-experience-orbit.md",
             "Placement/resume-2026.docx",
             "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.057,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009
+          ]
+        },
+        "hybrid": {
+          "ms": 13.4,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "College/scholarship-form-checklist.txt",
+            "Events/farewell-speech.txt",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/WeatherApp/notes.md"
+          ],
+          "scores": [
+            0.057,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.009,
+            0.134,
+            0.009,
+            0.115
+          ]
+        },
+        "rerank": {
+          "ms": 1698.6,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Placement/system-design-basics.md",
+            "Java/Practice/GraphBfs.java",
+            "Placement/resume-2026.docx",
+            "Events/techfest-plan.pptx",
+            "Personal/gym-routine.txt"
+          ],
+          "scores": [
+            -0.56,
+            -11.195,
+            -11.416,
+            -11.452,
+            -11.457,
+            -11.466,
+            -11.468,
+            -11.47,
+            -11.471,
+            -11.472
+          ]
+        },
+        "sift": {
+          "ms": 1485.3,
+          "top10": [
+            "Placement/internship-report.docx"
+          ],
+          "scores": [
+            -0.56
           ]
         }
       }
@@ -851,11 +4914,100 @@
       "text": "my passport scan",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 12.1,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "College/scholarship-form-checklist.txt",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Java/Assignments/LibraryManager.java",
+            "Placement/internship-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Projects/SmartParking/README.md",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf"
+          ],
+          "scores": [
+            0.237,
+            0.205,
+            0.199,
+            0.166,
+            0.165,
+            0.161,
+            0.16,
+            0.157,
+            0.156,
+            0.154
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 1.2,
           "top10": [
             "Placement/internship-report.docx"
+          ],
+          "scores": [
+            0.03
           ]
+        },
+        "hybrid": {
+          "ms": 14.5,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "College/scholarship-form-checklist.txt",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Java/Assignments/LibraryManager.java",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Projects/SmartParking/README.md",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf"
+          ],
+          "scores": [
+            0.03,
+            0.237,
+            0.205,
+            0.199,
+            0.166,
+            0.161,
+            0.16,
+            0.157,
+            0.156,
+            0.154
+          ]
+        },
+        "rerank": {
+          "ms": 1520.6,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Placement/interview-experience-orbit.md",
+            "College/Semester6/compiler-design-notes.md",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Java/Practice/BinarySearch.java",
+            "Projects/SmartParking/README.md",
+            "College/Semester6/exam-timetable-may.pdf"
+          ],
+          "scores": [
+            -10.582,
+            -10.732,
+            -11.148,
+            -11.251,
+            -11.278,
+            -11.299,
+            -11.304,
+            -11.307,
+            -11.312,
+            -11.317
+          ]
+        },
+        "sift": {
+          "ms": 1453.1,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -864,8 +5016,35 @@
       "text": "wedding guest list",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 12.9,
+          "top10": [
+            "Events/sponsorship-email-draft.txt",
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/hostel-rules.docx",
+            "Placement/interview-experience-orbit.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/campus-drive-schedule.pptx",
+            "Java/Practice/ProducerConsumer.java"
+          ],
+          "scores": [
+            0.229,
+            0.184,
+            0.168,
+            0.161,
+            0.155,
+            0.152,
+            0.149,
+            0.146,
+            0.144,
+            0.144
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 1.3,
           "top10": [
             "Java/Practice/GraphBfs.java",
             "College/hostel-rules.docx",
@@ -873,7 +5052,74 @@
             "Projects/ExpenseSplitter/api-notes.txt",
             "Projects/SmartParking/bill-of-materials.txt",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.025,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02
           ]
+        },
+        "hybrid": {
+          "ms": 11.8,
+          "top10": [
+            "College/hostel-rules.docx",
+            "Placement/interview-experience-orbit.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Java/Practice/GraphBfs.java",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Events/sponsorship-email-draft.txt",
+            "Events/techfest-plan.pptx",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.02,
+            0.025,
+            0.02,
+            0.229,
+            0.184,
+            0.168,
+            0.02,
+            0.149
+          ]
+        },
+        "rerank": {
+          "ms": 1424.9,
+          "top10": [
+            "Personal/Travel/trek-packing-list.md",
+            "College/hostel-rules.docx",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "Java/Practice/ReverseLinkedList.java",
+            "Java/Assignments/MatrixOps.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Java/Practice/ProducerConsumer.java",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Java/Practice/GraphBfs.java"
+          ],
+          "scores": [
+            -10.662,
+            -10.876,
+            -11.078,
+            -11.198,
+            -11.207,
+            -11.216,
+            -11.236,
+            -11.237,
+            -11.24,
+            -11.242
+          ]
+        },
+        "sift": {
+          "ms": 1479.9,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -882,12 +5128,102 @@
       "text": "Python script for scraping cricket scores",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 11.1,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "College/scholarship-form-checklist.txt",
+            "Projects/WeatherApp/notes.md",
+            "Placement/aptitude-formulas.txt",
+            "Placement/resume-2026.docx",
+            "Events/hackathon-rules.pdf",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Projects/SmartParking/meeting-notes-march.md"
+          ],
+          "scores": [
+            0.212,
+            0.18,
+            0.168,
+            0.158,
+            0.15,
+            0.147,
+            0.136,
+            0.124,
+            0.122,
+            0.112
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.9,
           "top10": [
             "Notes/linux-commands.txt",
             "Placement/resume-2026.docx"
+          ],
+          "scores": [
+            0.012,
+            0.012
           ]
+        },
+        "hybrid": {
+          "ms": 13.9,
+          "top10": [
+            "Placement/resume-2026.docx",
+            "Notes/linux-commands.txt",
+            "Java/Assignments/GradeCalculator.java",
+            "College/scholarship-form-checklist.txt",
+            "Projects/WeatherApp/notes.md",
+            "Placement/aptitude-formulas.txt",
+            "Events/hackathon-rules.pdf",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            0.012,
+            0.012,
+            0.212,
+            0.18,
+            0.168,
+            0.158,
+            0.147,
+            0.136,
+            0.124,
+            0.122
+          ]
+        },
+        "rerank": {
+          "ms": 1677.7,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Practice/BinarySearch.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/AttendanceTracker.java",
+            "Placement/resume-2026.docx",
+            "Java/Assignments/LibraryManager.java",
+            "Personal/recipes/masala-khichdi.md",
+            "Placement/system-design-basics.md",
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            -10.785,
+            -11.052,
+            -11.182,
+            -11.239,
+            -11.292,
+            -11.318,
+            -11.321,
+            -11.356,
+            -11.373,
+            -11.378
+          ]
+        },
+        "sift": {
+          "ms": 1586.2,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -896,13 +5232,104 @@
       "text": "electricity bill for October",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 11.8,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Placement/internship-report.docx",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/monthly-budget.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "Events/techfest-plan.pptx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Personal/Travel/trek-packing-list.md",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.261,
+            0.21,
+            0.198,
+            0.192,
+            0.181,
+            0.174,
+            0.171,
+            0.169,
+            0.154,
+            0.154
+          ]
+        },
         "keyword": {
           "ms": 0.8,
           "top10": [
             "Placement/internship-report.docx",
             "College/hostel-rules.docx",
             "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            0.025,
+            0.02,
+            0.02
           ]
+        },
+        "hybrid": {
+          "ms": 13.5,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/hostel-rules.docx",
+            "Projects/SmartParking/project-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/monthly-budget.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "Events/techfest-plan.pptx",
+            "Personal/Travel/trek-packing-list.md"
+          ],
+          "scores": [
+            0.02,
+            0.02,
+            0.02,
+            0.261,
+            0.21,
+            0.192,
+            0.181,
+            0.174,
+            0.171,
+            0.154
+          ]
+        },
+        "rerank": {
+          "ms": 1801.2,
+          "top10": [
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/hostel-rules.docx",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/internship-report.docx",
+            "College/fee-receipt-sem6.pdf",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "Events/techfest-plan.pptx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Projects/ExpenseSplitter/api-notes.txt"
+          ],
+          "scores": [
+            -10.677,
+            -11.245,
+            -11.264,
+            -11.273,
+            -11.364,
+            -11.371,
+            -11.372,
+            -11.384,
+            -11.387,
+            -11.397
+          ]
+        },
+        "sift": {
+          "ms": 1585.8,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -911,19 +5338,123 @@
       "text": "notes on quantum computing",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 12.0,
+          "top10": [
+            "Placement/resume-2026.docx",
+            "College/Semester6/infosec-cryptography.pptx",
+            "Placement/system-design-basics.md",
+            "College/Semester5/os-scheduling-notes.docx",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "Projects/SmartParking/README.md",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Notes/book-deep-work.md",
+            "Java/Assignments/MatrixOps.java"
+          ],
+          "scores": [
+            0.258,
+            0.228,
+            0.223,
+            0.198,
+            0.197,
+            0.182,
+            0.174,
+            0.171,
+            0.169,
+            0.165
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.7,
           "top10": [
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester5/os-scheduling-notes.docx",
             "Placement/resume-2026.docx",
+            "College/fee-receipt-sem6.pdf",
             "College/Semester5/cn-osi-model.pptx",
             "College/Semester6/cloud-seminar-report.docx",
             "College/Semester6/exam-timetable-may.pdf",
-            "College/fee-receipt-sem6.pdf",
             "Events/farewell-speech.txt",
             "Notes/book-deep-work.md",
             "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.025,
+            0.025,
+            0.025,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 14.7,
+          "top10": [
+            "Placement/resume-2026.docx",
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Notes/book-deep-work.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Personal/Finance/laptop-invoice.pdf",
+            "College/Semester6/infosec-cryptography.pptx"
+          ],
+          "scores": [
+            0.025,
+            0.025,
+            0.025,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.02,
+            0.228
+          ]
+        },
+        "rerank": {
+          "ms": 1579.5,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester6/compiler-design-notes.md",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Java/Practice/oops-notes.md",
+            "Notes/book-deep-work.md",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester5/dbms-unit3-normalization.pdf",
+            "Events/farewell-speech.txt",
+            "College/Semester5/exam-timetable-nov.pdf"
+          ],
+          "scores": [
+            -1.15,
+            -9.648,
+            -10.304,
+            -10.389,
+            -10.594,
+            -11.053,
+            -11.081,
+            -11.134,
+            -11.213,
+            -11.223
+          ]
+        },
+        "sift": {
+          "ms": 1528.8,
+          "top10": [
+            "College/Semester5/os-scheduling-notes.docx",
+            "College/Semester6/compiler-design-notes.md"
+          ],
+          "scores": [
+            -1.15,
+            -9.648
           ]
         }
       }
@@ -933,10 +5464,103 @@
       "text": "rental agreement for the flat",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 9.8,
+          "top10": [
+            "Personal/Finance/monthly-budget.txt",
+            "College/hostel-rules.docx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/WeatherApp/notes.md",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.397,
+            0.234,
+            0.18,
+            0.13,
+            0.126,
+            0.12,
+            0.119,
+            0.118,
+            0.114,
+            0.107
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.7,
           "top10": [
             "Placement/offer-letter-nimbus.pdf"
+          ],
+          "scores": [
+            0.02
+          ]
+        },
+        "hybrid": {
+          "ms": 14.3,
+          "top10": [
+            "Placement/offer-letter-nimbus.pdf",
+            "Personal/Finance/monthly-budget.txt",
+            "College/hostel-rules.docx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/WeatherApp/notes.md",
+            "Projects/ExpenseSplitter/README.md",
+            "Placement/campus-drive-schedule.pptx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/internship-report.docx",
+            "Placement/cover-letter-orbit.docx"
+          ],
+          "scores": [
+            0.02,
+            0.397,
+            0.234,
+            0.18,
+            0.13,
+            0.126,
+            0.12,
+            0.119,
+            0.114,
+            0.107
+          ]
+        },
+        "rerank": {
+          "ms": 1780.2,
+          "top10": [
+            "Personal/Finance/monthly-budget.txt",
+            "Personal/Travel/goa-itinerary.docx",
+            "College/hostel-rules.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/offer-letter-nimbus.pdf",
+            "Personal/Finance/education-loan-summary.docx",
+            "Java/Assignments/StudentRecord.java",
+            "Projects/SmartParking/project-report.docx",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            -9.772,
+            -11.025,
+            -11.203,
+            -11.273,
+            -11.28,
+            -11.284,
+            -11.306,
+            -11.317,
+            -11.318,
+            -11.34
+          ]
+        },
+        "sift": {
+          "ms": 1594.6,
+          "top10": [
+            "Personal/Finance/monthly-budget.txt"
+          ],
+          "scores": [
+            -9.772
           ]
         }
       }
@@ -946,15 +5570,108 @@
       "text": "blood test report from the clinic",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 11.8,
+          "top10": [
+            "Placement/internship-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Events/farewell-speech.txt",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/interview-experience-orbit.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/scholarship-form-checklist.txt",
+            "Java/Assignments/LibraryManager.java",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Personal/Finance/laptop-invoice.pdf"
+          ],
+          "scores": [
+            0.201,
+            0.184,
+            0.174,
+            0.137,
+            0.108,
+            0.102,
+            0.096,
+            0.091,
+            0.088,
+            0.087
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.6,
           "top10": [
             "Placement/internship-report.docx",
             "College/Semester6/cloud-seminar-report.docx",
             "Projects/SmartParking/meeting-notes-march.md",
             "Projects/SmartParking/project-report.docx",
             "Placement/interview-experience-orbit.md"
+          ],
+          "scores": [
+            0.03,
+            0.019,
+            0.019,
+            0.019,
+            0.015
           ]
+        },
+        "hybrid": {
+          "ms": 13.5,
+          "top10": [
+            "Placement/internship-report.docx",
+            "Projects/SmartParking/meeting-notes-march.md",
+            "Placement/interview-experience-orbit.md",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/dbms-lab-queries.txt",
+            "Events/farewell-speech.txt",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "College/scholarship-form-checklist.txt",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            0.03,
+            0.019,
+            0.015,
+            0.019,
+            0.184,
+            0.174,
+            0.019,
+            0.102,
+            0.096,
+            0.091
+          ]
+        },
+        "rerank": {
+          "ms": 2281.1,
+          "top10": [
+            "Projects/SmartParking/project-report.docx",
+            "Placement/internship-report.docx",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Projects/SmartParking/bill-of-materials.txt",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Java/Assignments/BankAccount.java",
+            "Personal/gym-routine.txt",
+            "Events/sponsorship-email-draft.txt",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            -10.982,
+            -11.054,
+            -11.187,
+            -11.193,
+            -11.211,
+            -11.228,
+            -11.235,
+            -11.25,
+            -11.253,
+            -11.263
+          ]
+        },
+        "sift": {
+          "ms": 2301.0,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -963,9 +5680,96 @@
       "text": "Kubernetes deployment yaml",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 13.8,
+          "top10": [
+            "Notes/docker-basics.md",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/recipes/masala-khichdi.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "Projects/WeatherApp/notes.md",
+            "Placement/resume-2026.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.316,
+            0.217,
+            0.204,
+            0.184,
+            0.175,
+            0.144,
+            0.136,
+            0.115,
+            0.098,
+            0.086
+          ]
+        },
         "keyword": {
-          "ms": 0.7,
-          "top10": []
+          "ms": 0.5,
+          "top10": [],
+          "scores": []
+        },
+        "hybrid": {
+          "ms": 12.4,
+          "top10": [
+            "Notes/docker-basics.md",
+            "Personal/Travel/trek-packing-list.md",
+            "Personal/recipes/masala-khichdi.md",
+            "Placement/offer-letter-nimbus.pdf",
+            "College/Semester6/cloud-seminar-report.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "Projects/WeatherApp/notes.md",
+            "Placement/resume-2026.docx",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.316,
+            0.217,
+            0.204,
+            0.184,
+            0.175,
+            0.144,
+            0.136,
+            0.115,
+            0.098,
+            0.086
+          ]
+        },
+        "rerank": {
+          "ms": 2375.6,
+          "top10": [
+            "Placement/resume-2026.docx",
+            "Projects/SmartParking/project-report.docx",
+            "College/Semester5/cn-osi-model.pptx",
+            "Placement/system-design-basics.md",
+            "College/Semester6/cloud-seminar-report.docx",
+            "Personal/Finance/monthly-budget.txt",
+            "Notes/git-cheatsheet.md",
+            "Projects/ExpenseSplitter/api-notes.txt",
+            "Projects/SmartParking/README.md",
+            "Notes/linux-commands.txt"
+          ],
+          "scores": [
+            -11.3,
+            -11.368,
+            -11.368,
+            -11.397,
+            -11.4,
+            -11.403,
+            -11.412,
+            -11.413,
+            -11.416,
+            -11.419
+          ]
+        },
+        "sift": {
+          "ms": 2445.1,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -974,9 +5778,96 @@
       "text": "guitar chords for a birthday song",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 10.3,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/StudentRecord.java",
+            "Events/hackathon-rules.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.132,
+            0.117,
+            0.116,
+            0.113,
+            0.102,
+            0.094,
+            0.081,
+            0.075,
+            0.071,
+            0.069
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
-          "top10": []
+          "ms": 0.5,
+          "top10": [],
+          "scores": []
+        },
+        "hybrid": {
+          "ms": 13.5,
+          "top10": [
+            "Java/Assignments/GradeCalculator.java",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/SmartParking/ParkingLot.java",
+            "Java/Assignments/StudentRecord.java",
+            "Events/hackathon-rules.pdf",
+            "Events/sponsorship-email-draft.txt",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Placement/cover-letter-orbit.docx",
+            "Placement/offer-letter-nimbus.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            0.132,
+            0.117,
+            0.116,
+            0.113,
+            0.102,
+            0.094,
+            0.081,
+            0.075,
+            0.071,
+            0.069
+          ]
+        },
+        "rerank": {
+          "ms": 2336.3,
+          "top10": [
+            "Personal/recipes/masala-khichdi.md",
+            "Java/Assignments/MatrixOps.java",
+            "Java/Assignments/GradeCalculator.java",
+            "Personal/Finance/education-loan-summary.docx",
+            "College/Semester6/ml-assignment-2.docx",
+            "Projects/SmartParking/ParkingLot.java",
+            "Personal/Finance/laptop-invoice.pdf",
+            "Placement/offer-letter-nimbus.pdf",
+            "Java/Practice/GraphBfs.java",
+            "Java/Assignments/LibraryManager.java"
+          ],
+          "scores": [
+            -11.132,
+            -11.148,
+            -11.151,
+            -11.155,
+            -11.173,
+            -11.189,
+            -11.2,
+            -11.227,
+            -11.228,
+            -11.229
+          ]
+        },
+        "sift": {
+          "ms": 1699.7,
+          "top10": [],
+          "scores": []
         }
       }
     },
@@ -985,8 +5876,35 @@
       "text": "semester 7 exam timetable",
       "expected": [],
       "results": {
+        "vector": {
+          "ms": 10.7,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/internship-report.docx",
+            "Placement/interview-experience-orbit.md",
+            "Java/Assignments/AttendanceTracker.java",
+            "College/scholarship-form-checklist.txt",
+            "Java/Assignments/LibraryManager.java",
+            "Projects/SmartParking/project-report.docx",
+            "Events/farewell-speech.txt"
+          ],
+          "scores": [
+            0.7,
+            0.644,
+            0.457,
+            0.429,
+            0.393,
+            0.387,
+            0.385,
+            0.367,
+            0.349,
+            0.333
+          ]
+        },
         "keyword": {
-          "ms": 0.8,
+          "ms": 0.6,
           "top10": [
             "College/Semester5/exam-timetable-nov.pdf",
             "College/Semester6/exam-timetable-may.pdf",
@@ -995,6 +5913,82 @@
             "Personal/Travel/goa-itinerary.docx",
             "Placement/internship-report.docx",
             "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.03,
+            0.03,
+            0.021,
+            0.015,
+            0.015,
+            0.015,
+            0.015
+          ]
+        },
+        "hybrid": {
+          "ms": 22.4,
+          "top10": [
+            "College/Semester5/exam-timetable-nov.pdf",
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/scholarship-form-checklist.txt",
+            "College/hostel-rules.docx",
+            "Placement/internship-report.docx",
+            "Personal/Travel/goa-itinerary.docx",
+            "Placement/campus-drive-schedule.pptx",
+            "Placement/interview-experience-orbit.md",
+            "Java/Assignments/AttendanceTracker.java",
+            "Projects/SmartParking/project-report.docx"
+          ],
+          "scores": [
+            0.03,
+            0.03,
+            0.015,
+            0.021,
+            0.015,
+            0.015,
+            0.457,
+            0.393,
+            0.387,
+            0.015
+          ]
+        },
+        "rerank": {
+          "ms": 2022.3,
+          "top10": [
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx",
+            "College/scholarship-form-checklist.txt",
+            "Personal/Finance/education-loan-summary.docx",
+            "Placement/interview-experience-orbit.md",
+            "Placement/internship-report.docx",
+            "College/hostel-rules.docx",
+            "Events/techfest-plan.pptx",
+            "Placement/resume-2026.docx"
+          ],
+          "scores": [
+            4.766,
+            4.354,
+            -9.125,
+            -10.042,
+            -11.092,
+            -11.223,
+            -11.236,
+            -11.245,
+            -11.245,
+            -11.257
+          ]
+        },
+        "sift": {
+          "ms": 1653.3,
+          "top10": [
+            "College/Semester6/exam-timetable-may.pdf",
+            "College/Semester5/exam-timetable-nov.pdf",
+            "Placement/campus-drive-schedule.pptx"
+          ],
+          "scores": [
+            4.766,
+            4.354,
+            -9.125
           ]
         }
       }
