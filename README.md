@@ -26,7 +26,7 @@ Sift searches inside supported files in the folders you choose and brings the mo
 
 ## Architecture
 
-![How Sift works. Once, your folders are indexed into PostgreSQL. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/architecture.png)
+![How Sift works. Once, your folders are indexed into PostgreSQL. Each time you ask, the question goes to the agent, then search, reranking and the guardrails. The AI model receives only masked text, its summary is checked again, and you get your answer.](docs/how-sift-works.png)
 
 Follow the numbers, starting from the green box:
 
